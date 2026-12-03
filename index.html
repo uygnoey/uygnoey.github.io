@@ -496,7 +496,7 @@ html.lenis,html.lenis body{height:auto}
 .lenis [data-lenis-prevent]{overscroll-behavior:contain}
 
 /* ============ background layers ============ */
-#gl{position:absolute;left:0;top:0;width:100%;height:130vh;height:130lvh;z-index:0;pointer-events:none}
+#gl{position:absolute;left:0;top:0;width:100%;height:150vh;height:150lvh;z-index:0;pointer-events:none}
 .bg-fallback{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(55% 45% at 78% 28%,rgba(22,56,224,.09),transparent 70%),radial-gradient(45% 40% at 12% 82%,rgba(13,138,110,.06),transparent 70%),var(--bg)}
 @media (max-width: 1099px), (max-height: 639px){
 }
@@ -559,7 +559,7 @@ main{position:relative;z-index:2;overflow-x:clip}
 /* ============ header ============ */
 .hdr{position:fixed;left:0;right:0;top:0;z-index:50;display:flex;align-items:center;gap:16px;padding:max(16px,env(safe-area-inset-top)) var(--gr) 16px var(--gl);pointer-events:none}
 .hdr>*{pointer-events:auto}
-.hdr::before{content:"";position:absolute;inset:0 0 -30px;background:linear-gradient(rgba(233,231,226,.8),rgba(233,231,226,0));pointer-events:none;z-index:-1}
+.hdr::before{content:"";position:absolute;inset:0 0 -30px;background:linear-gradient(rgba(233,231,226,.97) 0,rgba(233,231,226,.94) 56%,rgba(233,231,226,0));pointer-events:none;z-index:-1}
 .logo{display:flex;align-items:center;gap:12px;margin-right:auto;min-width:0}
 .logo-mark{flex:none;width:40px;height:40px;border-radius:12px;background:#f0eee9;border:1px solid var(--line-2);display:grid;place-items:center;transition:border-color .4s}
 .logo-mark svg{width:26px;height:26px;overflow:visible}
@@ -1250,31 +1250,35 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
 .boot-failed .loader{display:none!important}
 
 /* ============ relief: the page is a wall; type, cards and exhibits stand out of it ============ */
-@media (pointer:coarse){#gl{height:144vh;height:144lvh}}
+@media (pointer:coarse){#gl{height:176vh;height:176lvh}}
 .glw{position:absolute;inset:0;z-index:-1;overflow:hidden;overflow:clip;pointer-events:none}
 .gl-on .bg-fallback,.gl-on .vignette{display:none}
-.grain{mix-blend-mode:multiply;opacity:.07}
+.grain{inset:0;animation:none;opacity:.07}
 /* slots: empty boxes of the layout that the world fills with an exhibit */
 .x3{display:none;pointer-events:none}
 .gl-on .x3{display:block}
+.gl-on .x3-totem,.gl-on .x3-work,.gl-on .x3-orrery{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gl-on .lab-card{transition:box-shadow .35s}
+.gl-on .lab-card.is-on{box-shadow:inset 0 0 0 2px var(--accent)}
 .x3-name{display:none!important}
 .gl-type .x3-name{display:block!important;width:100%;aspect-ratio:var(--ar,2.9);max-height:54vh;margin-top:clamp(6px,1.4vh,18px)}
 .gl-type .name{margin:0;height:0;overflow:hidden}
 .gl-type .name .name-row{display:none}
 .gl-type .sec-title,.gl-type .sec-title *{color:transparent!important;-webkit-text-stroke-color:transparent!important}
 /* say it once: the headline stays on screen, the detail stays in the document */
-.handle,.about-text,.flow-d,.nc-desc,.nc-ai,.na-list p,.np-cap,.lab-points{display:none}
-.exp-sum,.wc-desc,.lab-desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.exp-proj{display:none}
-.exp-item.open .exp-proj{display:flex}
-.exp-item.open .exp-sum{display:block}
-.exp-item.has-more .exp-card{cursor:pointer}
-.exp-more{margin-left:auto;width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--line-2);border-radius:50%;background:none;color:var(--fg);font:14px/1 var(--f-mono);cursor:pointer;padding:0}
+.gl-on .handle,.gl-on .about-text,.gl-on .flow-d,.gl-on .nc-desc,.gl-on .nc-ai,.gl-on .na-list p,.gl-on .lab-points{display:none}
+.gl-on .exp-sum{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.gl-on .exp-item.fold .exp-proj{display:none}
+.gl-on .exp-item.fold.open .exp-proj{display:flex}
+.gl-on .exp-item.open .exp-sum{display:block}
+.gl-on .exp-item.fold .exp-card{cursor:pointer}
+.exp-more{display:none;margin-left:auto;width:28px;height:28px;place-items:center;border:1px solid var(--line-2);border-radius:50%;background:none;color:var(--fg);font:14px/1 var(--f-mono);cursor:pointer;padding:0}
 .exp-more::before{content:"+"}
 .exp-item.open .exp-more::before{content:"\2212"}
 .exp-more:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.nc-cols>div:first-child:not(:only-child){display:none}
-.nc-cols .res li:nth-child(n+4),.wc-points li:nth-child(n+3){display:none}
+.gl-on .exp-more{display:grid}
+.gl-on .nc-cols>div:first-child:not(:only-child){display:none}
+.gl-on .nc-cols .res li:nth-child(n+4),.gl-on .wc-points li:nth-child(n+3){display:none}
 .facts{grid-column:1/-1}
 @media (min-width:860px){.facts{grid-template-columns:repeat(4,minmax(0,1fr))}.facts .fact{padding-right:16px}}
 @media (max-width:859px){.gl-type .hero{min-height:0;justify-content:flex-start;gap:clamp(30px,6vh,54px);padding-bottom:clamp(34px,6vh,56px)}}
@@ -1784,6 +1788,7 @@ const LANG = (() => {
   return langs.some((l) => /^ko\b/i.test(l)) ? 'ko' : 'en';
 })();
 // the address bar always stays at the bare page URL: no ?query, no #section
+const PROBE = new URLSearchParams(location.search).get('probe') || '';
 if (location.search || location.hash) history.replaceState(null, '', location.pathname);
 
 const STR = {
@@ -2105,8 +2110,8 @@ const DATA = {
       contrib: { ko: '3인 팀의 구현 담당 — 설계 · 구현 · 시험', en: 'The builder on a team of three — design · build · test' },
       tasks: { ko: ['서버 · DB · API · 화면 · 시험까지 구현 (화면 57개 · API 215개)', '개인정보 탐지는 자동, 확정은 사람이 하는 비식별 흐름', 'AI로 개발하고 다른 AI로 검증 — 지시서 → 구현 → 독립 검증 → E2E'],
                en: ['Built server, DB, API, UI and tests (57 screens · 215 APIs)', 'A de-identification flow where detection is automatic and a person confirms', 'Built with AI and verified by a different AI — brief → build → independent check → E2E'] },
-      results: { ko: ['정답 데이터와 대조한 2,899만 행(204파일) 불일치 0', '운영 32만 행 점검에서 식별 정보 노출 0건', 'E2E 13라운드 6,289건 시험 · 결함 83건 중 70건 수정, 이슈 34건 → 0건', '롱폼 필터 조회 28.8초 → 0.004초'],
-                 en: ['28.99M rows (204 files) checked against answer data — 0 mismatches', '0 identifier exposures in a 320k-row production check', '6,289 E2E test cases over 13 rounds · 70 of 83 defects fixed, issues 34 → 0', 'Long-format filter query 28.8 s → 0.004 s'] },
+      results: { ko: ['정답 데이터와 대조한 2,899만 행(204파일) 불일치 0', '운영 32만 행 점검에서 식별 정보 노출 0건', 'E2E 13라운드 6,289건 시험 · 결함 83건 중 70건 수정', 'AI 테스터 21라운드에서 이슈 34건 → 0건', '롱폼 필터 조회 28.8초 → 0.004초'],
+                 en: ['28.99M rows (204 files) checked against answer data — 0 mismatches', '0 identifier exposures in a 320k-row production check', '6,289 E2E test cases over 13 rounds · 70 of 83 defects fixed', 'Issues 34 → 0 by round 21 with an AI tester', 'Long-format filter query 28.8 s → 0.004 s'] },
       tools: ['Claude Code', 'Codex', 'MCP'] },
     { title: { ko: '의학 용어 통합검색 MVP', en: 'Medical-Term Unified Search MVP' }, co: 'oprimed', period: '2026', tag: { ko: '검색', en: 'Search' },
       desc: { ko: '한 달로 잡힌 의학 용어 통합검색 MVP를, 검색을 만들어 본 경험을 살려 11일에 끝내면서 한영 오타 변환까지 넣었습니다.',
@@ -2266,7 +2271,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
-let attachStack = null;
+let attachStack = null, atChar = null;
 const safe = (name, fn) => { try { return fn(); } catch (e) { console.error('[' + name + ']', e); return null; } };
 const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, del(k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
 
@@ -2807,11 +2812,11 @@ function titleSegs(el) {
     else if (c.nodeType === 1) { if (c.tagName === 'BR') lines.push([]); else walk(c, dim || c.classList.contains('dim')); }
   });
   walk(el, false);
-  return lines.filter((l) => l.length);
+  return lines.filter((l) => l.length).map((l) => (l.some((g) => g[1]) && l.some((g) => !g[1]) ? l.map((g) => [g[0], 0]) : l));
 }
 function worldData() {
   return {
-    experience: DATA.experience.map((e) => ({ year: e.year })),
+    experience: DATA.experience.map((e, i, a) => { const mm = i > 0 && a[i - 1].year === e.year && /^\d{4}\.(\d{2})/.exec(e.period || ''); return { year: e.year, label: mm ? '.' + mm[1] : e.year, small: !!mm }; }),
     work: DATA.featured.map((f) => f.viz),
     lab: DATA.lab.map((l) => l.title),
     projects: DATA.projects.length,
@@ -2821,11 +2826,12 @@ function worldData() {
   };
 }
 async function initGL() {
+  if (PROBE === 'nogl') return null;
   const data = worldData();                // read the headings now, before the reveal code splits them into characters
   let THREE, mod;
   try { [THREE, mod] = await Promise.all([import(THREE_URL), import('./assets/world.js')]); }
   catch (e) { console.warn('[gl] load failed', e); return null; }
-  try { return await mod.createWorld({ THREE, canvas: $('#gl'), tier: worldTier(), mobile: innerWidth < 860 || innerWidth / innerHeight < 0.95, data }); }
+  try { return await mod.createWorld({ THREE, canvas: $('#gl'), tier: worldTier(), mobile: innerWidth < 860 || innerWidth / innerHeight < 0.95, data, probe: PROBE }); }
   catch (e) { console.warn('[gl] world unavailable', e); return null; }
 }
 
@@ -2904,6 +2910,24 @@ function setupWorld() {
   let mq = 0;
   if (window.ResizeObserver) new ResizeObserver(() => { cancelAnimationFrame(mq); mq = requestAnimationFrame(measure); }).observe(main);
   if (FINE) addEventListener('pointermove', (e) => gl.pointer((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1), true), { passive: true });
+  else {                                               // touch: the world looks where the finger went, then lets go
+    let tt = 0;
+    const touch = (e) => { gl.pointer((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1), true); clearTimeout(tt); tt = setTimeout(() => gl.pointer(0, 0, false), 1300); };
+    addEventListener('pointerdown', touch, { passive: true }); addEventListener('pointermove', touch, { passive: true });
+  }
+  // a click or a tap on an exhibit: its own motion runs ahead for a moment. The orbit model also steps through the lab cards
+  const labCards = $$('.lab-card');
+  let labPick = -1, labT = 0;
+  $$('.x3-totem,.x3-work,.x3-orrery').forEach((el) => {
+    el.dataset.cursor = 'Spin';
+    el.addEventListener('click', () => {
+      gl.poke(el.dataset.x);
+      if (el.dataset.x !== 'orrery' || !labCards.length) return;
+      if (labCards[labPick]) labCards[labPick].classList.remove('is-on');
+      labPick = (labPick + 1) % labCards.length; gl.state.lab = labPick; labCards[labPick].classList.add('is-on');
+      clearTimeout(labT); labT = setTimeout(() => { labCards[labPick].classList.remove('is-on'); gl.state.lab = -1; }, 2200);
+    });
+  });
   document.documentElement.addEventListener('mouseleave', () => gl.pointer(0, 0, false));
   let rt = 0, lw = innerWidth, lh = innerHeight;
   const onResize = () => { clearTimeout(rt); rt = setTimeout(() => { if (!FINE && innerWidth === lw && Math.abs(innerHeight - lh) < 180) return; lw = innerWidth; lh = innerHeight; gl.resize(); measure(); }, 150); };
@@ -2937,7 +2961,11 @@ function setupWorld() {
   if (attachStack) attachStack();
   const zEl = $('#hudPts');
   let tick = 0;
+  let atH = 0;
+  const atSize = () => { atH = atChar ? atChar.offsetHeight : 0; };
+  ScrollTrigger.addEventListener('refresh', atSize); atSize();
   gsap.ticker.add((time, dms) => {
+    if (atH) gl.state.atY = ((+gsap.getProperty(atChar, 'yPercent') || 0) * atH) / 100;
     gl.frame(dms / 1000);
     if (railPos) {
       const u = uAt(scrollY), on = clamp(Math.floor(u + 1e-3), 0, secs.length - 1), y = Math.round(clamp(u, 0, secs.length - 1) * 48) / 2;
@@ -2999,6 +3027,7 @@ function exitLoader() {
 
 function heroIntro() {
   const tl = gsap.timeline();
+  const T3 = document.documentElement.classList.contains('gl-type');   // the name is 3D: the HTML name below plays unseen
   const row = $('.name-1');
   const chars = $$('.ch', row);
   chars.slice().reverse().forEach((c) => row.appendChild(c));
@@ -3023,10 +3052,10 @@ function heroIntro() {
       if (window.ScrambleTextPlugin) gsap.to(handle, { duration: 1.2, scrambleText: { text: t('hero.handleTxt'), chars: 'lowerCase', speed: 0.5 }, onComplete: () => { handle.innerHTML = handleFinal; } });
       else handle.innerHTML = handleFinal;
     }, 2.6)
-    .add(() => quoteReveal(), 2.3)
+    .add(() => quoteReveal(), T3 ? 0.85 : 2.3)
     .fromTo('.hdr > *', { autoAlpha: 0, y: -16 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08, clearProps: 'transform' }, 0.7)
-    .fromTo(['.lang', '.hero-stats li', '.scroll-cue'], { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1, ease: 'expo.out', stagger: 0.07, clearProps: 'transform' }, 2.5)
-    .add(() => { heroReady = true; startLangCycle(); }, 3.3);
+    .fromTo(['.lang', '.hero-stats li', '.scroll-cue'], { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1, ease: 'expo.out', stagger: 0.07, clearProps: 'transform' }, T3 ? 1.05 : 2.5)
+    .add(() => { heroReady = true; startLangCycle(); }, T3 ? 1.9 : 3.3);
   return tl;
 }
 
@@ -3074,6 +3103,7 @@ function setupHeroInteractions() {
   if (!FINE || REDUCE) return;
   const chars = $$('.name .ch');
   const ks = chars.map(() => 0);
+  const rootCls = document.documentElement.classList;
   let px = -1e4, py = -1e4, visible = true;
   addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; }, { passive: true });
   ScrollTrigger.create({ trigger: '.hero', start: 'top bottom', end: 'bottom top', onToggle: (s) => { visible = s.isActive; } });
@@ -3081,9 +3111,9 @@ function setupHeroInteractions() {
   let locked = false;
   const lock = () => { chars.forEach((c) => { c.style.width = ''; c.style.fontVariationSettings = ''; }); const ws = chars.map((c) => c.getBoundingClientRect().width); chars.forEach((c, i) => { c.style.width = ws[i] + 'px'; c.style.textAlign = 'center'; }); ks.fill(0); locked = true; };
   let rlt = 0;
-  addEventListener('resize', () => { clearTimeout(rlt); rlt = setTimeout(() => { if (locked) lock(); }, 200); });
+  addEventListener('resize', () => { clearTimeout(rlt); rlt = setTimeout(() => { if (!locked) return; if (rootCls.contains('gl-type')) locked = false; else lock(); }, 200); });
   gsap.ticker.add(() => {
-    if (!heroReady || !visible) return;
+    if (!heroReady || !visible || rootCls.contains('gl-type')) return;
     if (!locked) lock();
     const rects = chars.map((c) => c.getBoundingClientRect());
     chars.forEach((c, i) => {
@@ -3183,11 +3213,11 @@ function setupExperience() {
     gsap.to(ring, { attr: { 'stroke-dashoffset': C * (1 - (i + 1) / items.length) }, duration: 1, ease: 'expo.out', overwrite: true });
   };
   yearEl.dataset.v = 'NOW'; coEl.dataset.v = L(DATA.experience[0].name);
-  $$('.exp-item.has-more').forEach((it) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'exp-more'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', LANG === 'en' ? 'Show projects' : '프로젝트 보기'); $('.exp-top', it).appendChild(b); $('.exp-card', it).addEventListener('click', (e) => { if (e.target.closest('a')) return; b.setAttribute('aria-expanded', String(it.classList.toggle('open'))); ScrollTrigger.refresh(); }); });
+  $$('.exp-item.has-more').forEach((it) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'exp-more'; it.classList.add('fold'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', LANG === 'en' ? 'Show projects' : '프로젝트 보기'); $('.exp-top', it).appendChild(b); $('.exp-card', it).addEventListener('click', (e) => { if (e.target.closest('a')) return; b.setAttribute('aria-expanded', String(it.classList.toggle('open'))); ScrollTrigger.refresh(); }); });
   activate(0);
   items.forEach((it, i) => {
     ScrollTrigger.create({ trigger: it, start: 'top 62%', end: 'bottom 62%', onToggle: (s) => { if (s.isActive) activate(i); } });
-    gsap.from($('.exp-card', it), { clearProps: 'transform,opacity,visibility', x: 70, autoAlpha: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: it, start: 'top 86%' } });
+    gsap.from($('.exp-card', it), { clearProps: 'transform,opacity', x: 70, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: it, start: 'top 86%' } });
     const lis = $$('.exp-proj li', it);
     if (lis.length) gsap.from(lis, { clearProps: 'transform,opacity,visibility', y: 16, autoAlpha: 0, duration: 0.8, ease: 'expo.out', stagger: 0.04, scrollTrigger: { trigger: it, start: 'top 76%' } });
   });
@@ -3639,7 +3669,7 @@ function setupStack() {
   Composite.add(engine.world, [floor, left, right]);
   const bodies = chips.map((el, i) => {
     const w = el.offsetWidth, h = el.offsetHeight;
-    const b = Bodies.rectangle(gsap.utils.random(w / 2 + 10, Math.max(w / 2 + 11, W - w / 2 - 10)), -h - i * 38 - Math.random() * 120, w, h, { chamfer: { radius: h / 2 - 1 }, restitution: 0.32, friction: 0.12, frictionAir: 0.012, density: 0.0018 });
+    const b = Bodies.rectangle(gsap.utils.random(w / 2 + 10, Math.max(w / 2 + 11, W - w / 2 - 10)), -1e6, w, h, { chamfer: { radius: h / 2 - 1 }, restitution: 0.32, friction: 0.12, frictionAir: 0.012, density: 0.0018 });
     Body.setAngle(b, gsap.utils.random(-0.5, 0.5));
     b.el = el; b.w = w; b.h = h;
     return b;
@@ -3662,7 +3692,7 @@ function setupStack() {
   };
   const sync = () => { if (g3) g3.show(active && started); };
   attachStack();
-  ScrollTrigger.create({ trigger: pit, start: 'top 72%', once: true, onEnter: () => { Composite.add(engine.world, bodies); started = true; sync(); } });
+  ScrollTrigger.create({ trigger: pit, start: 'top 72%', once: true, onEnter: () => { started = true; sync(); bodies.forEach((b, i) => gsap.delayedCall(0.05 + i * 0.045, () => { Body.setPosition(b, { x: b.position.x, y: b.h / 2 + 10 + Math.random() * 70 }); Body.setVelocity(b, { x: 0, y: 0 }); Composite.add(engine.world, b); })); } });
   ScrollTrigger.create({ trigger: pit, start: 'top bottom', end: 'bottom top', onToggle: (s) => { active = s.isActive; sync(); } });
   if (FINE) {
     const mouse = Mouse.create(pit);
@@ -3734,7 +3764,7 @@ function setupContact() {
   if (window.SplitText && !REDUCE) {
     const chars = window.SplitText.create(mail, { type: 'chars', charsClass: 'char' }).chars;
     const atc = chars.find((c) => c.textContent === '@');
-    if (atc) atc.classList.add('at-ch');
+    if (atc) { atc.classList.add('at-ch'); atChar = atc; }
     gsap.from(chars, { clearProps: 'transform,opacity,visibility', yPercent: 120, rotate: 10, autoAlpha: 0, duration: 1.2, ease: 'expo.out', stagger: 0.03, scrollTrigger: { trigger: mail, start: 'top 88%' } });
     if (FINE) {
       const ys = chars.map((c) => gsap.quickTo(c, 'yPercent', { duration: 0.45, ease: 'power3' }));

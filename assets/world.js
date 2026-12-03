@@ -14,14 +14,14 @@ const PX = 100, FOV = (40 * Math.PI) / 180, PLATE = 0.1;
 const FONT = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/fonts/helvetiker_bold.typeface.json';
 const KERN = { YA: -90, AY: -90, AV: -80, VA: -80, AT: -90, TA: -90, LT: -90, LY: -110, LV: -110, AW: -60, WA: -60, PA: -100, FA: -80, YO: -70, OY: -70, TO: -40, OT: -40, RY: -40, RT: -20, AC: -30, AG: -30, AO: -30, AU: -30 };
 
-export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false, data = {} }) {
+export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false, data = {}, probe = '' }) {
   const low = tier === 'low', high = tier === 'high';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, stencil: false, powerPreference: 'high-performance' });
   const ctx = renderer.getContext();
   if (!ctx || ctx.isContextLost()) throw new Error('webgl unavailable');
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = probe !== 'noshadow';
   renderer.shadowMap.type = low ? THREE.PCFSoftShadowMap : THREE.VSMShadowMap;
   renderer.setClearColor(0xe9e7e2, 1);
 
@@ -127,13 +127,13 @@ export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false,
     return { g, x0: box.min.x, y0: box.min.y, w: box.max.x - box.min.x, h: box.max.y - box.min.y, adv: pen };
   };
 
-  const S = { px: 0, py: 0, pxS: 0, pyS: 0, pointerOn: false, introT: -1, exp: 0, work: -1, lab: -1, arc: -1, arcOpen: -1, alive: true, lost: false };
+  const S = { px: 0, py: 0, pxS: 0, pyS: 0, pointerOn: false, introT: -1, exp: 0, work: -1, lab: -1, arc: -1, arcOpen: -1, atY: 0, alive: true, lost: false };
   const info = { tier, dpr: 1, calls: 0, tris: 0, font: !!font, nameAR: 0 };
   let W = 2, H = 2, Hc = 2, D = 12, top = 0, off = 0, lastTop = NaN, t = 0, pwx = 0, pwy = 0, sy = 0;
 
   // ---- exhibits: each has a design box (w × h, d deep) that is fitted into a slot of the layout ----
   const X = {};
-  const def = (name, w, h, d, o) => { const g = new THREE.Group(); g.visible = false; scene.add(g); return (X[name] = Object.assign({ g, w, h, d, rect: null, s: 1, k: 0, v: 0, cy: 0, hh: 0, hov: 0, comp: 0.6 }, o)); };
+  const def = (name, w, h, d, o) => { const g = new THREE.Group(); g.visible = false; scene.add(g); return (X[name] = Object.assign({ g, w, h, d, rect: null, s: 1, k: 0, v: 0, cy: 0, hh: 0, hov: 0, comp: 0.6, tw: 0, tv: 0, pa: 9 }, o)); };
   const put = (x, rect) => {
     x.rect = rect || null;
     if (!rect) { x.g.visible = false; return; }
@@ -271,8 +271,8 @@ export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false,
     },
   };
   (data.work || []).forEach((viz, i) => {
-    const x = def('work' + i, 3.4, 3.2, 1.5), led = mesh(rbox(3.0, 0.12, 1.5, 0.05), M.clay, true, true), inner = new THREE.Group();
-    led.position.set(0, -1.5, 0.75); inner.position.set(0, -1.44, 0.75); x.g.add(led, inner);
+    const x = def('work' + i, 3.4, 3.2, 1.5), led = mesh(rbox(3.0, 0.12, 1.2, 0.05), M.clay, true, true), inner = new THREE.Group();
+    led.position.set(0, -1.5, 0.6); inner.position.set(0, -1.44, 0.75); x.g.add(led, inner);
     x.tick = (SC[viz] || SC.ring2)(inner, x);
   });
 
@@ -296,7 +296,7 @@ export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false,
     const tx = text3('@', M.blue, { size: 1, depth: 0.2, bevel: 0.012 }), p = new THREE.Group();
     const x = def('at', tx.w, tx.h, 0.42, { comp: 1 });
     tx.g.position.set(-tx.x0 - tx.w / 2, -tx.y0 - tx.h / 2, -0.1); p.position.z = 0.3; p.add(tx.g); x.g.add(p);
-    x.tick = (tt) => { p.position.z = 0.3 + x.hov * 0.16; p.rotation.set(-S.pyS * 0.1, Math.sin(tt * 0.6) * 0.13 + S.pxS * 0.13 + x.hov * 0.16, 0); };
+    x.tick = (tt) => { x.g.position.y = -(x.cy + (S.atY || 0)) / PX; p.position.z = 0.3 + x.hov * 0.16; p.rotation.set(-S.pyS * 0.1, Math.sin(tt * 0.6) * 0.13 + S.pxS * 0.13 + x.hov * 0.16, 0); };
   }
 
   // ---- section titles: the same type, at the size and place of the HTML heading ----
@@ -348,9 +348,9 @@ export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false,
   rail.ball = mesh(new THREE.SphereGeometry(0.17, 36, 22), M.blue); rail.g.add(rail.ball);
   for (let i = 0; i < rail.n; i++) {
     const peg = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.5, 20), M.clay); peg.rotation.x = Math.PI / 2;
-    const yr = font ? text3(String(data.experience[i].year || ''), M.clay, { depth: 0.14 }) : null;
+    const yr = font ? text3(String(data.experience[i].label || data.experience[i].year || ''), M.clay, { depth: 0.14 }) : null;
     rail.g.add(peg); if (yr) rail.g.add(yr.g);
-    rail.items.push({ peg, yr, a: 0 });
+    rail.items.push({ peg, yr, a: 0, small: !!data.experience[i].small });
   }
   const setRail = (r) => {
     rail.nodes = r && r.nodes && r.nodes.length === rail.n && rail.n > 1 ? r.nodes : null;
@@ -359,7 +359,7 @@ export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false,
     rail.x = x; rail.size = room > 1.7 ? Math.min(1.05, (room - 0.7) / 2.6) : 0;
     rail.rod.scale.y = Math.abs(y1 - y0) + 0.7; rail.rod.position.set(x, (y0 + y1) / 2, 0.42);
     rail.items.forEach((it, i) => {
-      const y = -r.nodes[i][1] / PX, s = rail.size;
+      const y = -r.nodes[i][1] / PX, s = rail.size * (it.small ? 0.58 : 1);
       it.peg.position.set(x, y, 0.25);
       if (it.yr) { it.yr.g.visible = s > 0; it.yr.g.scale.set(s, s, 1); it.yr.g.position.set(x - 0.46 - (it.yr.x0 + it.yr.w) * s, y - (it.yr.y0 + it.yr.h / 2) * s, 0); }
     });
@@ -507,8 +507,13 @@ export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false,
       x.k = damp(x.k, inV ? 1 : 0, inV ? 3 : 7, dt);
       const hov = S.pointerOn && Math.abs(pwx * PX - (x.rect[0] + x.rect[2] / 2)) < x.rect[2] / 2 + 30 && Math.abs(-pwy * PX - x.cy) < x.hh + 30;
       x.hov = damp(x.hov, hov ? 1 : 0, 6, dt);
-      x.g.scale.set(x.s, x.s, x.s * (x.grow === false ? 1 : Math.max(0.002, expoOut(x.k))));
-      if (x.tick) x.tick(t, dt);
+      // a poke: the exhibit swells and tilts once, and its own motion runs ahead of the clock for a moment
+      if (x.tv > 0.002) { x.tw += x.tv * dt; x.tv = damp(x.tv, 0, 2, dt); }
+      x.pa += dt;
+      const pq = x.pa < 2 ? Math.exp(-5.5 * x.pa) * Math.sin(13 * x.pa) : 0, ps = x.s * (1 + pq * 0.16);
+      x.g.rotation.z = pq * 0.09;
+      x.g.scale.set(ps, ps, x.s * (1 + pq * 0.3) * (x.grow === false ? 1 : Math.max(0.002, expoOut(x.k))));
+      if (x.tick) x.tick(t + x.tw, dt);
     }
     for (const T of titles) {
       if (!T || !T.rect) continue;
@@ -552,7 +557,14 @@ export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false,
       if (stk.on) {
         stk.feed(stk.buf, stk.rect);
         const [px, py, pw, ph] = stk.rect;
-        for (let i = 0; i < stk.chips.length; i++) { const g = stk.chips[i]; g.position.set((px + stk.buf[i * 3]) / PX, -(py + stk.buf[i * 3 + 1]) / PX, 0.045); g.rotation.z = -stk.buf[i * 3 + 2]; }
+        for (let i = 0; i < stk.chips.length; i++) {
+          // a chip the page has not released yet stays in the wall; a released one grows out of it
+          const g = stk.chips[i], yb = stk.buf[i * 3 + 1], live = yb > -5e5, k = (g.userData.k = damp(g.userData.k || 0, live ? 1 : 0, 12, dt));
+          g.visible = live;
+          if (!live) continue;
+          g.position.set((px + stk.buf[i * 3]) / PX, -(py + yb) / PX, 0.045); g.rotation.z = -stk.buf[i * 3 + 2];
+          g.scale.set(0.6 + 0.4 * k, 0.6 + 0.4 * k, Math.max(0.02, k));
+        }
         const bx = (px + pw / 2) / PX, by = -(py + ph) / PX;
         stk.tb.scale.set(pw / PX + 0.4, 0.14, 0.72); stk.tb.position.set(bx, by - 0.07, 0.36);
         stk.tl.scale.set(0.14, ph / PX * 0.42, 0.72); stk.tl.position.set(px / PX - 0.13, by + ph / PX * 0.21, 0.36);
@@ -584,6 +596,7 @@ export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false,
   return {
     info, state: S, frame, resize, setSlots,
     pointer(x, y, on) { S.px = x; S.py = y; S.pointerOn = !!on; },
+    poke(name) { const x = X[name]; if (x && x.rect) { x.tv = 12; x.pa = 0; } },
     intro() { if (S.introT < 0) S.introT = 0; },
     skipIntro() { S.introT = 99; },
     guard(on) { guardOn = !!on; frames = 0; slow = 0; },
