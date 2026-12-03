@@ -80,7 +80,7 @@
    ],
    "worksFor": {
     "@type": "Organization",
-    "name": "Oprimed"
+    "name": "BioNexus"
    },
    "knowsAbout": [
     "Java",
@@ -497,7 +497,30 @@ html.lenis,html.lenis body{height:auto}
 /* ============ background layers ============ */
 #gl{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none}
 .bg-fallback{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(55% 45% at 78% 28%,rgba(200,255,61,.09),transparent 70%),radial-gradient(45% 40% at 12% 82%,rgba(94,242,192,.06),transparent 70%),var(--bg)}
-.gl-on .bg-fallback{display:none}
+.gl-on .bg-fallback,.gl-on .vignette{display:none}
+.gl-on{--panel:rgba(9,10,13,.76);--panel-2:rgba(5,6,8,.62)}
+.gl-on .arc-row{background:rgba(8,9,12,.76)}
+.gl-on .pit{background:rgba(6,7,9,.3)}
+@media (max-width: 1099px), (max-height: 639px){
+  .gl-on .flow-wrap{isolation:isolate}
+  .gl-on .flow-wrap::before{content:"";position:absolute;inset:-18px -12px;z-index:-1;border-radius:22px;border:1px solid var(--line);background:rgba(8,9,12,.74)}
+}
+@media (min-width: 1100px) and (min-height: 640px){
+  .gl-on .name{font-size:clamp(40px,8.4vw,150px)}
+  .gl-on .exp-aside{align-items:flex-end;padding-bottom:clamp(36px,8vh,90px)}
+  .gl-on .exp-year{font-size:clamp(48px,5.4vw,96px)}
+  /* the pipeline is a pinned stage: the copy stays put while the camera flies through the five stations */
+  .gl-on .now-stage{height:320vh}
+  .gl-on .now-stage-in{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(84px,12vh,120px) 0 clamp(20px,4vh,40px)}
+  .gl-on .now-stage .flow-wrap{margin-top:0;padding:24px clamp(18px,2vw,30px) 20px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(rgba(8,9,12,.46),rgba(8,9,12,.84))}
+  .gl-on .now-stage .flow-run{left:clamp(18px,2vw,30px);right:clamp(18px,2vw,30px);top:24px}
+  /* selected work: cards alternate sides, the other side belongs to the project's sculpture */
+  .gl-on .work-track{gap:clamp(90px,24vh,260px)}
+  .gl-on .wcard{width:min(54vw,800px);grid-template-columns:1fr}
+  .gl-on .wcard:nth-of-type(even){align-self:flex-end}
+  .gl-on .wc-r{min-height:270px}
+}
+.gl-on .hero,.gl-on .sec-head,.gl-on .sec-title,.gl-on .about-lead,.gl-on .about-body,.gl-on .stats,.gl-on .now-lead,.gl-on .now-sub,.gl-on .exp-aside,.gl-on .lab-intro,.gl-on .work-intro,.gl-on .contact{text-shadow:0 0 26px rgba(6,7,9,.92),0 2px 8px rgba(6,7,9,.6)}
 .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(130% 100% at 50% 45%,transparent 46%,rgba(8,8,10,.82) 100%)}
 .grain-wrap{position:fixed;inset:0;z-index:70;overflow:hidden;pointer-events:none}
 .grain{position:absolute;inset:-100%;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.1s steps(6) infinite}
@@ -679,23 +702,20 @@ html[lang="en"] .about-lead{letter-spacing:-.02em;max-width:30em}
 .exp-proj{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .exp-proj li{font-size:13px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 
-/* ============ work (horizontal) ============ */
+/* ============ work ============ */
 .work-wrap{position:relative}
-.work{position:relative;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
-.work-track{display:flex;align-items:center;gap:clamp(18px,2.4vw,36px);padding:0 var(--gr) 0 var(--gl);width:max-content;will-change:transform}
-.work-intro{flex:none;width:min(84vw,880px);padding-right:clamp(12px,3vw,48px)}
+.work{position:relative;padding:clamp(96px,16vh,190px) 0}
+.work-track{display:flex;flex-direction:column;align-items:stretch;gap:clamp(22px,5vh,56px);padding:0 var(--gr) 0 var(--gl)}
+.work-intro{max-width:880px}
 .work-intro .sec-title{margin-bottom:22px;font-size:clamp(42px,7.4vw,128px)}
 .work-intro p{color:var(--fg-2);max-width:27em}
-.hint{display:inline-flex;align-items:center;gap:12px;margin-top:26px;font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
-.hint i{position:relative;display:inline-block;width:46px;height:1px;background:rgba(200,255,61,.3);overflow:hidden}
-.hint i::after{content:"";position:absolute;inset:0;background:var(--accent);animation:slide 1.4s var(--ease) infinite}
 @keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
-.wcard{flex:none;position:relative;width:min(88vw,1120px);height:min(76vh,700px);display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:clamp(18px,2.6vw,44px);padding:clamp(22px,2.8vw,46px);background:var(--panel);border:1px solid var(--line);border-radius:32px;overflow:hidden}
+.wcard{position:relative;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:clamp(18px,2.6vw,44px);padding:clamp(22px,2.8vw,46px);background:var(--panel);border:1px solid var(--line);border-radius:32px;overflow:hidden}
 .wcard::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(200,255,61,.55),transparent 32%,transparent 68%,rgba(255,255,255,.2));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 .wc-l{display:flex;flex-direction:column;min-width:0;container-type:inline-size}
 .wc-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;color:var(--muted)}
 .wc-idx{color:var(--accent)}
-.wc-title{font-family:var(--f-display);font-weight:800;font-variation-settings:"wght" 800,"wdth" 110;font-size:clamp(24px,min(3.9vw,10cqi),62px);line-height:.98;letter-spacing:-.02em;margin-top:clamp(12px,2.2vh,26px);text-transform:uppercase;will-change:transform;overflow-wrap:normal;word-break:keep-all}
+.wc-title{font-family:var(--f-display);font-weight:800;font-variation-settings:"wght" 800,"wdth" 110;font-size:clamp(24px,min(3.9vw,10cqi),62px);line-height:.98;letter-spacing:-.02em;margin-top:clamp(12px,2.2vh,26px);text-transform:uppercase;overflow-wrap:normal;word-break:keep-all}
 .wc-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .wc-desc{margin-top:16px;color:var(--fg-2);font-size:clamp(14px,1.05vw,16px);line-height:1.68}
 .wc-points{margin-top:14px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.55}
@@ -704,9 +724,6 @@ html[lang="en"] .about-lead{letter-spacing:-.02em;max-width:30em}
 .wc-tech{margin-top:auto;padding-top:16px;display:flex;flex-wrap:wrap;gap:6px}
 .wc-r{position:relative;min-width:0;border-radius:22px;background:var(--panel-2);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:18px;padding:clamp(18px,2.2vw,34px);overflow:hidden}
 .wc-r::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 70% 20%,rgba(200,255,61,.07),transparent 70%);pointer-events:none}
-.work-ui{position:absolute;left:var(--gl);right:var(--gr);bottom:clamp(18px,4vh,34px);display:flex;align-items:center;gap:18px;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.12em;color:var(--muted)}
-.work-bar{flex:1;height:1px;background:var(--line-2);position:relative;overflow:hidden}
-.work-bar i{position:absolute;inset:0;background:var(--accent);transform-origin:left;transform:scaleX(0)}
 
 /* viz shared */
 .viz{position:relative;z-index:1;display:flex;flex-direction:column;gap:18px}
@@ -1119,14 +1136,11 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
   .sv-car{grid-column:2;grid-row:1/span 2}
   .sv-phone-wrap{grid-column:3;grid-row:1/span 2}
 }
-/* selected work: vertical stack when the screen is too narrow or too short for the pinned rail */
+/* selected work: one column inside each card on narrow or short screens */
 @media (max-width: 859px), (max-height: 599px){
-  .work{height:auto;overflow:visible;padding:clamp(80px,12vh,120px) 0}
-  .work-track{flex-direction:column;align-items:stretch;width:auto;gap:18px}
-  .work-intro{width:auto;padding:0}
-  .hint{display:none}
-  .wcard{width:auto;height:auto;grid-template-columns:1fr}
-  .work-ui{display:none}
+  .work{padding:clamp(80px,12vh,120px) 0}
+  .work-track{gap:18px}
+  .wcard{grid-template-columns:1fr}
 }
 /* phones (incl. foldable cover screens) */
 @media (max-width: 699px){
@@ -1232,7 +1246,7 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
   .hero-main{min-height:calc(env(viewport-segment-height 0 0) - 120px)}
 }
 @media (prefers-reduced-motion: reduce){
-  .grain,.caret,.pulse::after,.scroll-cue i::after,.tag.live i,.hint i::after{animation:none}
+  .grain,.caret,.pulse::after,.scroll-cue i::after,.tag.live i{animation:none}
 }
 .boot-failed .loader{display:none!important}
 </style>
@@ -1246,7 +1260,8 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
 <p>Java와 Spring Boot를 중심으로 Kotlin, Go, Python, TypeScript로도 서비스를 만들었고, 백엔드부터 프론트엔드, AWS 인프라까지 직접 설계하고 구현해 왔습니다.</p>
 <h3>경력</h3>
 <ul>
-<li><strong>Oprimed</strong> (오프리메드) · 재직중 · 3인 팀 · 구현 담당 — 가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 비식별하고, CDISC SDTM 국제 표준으로 바꾸는 플랫폼 개발<br>임상 원본 데이터 플랫폼, 의학 용어 통합검색 MVP, PubMed 전체 정형 파싱</li>
+<li><strong>BioNexus</strong> (바이오넥서스) · 재직중 · FDE · AX</li>
+<li><strong>Oprimed</strong> (오프리메드) · 2026 — 2026.12 · 3인 팀 · 구현 담당 — 가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 비식별하고, CDISC SDTM 국제 표준으로 바꾸는 플랫폼 개발<br>임상 원본 데이터 플랫폼, 의학 용어 통합검색 MVP, PubMed 전체 정형 파싱</li>
 <li><strong>THERAGEN BIO</strong> (테라젠바이오) · 2023.07 — 2026.03 — DNA/RNA 실험 및 분석에 대한 플랫폼 개발<br>DEEPOMICS FFPE Plus · PL, TheraSTRAND P1 · PL, TheraRADIANT, TheraMARINA, Celleb</li>
 <li><strong>KIDB자금중개</strong> · 2023.03 — 2023.06 — 증권사·은행 간 채권·자금을 중개하는 시스템 유지보수와, ProC/Delphi 레거시를 웹으로 바꾸는 차세대 시스템 POC/MVP<br>차세대 시스템 프로젝트</li>
 <li><strong>유앤아이티소프트</strong> · 2022.11 — 2023.02 · 플랫폼개발팀 — 방송통신 솔루션 개발 — LG HelloVision 이커머스 「제철장터」 개발<br>LG HelloVision 제철장터</li>
@@ -1257,8 +1272,8 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
 <li><strong>임플릿</strong> · 2017.06 — 2019.08 · 개발팀 · 연구원 — 방송 컨텐츠 솔루션 개발 — CJ 헬로비전 방송 관리·광고 청약·미디어 커머스 시스템 (CJ Hello 외주)<br>CJ 광고 종량제 UI Platform, 광고 청약 시스템 고도화, CJ Hello SmBot, CJ 8VSB Tcomm, CJ DBBP UI · P2 · Media Commerce, CJ Hello B2B 사업</li>
 <li><strong>리치온</strong> · 2016.12 — 2017.02 — 사내 ERP 연동을 고려한 홈페이지 개발<br>리치온 홈페이지</li>
 </ul>
-<h3>지금 하는 일 — Oprimed</h3>
-<p>가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 비식별하고, 국제 표준으로 바꾸는 플랫폼을 만듭니다. 3인 팀의 구현 담당으로 서버 · DB · API · 화면 · 시험까지 맡았습니다. AI로 개발하고, 다른 AI로 검증합니다.</p>
+<h3>최근 작업 — Oprimed</h3>
+<p>가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 비식별하고, 국제 표준으로 바꾸는 플랫폼을 만들었습니다. 3인 팀의 구현 담당으로 서버 · DB · API · 화면 · 시험까지 맡았습니다. AI로 개발하고, 다른 AI로 검증했습니다.</p>
 <ol>
 <li><strong>입수</strong> — 형식이 제각각인 원본. 형식이 제각각인 임상 원본 데이터를 그대로 받습니다.</li>
 <li><strong>비식별</strong> — 탐지는 자동, 확정은 사람. 개인정보(PII)를 자동으로 탐지해 마스킹하고, 확정은 사람이 합니다. 오탐이면 데이터를 잃고 누락이면 노출되기 때문입니다.</li>
@@ -1271,7 +1286,7 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
 <li><strong>의학 용어 통합검색 MVP</strong> · Back-End 구현 — 의학 용어 통합검색의 MVP입니다. 검색을 만들어 본 경험을 살려 계획보다 일찍 끝냈습니다. 한 달 계획 → 11일 · 한영 오타 변환까지 포함</li>
 <li><strong>PubMed 전체 정형 파싱</strong> · Back-End 구현 — PubMed 전체를 분석에 쓸 수 있는 정형 데이터로 파싱했습니다. PubMed 전체 4,120만 건 · 파싱 오류 0</li>
 </ul>
-<p>AX 시대에 맞춰 회사에 없던 방식을 먼저 시도했고, 지금은 그 방식을 회사에 전파하고 있습니다.</p>
+<p>AX 시대에 맞춰 회사에 없던 방식을 먼저 시도했고, 그 방식을 회사에 전파했습니다.</p>
 <ul>
 <li><strong>만드는 AI와 판정하는 AI를 나눕니다</strong> — AI가 만든 결과는 만든 AI가 스스로 완료를 선언하지 못하고, 다른 AI가 시험으로만 판정합니다. Claude와 Codex가 서로 검증하고, 사용량 한도가 차면 인계서로 이어받습니다.</li>
 <li><strong>회의에서 코드까지</strong> — 회의 녹음의 전사 원문을 그대로 가져와 발언을 근거로 요구사항을 뽑고, 코드와 대조해 그날의 일감으로 만듭니다. 원문은 그대로, 모든 문장에 근거, 판단은 사람이 합니다.</li>
@@ -1301,7 +1316,7 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
 </ul>
 <h3>전체 프로젝트</h3>
 <ul>
-<li>2026 – NOW · 임상 원본 데이터 플랫폼 · 오프리메드 — 가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 처리하는 플랫폼. 형식이 제각각인 원본을 받아 개인정보를 비식별하고(탐지는 자동, 확정은 사람), 분석용으로 정리하고, CDISC SDTM 같은 국제 표준으로 바꿔 내보냅니다.</li>
+<li>2026 · 임상 원본 데이터 플랫폼 · 오프리메드 — 가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 처리하는 플랫폼. 형식이 제각각인 원본을 받아 개인정보를 비식별하고(탐지는 자동, 확정은 사람), 분석용으로 정리하고, CDISC SDTM 같은 국제 표준으로 바꿔 내보냅니다.</li>
 <li>2026 · 의학 용어 통합검색 MVP · 오프리메드 — 한 달로 잡힌 의학 용어 통합검색 MVP를, 검색을 만들어 본 경험을 살려 11일에 끝내면서 한영 오타 변환까지 넣었습니다.</li>
 <li>2026 · PubMed 전체 정형 파싱 · 오프리메드 — PubMed 전체를 분석에 쓸 수 있는 정형 데이터로 파싱했습니다.</li>
 <li>2025.02 – 2025.05 · DEEPOMICS FFPE Plus · 테라젠바이오 · PL — 조직 검사를 위해 FFPE 방식으로 보관한 조직의 가짜 변이를 찾아 최소화하고 진짜 변이를 찾아 주는 솔루션. 30~60GB FASTQ 파일을 HDD에 담아 택배로 받아 분석하던 방식을, 구독 또는 Pay-as-you-go로 로컬(분석 서버)에서 필요한 정보만 뽑은 100MB 이내 파일을 사내 AI 서버에서 분석해 결과를 전달하는 온라인 솔루션으로 개발.</li>
@@ -1351,7 +1366,8 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
 <p>Centered on Java and Spring Boot, I’ve also built services in Kotlin, Go, Python and TypeScript, designing and implementing everything from the back end to the front end and AWS infrastructure myself.</p>
 <h3>Experience</h3>
 <ul>
-<li><strong>Oprimed</strong> (오프리메드) · Current · Team of three · Builder — Building the platform that de-identifies clinical source data and converts it to the CDISC SDTM international standard, for AI that runs virtual clinical trials<br>Clinical Source Data Platform, Medical-Term Unified Search MVP, Full PubMed Structured Parsing</li>
+<li><strong>BioNexus</strong> (바이오넥서스) · Current · FDE · AX</li>
+<li><strong>Oprimed</strong> (오프리메드) · 2026 — 2026.12 · Team of three · Builder — Built the platform that de-identifies clinical source data and converts it to the CDISC SDTM international standard, for AI that runs virtual clinical trials<br>Clinical Source Data Platform, Medical-Term Unified Search MVP, Full PubMed Structured Parsing</li>
 <li><strong>THERAGEN BIO</strong> (테라젠바이오) · 2023.07 — 2026.03 — Building platforms for DNA/RNA experiments and analysis<br>DEEPOMICS FFPE Plus · PL, TheraSTRAND P1 · PL, TheraRADIANT, TheraMARINA, Celleb</li>
 <li><strong>KIDB</strong> · 2023.03 — 2023.06 — Maintained the bond &amp; money brokerage system between securities firms and banks, plus a next-generation POC/MVP moving the ProC/Delphi legacy to the web<br>Next-Generation System Project</li>
 <li><strong>U&amp;IT Soft</strong> · 2022.11 — 2023.02 · Platform Development Team — Broadcasting &amp; telecom solutions — built LG HelloVision’s e-commerce service 「제철장터」<br>LG HelloVision 제철장터</li>
@@ -1362,8 +1378,8 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
 <li><strong>Implit</strong> · 2017.06 — 2019.08 · Development Team · Researcher — Broadcast content solutions — broadcast management, ad booking and media-commerce systems for CJ HelloVision (outsourced)<br>CJ Usage-Based Ad UI Platform, Ad booking system upgrade, CJ Hello SmBot, CJ 8VSB Tcomm, CJ DBBP UI · P2 · Media Commerce, CJ Hello B2B project</li>
 <li><strong>Richôn</strong> · 2016.12 — 2017.02 — Built the company website with in-house ERP integration in mind<br>Company website</li>
 </ul>
-<h3>What I do now — Oprimed</h3>
-<p>I build the platform that de-identifies clinical source data and converts it to an international standard — for AI that runs virtual clinical trials. As the builder on a team of three I own server, DB, API, UI and tests. I build with AI and verify with a different AI.</p>
+<h3>Most recent work — Oprimed</h3>
+<p>I built the platform that de-identifies clinical source data and converts it to an international standard — for AI that runs virtual clinical trials. As the builder on a team of three I owned server, DB, API, UI and tests. I built with AI and verified with a different AI.</p>
 <ol>
 <li><strong>Intake</strong> — Source files in every shape. Clinical source data arrives in whatever shape it was kept in.</li>
 <li><strong>De-identify</strong> — Detection is automatic, confirmation is human. PII is detected automatically and masked, and a person confirms it — a false positive loses data, a miss exposes it.</li>
@@ -1376,7 +1392,7 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
 <li><strong>Medical-Term Unified Search MVP</strong> · Back-end build — The MVP of a unified search for medical terms. Earlier search work let me finish it ahead of plan. One-month plan → 11 days · Korean/English keyboard-typo correction included</li>
 <li><strong>Full PubMed Structured Parsing</strong> · Back-end build — Parsed all of PubMed into structured data that can be used for analysis. All 41.2M PubMed records · 0 parsing errors</li>
 </ul>
-<p>For the AX era I first tried a way of working the company did not have yet, and I am now spreading it across the company.</p>
+<p>For the AX era I first tried a way of working the company did not have yet, and then spread it across the company.</p>
 <ul>
 <li><strong>One AI builds, another judges</strong> — The AI that builds something cannot declare it done; a different AI judges it by tests alone. Claude and Codex verify each other, and when one hits its usage limit the other picks up from a handover note.</li>
 <li><strong>From meeting to code</strong> — Meeting recordings are transcribed verbatim, requirements are drawn from the utterances as evidence, checked against the code, and turned into that day’s work items. The source stays untouched, every sentence carries evidence, and a person makes the call.</li>
@@ -1406,7 +1422,7 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
 </ul>
 <h3>All projects</h3>
 <ul>
-<li>2026 – NOW · Clinical Source Data Platform · Oprimed — A platform that processes clinical source data for AI that runs virtual clinical trials. It takes source files in every shape, de-identifies personal information (detection is automatic, a person confirms), arranges the data for analysis, and exports it converted to international standards such as CDISC SDTM.</li>
+<li>2026 · Clinical Source Data Platform · Oprimed — A platform that processes clinical source data for AI that runs virtual clinical trials. It takes source files in every shape, de-identifies personal information (detection is automatic, a person confirms), arranges the data for analysis, and exports it converted to international standards such as CDISC SDTM.</li>
 <li>2026 · Medical-Term Unified Search MVP · Oprimed — A unified search MVP for medical terms, planned for a month and finished in 11 days by drawing on earlier search work — Korean/English keyboard-typo correction included.</li>
 <li>2026 · Full PubMed Structured Parsing · Oprimed — Parsed all of PubMed into structured data that can be used for analysis.</li>
 <li>2025.02 – 2025.05 · DEEPOMICS FFPE Plus · THERAGEN BIO · PL — A solution that minimizes false variants and finds the true variants in tissue preserved with FFPE for histology. Instead of receiving 30–60 GB FASTQ files on HDDs by courier, customers on a subscription or pay-as-you-go plan extract only the needed information locally (analysis server) into a file under 100 MB, which the in-house AI server analyzes before results are delivered — built as an online solution.</li>
@@ -1480,7 +1496,7 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
   <nav class="nav" data-i18n-aria="aria.nav" aria-label="섹션">
     <a href="/" data-to="about" data-sec="about"><span class="roll"><span>About</span><span>About</span></span></a>
     <a href="/" data-to="experience" data-sec="experience"><span class="roll"><span>Experience</span><span>Experience</span></span></a>
-    <a href="/" data-to="now" data-sec="now"><span class="roll"><span>Now</span><span>Now</span></span></a>
+    <a href="/" data-to="now" data-sec="now"><span class="roll"><span>Recent</span><span>Recent</span></span></a>
     <a href="/" data-to="work" data-sec="work"><span class="roll"><span>Work</span><span>Work</span></span></a>
     <a href="/" data-to="lab" data-sec="lab"><span class="roll"><span>Lab</span><span>Lab</span></span></a>
     <a href="/" data-to="archive" data-sec="archive"><span class="roll"><span>Archive</span><span>Archive</span></span></a>
@@ -1498,7 +1514,7 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
   <nav data-i18n-aria="aria.menu" aria-label="모바일 메뉴">
     <a href="/" data-to="about"><span>About</span></a>
     <a href="/" data-to="experience"><span>Experience</span></a>
-    <a href="/" data-to="now"><span>Now</span></a>
+    <a href="/" data-to="now"><span>Recent</span></a>
     <a href="/" data-to="work"><span>Work</span></a>
     <a href="/" data-to="lab"><span>Lab</span></a>
     <a href="/" data-to="archive"><span>Archive</span></a>
@@ -1508,13 +1524,13 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
   <div class="menu-foot"><span>mail@yeongyu.me · github.com/uygnoey</span></div>
 </div>
 
-<div class="hud" aria-hidden="true"><span id="hudSec">(00) INDEX</span><span id="hudPts">— PTS</span><span id="hudFps">— FPS</span><span id="hudClock">SEOUL --:--:--</span></div>
+<div class="hud" aria-hidden="true"><span id="hudSec">(00) INDEX</span><span id="hudPts">Z 0000</span><span id="hudFps">— FPS</span><span id="hudClock">SEOUL --:--:--</span></div>
 <div class="progress" aria-hidden="true"><i></i></div>
 
 <main id="main">
 
   <!-- ============ HERO ============ -->
-  <section class="hero" id="top" data-formation="sphere" data-label="(00) INDEX">
+  <section class="hero" id="top" data-station data-label="(00) INDEX">
     <div class="hero-main">
       <p class="eyebrow"><i aria-hidden="true"></i><span>Full-Stack Engineer · Since 2016</span></p>
       <h1 class="name">
@@ -1532,7 +1548,7 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
           <li><b>2016.12</b><span>Since</span></li>
           <li><b data-total-projects>31</b><span>Projects</span></li>
           <li><b>3</b><span>Projects as PL</span></li>
-          <li class="now"><b><i class="pulse" aria-hidden="true"></i>Oprimed</b><span data-i18n="hero.now">재직중</span></li>
+          <li class="now"><b><i class="pulse" aria-hidden="true"></i>BioNexus</b><span data-i18n="hero.now">FDE · AX · 재직중</span></li>
         </ul>
         <a class="scroll-cue" href="/" data-to="about" data-cursor="Scroll"><span>Scroll</span><i aria-hidden="true"></i></a>
       </div>
@@ -1540,20 +1556,20 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
   </section>
 
   <!-- ============ ABOUT ============ -->
-  <section class="sec about" id="about" data-formation="wave" data-label="(01) ABOUT" aria-labelledby="about-t">
+  <section class="sec about" id="about" data-station data-label="(01) ABOUT" aria-labelledby="about-t">
     <div class="sec-head"><span data-scramble>(01) About</span><span data-i18n="about.r">소개</span></div>
     <h2 class="sr-only" id="about-t">About</h2>
-    <p class="about-lead" id="aboutLead" data-i18n-html="about.lead">2016년부터 <em><span class="nw">방송 ·</span> <span class="nw">광고 ·</span> <span class="nw">이커머스 ·</span> <span class="nw">금융 ·</span> <span class="nw">바이오</span></em>.<br>지금은 <em>임상 데이터</em>.</p>
+    <p class="about-lead" id="aboutLead" data-i18n-html="about.lead">2016년부터 <em><span class="nw">방송 ·</span> <span class="nw">광고 ·</span> <span class="nw">이커머스 ·</span> <span class="nw">금융 ·</span> <span class="nw">바이오 ·</span> <span class="nw">임상 데이터</span></em>.<br>지금은 <em>FDE · AX</em>.</p>
     <div class="about-body">
       <div class="about-text">
         <p data-split="lines" data-i18n="about.p1">Java와 Spring Boot를 중심으로 Kotlin, Go, Python, TypeScript로도 서비스를 만들었고, 백엔드부터 프론트엔드, AWS 인프라까지 직접 설계하고 구현해 왔습니다.</p>
-        <p data-split="lines" data-i18n="about.p2">TheraSTRAND P1과 DEEPOMICS FFPE Plus에서는 PL로 기획·개발·운영 전 과정을 리딩했고, 지금은 Oprimed에서 임상 원본 데이터 플랫폼을 AI와 함께 만들고 있습니다. 개인 프로젝트로 Token Pet, llmwiki, e2e-loop 같은 AI 도구를 만들며 오픈소스에도 기여하고 있습니다.</p>
+        <p data-split="lines" data-i18n="about.p2">TheraSTRAND P1과 DEEPOMICS FFPE Plus에서는 PL로 기획·개발·운영 전 과정을 리딩했고, Oprimed에서는 임상 원본 데이터 플랫폼을 AI와 함께 만들었습니다. 지금은 BioNexus에서 FDE · AX를 맡고 있습니다. 개인 프로젝트로 Token Pet, llmwiki, e2e-loop 같은 AI 도구를 만들며 오픈소스에도 기여하고 있습니다.</p>
       </div>
       <dl class="facts">
         <div class="fact"><dt>Education</dt><dd><b data-i18n="fact.edu.v">중부대학교 컴퓨터학과</b><span data-i18n="fact.edu.d">공학사 · 2009.03 — 2015.02</span></dd></div>
         <div class="fact"><dt>Language Study</dt><dd><b data-i18n="fact.lang.v">New York 어학연수</b><span>2015.05 — 2016.11</span></dd></div>
-        <div class="fact"><dt>Career</dt><dd><b>2016.12 — Now</b><span data-i18n="fact.career.d">10개 회사</span></dd></div>
-        <div class="fact"><dt>Now</dt><dd><b>Oprimed</b><span data-i18n="hero.now">재직중</span></dd></div>
+        <div class="fact"><dt>Career</dt><dd><b>2016.12 — Now</b><span data-i18n="fact.career.d">11개 회사</span></dd></div>
+        <div class="fact"><dt>Now</dt><dd><b>BioNexus</b><span data-i18n="hero.now">FDE · AX · 재직중</span></dd></div>
       </dl>
     </div>
     <div class="stats">
@@ -1565,19 +1581,19 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
   </section>
 
   <!-- ============ EXPERIENCE ============ -->
-  <section class="sec exp" id="experience" data-formation="helix" data-label="(02) EXPERIENCE" aria-labelledby="exp-t">
-    <div class="sec-head"><span data-scramble>(02) Experience</span><span data-i18n="exp.r">경력 · 10곳</span></div>
+  <section class="sec exp" id="experience" data-station data-label="(02) EXPERIENCE" aria-labelledby="exp-t">
+    <div class="sec-head"><span data-scramble>(02) Experience</span><span data-i18n="exp.r">경력 · 11곳</span></div>
     <h2 class="sec-title" id="exp-t" data-split="chars"><span class="nw">Experi<span class="dim">ence</span></span></h2>
     <div class="exp-wrap">
       <aside class="exp-aside" aria-hidden="true">
         <div class="exp-aside-in">
           <p class="exp-k">Timeline</p>
           <div class="exp-year roller" id="expYear"><span>NOW</span></div>
-          <div class="exp-co roller" id="expCo"><span>Oprimed</span></div>
-          <p class="exp-meta" id="expMeta">재직중</p>
+          <div class="exp-co roller" id="expCo"><span>BioNexus</span></div>
+          <p class="exp-meta" id="expMeta">FDE · AX</p>
           <div class="exp-ring-wrap">
             <svg class="exp-ring" viewBox="0 0 100 100"><circle class="r-bg" cx="50" cy="50" r="44"/><circle class="r-fg" id="expRing" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="276.46"/></svg>
-            <span><span id="expIdx">01</span> / <span id="expTotal">10</span></span>
+            <span><span id="expIdx">01</span> / <span id="expTotal">11</span></span>
           </div>
         </div>
       </aside>
@@ -1589,12 +1605,15 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
   </section>
 
   <!-- ============ NOW · OPRIMED ============ -->
-  <section class="sec now" id="now" data-formation="rings" data-label="(03) NOW" aria-labelledby="now-t">
-    <div class="sec-head"><span data-scramble>(03) Now</span><span data-i18n="now.r">지금 하는 일 · Oprimed</span></div>
-    <h2 class="sec-title" id="now-t" data-split="chars">Now<br><span class="dim">Oprimed</span></h2>
-    <p class="now-lead" id="nowLead" data-i18n-html="now.lead">가상 임상시험을 하는 AI에게 전달할 <em>임상 원본</em> <span class="nw"><em>데이터</em>를</span> 비식별하고, <em>국제</em> <span class="nw"><em>표준</em>으로</span> 바꾸는 플랫폼을 만듭니다.</p>
-    <p class="now-sub" data-split="lines" data-i18n="now.sub">3인 팀의 구현 담당으로 서버 · DB · API · 화면 · 시험까지 맡았습니다. AI로 개발하고, 다른 AI로 검증합니다.</p>
+  <section class="sec now" id="now" data-station data-label="(03) RECENT" aria-labelledby="now-t">
+    <div class="sec-head"><span data-scramble>(03) Recent</span><span data-i18n="now.r">최근 작업 · Oprimed · 2026</span></div>
+    <h2 class="sec-title" id="now-t" data-split="chars">Recent<br><span class="dim">Oprimed</span></h2>
+    <div class="now-stage" id="nowStage"><div class="now-stage-in"><div class="now-stage-top">
+    <p class="now-lead" id="nowLead" data-i18n-html="now.lead">가상 임상시험을 하는 AI에게 전달할 <em>임상 원본</em> <span class="nw"><em>데이터</em>를</span> 비식별하고, <em>국제</em> <span class="nw"><em>표준</em>으로</span> 바꾸는 플랫폼을 만들었습니다.</p>
+    <p class="now-sub" data-split="lines" data-i18n="now.sub">3인 팀의 구현 담당으로 서버 · DB · API · 화면 · 시험까지 맡았습니다. AI로 개발하고, 다른 AI로 검증했습니다.</p>
+    </div>
     <div class="flow-wrap"><i class="flow-run" aria-hidden="true"></i><ol class="flow" id="nowFlow" data-i18n-aria="now.flow" aria-label="임상 원본 데이터가 지나가는 다섯 단계"></ol></div>
+    </div></div>
     <div class="stats now-stats" id="nowKpis"></div>
     <h3 class="now-h" data-i18n="now.h.proj">프로젝트</h3>
     <div class="now-cards" id="nowCards"></div>
@@ -1603,22 +1622,20 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
   </section>
 
   <!-- ============ SELECTED WORK ============ -->
-  <div class="work-wrap" id="work" data-formation="cube" data-label="(04) SELECTED WORK">
+  <div class="work-wrap" id="work" data-station data-label="(04) SELECTED WORK">
     <section class="work" id="workPin" aria-labelledby="work-t">
       <div class="work-track" id="workTrack">
         <div class="work-intro">
           <div class="sec-head"><span data-scramble>(04) Selected Work</span><span data-i18n="work.r">이전 경력 · 대표 프로젝트 6</span></div>
           <h2 class="sec-title" id="work-t" data-split="chars">Selected<br><span class="dim">Work</span></h2>
           <p data-i18n="work.intro">Oprimed 이전 경력에서 성과가 기록된 프로젝트와 PL로 이끈 프로젝트를 골랐습니다. 회사에서 진행한 전체 프로젝트는 아래 Archive에 있습니다.</p>
-          <span class="hint"><i></i>Scroll</span>
         </div>
       </div>
-      <div class="work-ui" aria-hidden="true"><span id="workIdx">00 / 06</span><span class="work-bar"><i id="workBar"></i></span><span>SCROLL →</span></div>
     </section>
   </div>
 
   <!-- ============ LAB ============ -->
-  <section class="sec lab" id="lab" data-formation="nodes" data-label="(05) LAB" aria-labelledby="lab-t">
+  <section class="sec lab" id="lab" data-station data-label="(05) LAB" aria-labelledby="lab-t">
     <div class="sec-head"><span data-scramble>(05) Lab</span><span data-i18n="lab.r">오픈소스 · 개인 프로젝트</span></div>
     <h2 class="sec-title" id="lab-t" data-split="chars">Lab &amp; <span class="dim">Open Source</span></h2>
     <p class="lab-intro" data-split="lines" data-i18n="lab.intro">GitHub에서 직접 만들고 기여한 것들입니다. AI 사용량을 보여 주는 데스크톱 펫, AI가 관리하는 지식 위키, 이슈가 0이 될 때까지 도는 AI 테스터, 동료 AI끼리 묻고 답하는 도구, 블로그 글을 가공하는 자동화, 그리고 10만 스타 프로젝트에 머지된 다국어 기여까지.</p>
@@ -1627,7 +1644,7 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
   </section>
 
   <!-- ============ ARCHIVE ============ -->
-  <section class="sec archive" id="archive" data-formation="rings" data-label="(06) ARCHIVE" aria-labelledby="arc-t">
+  <section class="sec archive" id="archive" data-station data-label="(06) ARCHIVE" aria-labelledby="arc-t">
     <div class="sec-head"><span data-scramble>(06) Archive</span><span><span data-total-projects>31</span> Projects</span></div>
     <h2 class="sec-title" id="arc-t" data-split="chars"><span class="nw">Arch<span class="dim">ive</span></span></h2>
     <div class="arc-filters" id="arcFilters" role="group" data-i18n-aria="aria.filter" aria-label="회사별 필터"></div>
@@ -1640,7 +1657,7 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
   </div>
 
   <!-- ============ STACK ============ -->
-  <section class="sec stack" id="stack" data-formation="knot" data-label="(07) STACK" aria-labelledby="stack-t">
+  <section class="sec stack" id="stack" data-station data-label="(07) STACK" aria-labelledby="stack-t">
     <div class="sec-head"><span data-scramble>(07) Stack</span><span data-i18n="stack.r">기술 스택</span></div>
     <h2 class="sec-title" id="stack-t" data-split="chars"><span class="nw">Sta<span class="dim">ck</span></span></h2>
     <div class="pit" id="pit" data-cursor="Drag"><p class="pit-hint" id="pitHint">Drag &amp; throw</p></div>
@@ -1648,7 +1665,7 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
   </section>
 
   <!-- ============ CONTACT ============ -->
-  <section class="sec contact" id="contact" data-formation="at" data-label="(08) CONTACT" aria-labelledby="contact-t">
+  <section class="sec contact" id="contact" data-station data-label="(08) CONTACT" aria-labelledby="contact-t">
     <div class="sec-head"><span data-scramble>(08) Contact</span><span data-i18n="contact.r">연락처</span></div>
     <h2 class="sr-only" id="contact-t">Contact</h2>
     <p class="contact-k">Email</p>
@@ -1707,24 +1724,24 @@ const STR = {
     'hero.quote': 'Java와 Spring Boot를 주로 사용하지만, <b>어떠한 언어든</b> 자신있게 개발 가능한 <span class="nw">Full-Stack Engineer입니다.</span>',
     'hero.handle': 'github.com/uygnoey <b>⟲</b> 거꾸로 읽으면 yeongyu',
     'hero.handleTxt': 'github.com/uygnoey ⟲ 거꾸로 읽으면 yeongyu',
-    'hero.now': '재직중',
-    'now.r': '지금 하는 일 · Oprimed',
-    'now.lead': '가상 임상시험을 하는 AI에게 전달할 <em>임상 원본</em> <span class="nw"><em>데이터</em>를</span> 비식별하고, <em>국제</em> <span class="nw"><em>표준</em>으로</span> 바꾸는 플랫폼을 만듭니다.',
-    'now.sub': '3인 팀의 구현 담당으로 서버 · DB · API · 화면 · 시험까지 맡았습니다. AI로 개발하고, 다른 AI로 검증합니다.',
+    'hero.now': 'FDE · AX · 재직중',
+    'now.r': '최근 작업 · Oprimed · 2026',
+    'now.lead': '가상 임상시험을 하는 AI에게 전달할 <em>임상 원본</em> <span class="nw"><em>데이터</em>를</span> 비식별하고, <em>국제</em> <span class="nw"><em>표준</em>으로</span> 바꾸는 플랫폼을 만들었습니다.',
+    'now.sub': '3인 팀의 구현 담당으로 서버 · DB · API · 화면 · 시험까지 맡았습니다. AI로 개발하고, 다른 AI로 검증했습니다.',
     'now.flow': '임상 원본 데이터가 지나가는 다섯 단계',
     'now.h.proj': '프로젝트', 'now.h.did': '한 일', 'now.h.res': '성과', 'now.h.ai': 'AI와 일한 방식', 'now.h.way': 'AI와 일하는 방식', 'now.h.loop': '개발 루프', 'now.h.perf': '조회 성능',
     'now.perf.c1': '대상', 'now.perf.c2': '이전', 'now.perf.c3': '이후', 'now.unit.s': '초',
     'about.r': '소개',
-    'about.lead': '2016년부터 <em><span class="nw">방송 ·</span> <span class="nw">광고 ·</span> <span class="nw">이커머스 ·</span> <span class="nw">금융 ·</span> <span class="nw">바이오</span></em>.<br>지금은 <em>임상 데이터</em>.',
+    'about.lead': '2016년부터 <em><span class="nw">방송 ·</span> <span class="nw">광고 ·</span> <span class="nw">이커머스 ·</span> <span class="nw">금융 ·</span> <span class="nw">바이오 ·</span> <span class="nw">임상 데이터</span></em>.<br>지금은 <em>FDE · AX</em>.',
     'about.p1': 'Java와 Spring Boot를 중심으로 Kotlin, Go, Python, TypeScript로도 서비스를 만들었고, 백엔드부터 프론트엔드, AWS 인프라까지 직접 설계하고 구현해 왔습니다.',
-    'about.p2': 'TheraSTRAND P1과 DEEPOMICS FFPE Plus에서는 PL로 기획·개발·운영 전 과정을 리딩했고, 지금은 Oprimed에서 임상 원본 데이터 플랫폼을 AI와 함께 만들고 있습니다. 개인 프로젝트로 Token Pet, llmwiki, e2e-loop 같은 AI 도구를 만들며 오픈소스에도 기여하고 있습니다.',
-    'fact.edu.v': '중부대학교 컴퓨터학과', 'fact.edu.d': '공학사 · 2009.03 — 2015.02', 'fact.lang.v': 'New York 어학연수', 'fact.career.d': '10개 회사',
+    'about.p2': 'TheraSTRAND P1과 DEEPOMICS FFPE Plus에서는 PL로 기획·개발·운영 전 과정을 리딩했고, Oprimed에서는 임상 원본 데이터 플랫폼을 AI와 함께 만들었습니다. 지금은 BioNexus에서 FDE · AX를 맡고 있습니다. 개인 프로젝트로 Token Pet, llmwiki, e2e-loop 같은 AI 도구를 만들며 오픈소스에도 기여하고 있습니다.',
+    'fact.edu.v': '중부대학교 컴퓨터학과', 'fact.edu.d': '공학사 · 2009.03 — 2015.02', 'fact.lang.v': 'New York 어학연수', 'fact.career.d': '11개 회사',
     'stat.projects': '<b>Projects</b>회사에서 진행한 프로젝트',
     'stat.tp': '<b>Throughput</b>DEEPOMICS FFPE Plus 월 처리량 10배 증가',
     'stat.wl': '<b>Workload</b>TheraSTRAND P1 분석자 업무 부담 감소',
-    'exp.r': '경력 · 10곳', 'exp.live': '재직중',
+    'exp.r': '경력 · 11곳', 'exp.live': '재직중',
     'work.r': '이전 경력 · 대표 프로젝트 6',
-    'work.intro': 'Oprimed 이전 경력에서 성과가 기록된 프로젝트와 PL로 이끈 프로젝트를 골랐습니다. 회사에서 진행한 전체 프로젝트는 아래 Archive에 있습니다.',
+    'work.intro': 'Oprimed 이전 경력 가운데 성과가 기록된 프로젝트와 PL로 이끈 프로젝트를 골랐습니다. 회사에서 진행한 전체 프로젝트는 아래 Archive에 있습니다.',
     'lab.r': '오픈소스 · 개인 프로젝트',
     'lab.intro': 'GitHub에서 직접 만들고 기여한 것들입니다. AI 사용량을 보여 주는 데스크톱 펫, AI가 관리하는 지식 위키, 이슈가 0이 될 때까지 도는 AI 테스터, 동료 AI끼리 묻고 답하는 도구, 블로그 글을 가공하는 자동화, 그리고 10만 스타 프로젝트에 머지된 다국어 기여까지.',
     'arc.all': '전체', 'arc.contrib': '참여 · 기여도', 'arc.tasks': '주요 업무', 'arc.results': '성과', 'arc.tech': '사용 기술', 'arc.tools': '사용 도구',
@@ -1750,22 +1767,22 @@ const STR = {
     'hero.quote': 'A <span class="nw">Full-Stack Engineer</span> who mainly uses Java and Spring Boot, yet builds confidently in <b>any language</b>.',
     'hero.handle': 'github.com/uygnoey <b>⟲</b> read it backwards: yeongyu',
     'hero.handleTxt': 'github.com/uygnoey ⟲ read it backwards: yeongyu',
-    'hero.now': 'Current',
-    'now.r': 'What I do now · Oprimed',
-    'now.lead': 'I build the platform that <em>de-identifies clinical source data</em> and converts it to an <em><span class="nw">international standard</span></em> — for AI that runs virtual clinical trials.',
-    'now.sub': 'As the builder on a team of three I own server, DB, API, UI and tests. I build with AI and verify with a different AI.',
+    'hero.now': 'FDE · AX · Current',
+    'now.r': 'Most recent work · Oprimed · 2026',
+    'now.lead': 'I built the platform that <em>de-identifies clinical source data</em> and converts it to an <em><span class="nw">international standard</span></em> — for AI that runs virtual clinical trials.',
+    'now.sub': 'As the builder on a team of three I owned server, DB, API, UI and tests. I built with AI and verified with a different AI.',
     'now.flow': 'The five stages clinical source data goes through',
     'now.h.proj': 'Projects', 'now.h.did': 'What I did', 'now.h.res': 'Results', 'now.h.ai': 'How AI was used', 'now.h.way': 'How I work with AI', 'now.h.loop': 'Development loop', 'now.h.perf': 'Query performance',
     'now.perf.c1': 'Target', 'now.perf.c2': 'Before', 'now.perf.c3': 'After', 'now.unit.s': ' s',
     'about.r': 'Intro',
-    'about.lead': 'Since 2016 — <em><span class="nw">broadcast ·</span> <span class="nw">ads ·</span> <span class="nw">commerce ·</span> <span class="nw">finance ·</span> <span class="nw">bio</span></em>.<br>Now — <em>clinical data</em>.',
+    'about.lead': 'Since 2016 — <em><span class="nw">broadcast ·</span> <span class="nw">ads ·</span> <span class="nw">commerce ·</span> <span class="nw">finance ·</span> <span class="nw">bio ·</span> <span class="nw">clinical data</span></em>.<br>Now — <em>FDE · AX</em>.',
     'about.p1': 'Centered on Java and Spring Boot, I’ve also built services in Kotlin, Go, Python and TypeScript, designing and implementing everything from the back end to the front end and AWS infrastructure myself.',
-    'about.p2': 'As PL on TheraSTRAND P1 and DEEPOMICS FFPE Plus I led planning, development and operations end to end; today at Oprimed I build a clinical source data platform together with AI. On my own I build AI tools like Token Pet, llmwiki and e2e-loop and contribute to open source.',
-    'fact.edu.v': 'Joongbu University, Computer Science', 'fact.edu.d': 'B.Eng. · 2009.03 — 2015.02', 'fact.lang.v': 'Language study in New York', 'fact.career.d': '10 companies',
+    'about.p2': 'As PL on TheraSTRAND P1 and DEEPOMICS FFPE Plus I led planning, development and operations end to end; at Oprimed I built a clinical source data platform together with AI. Today I work at BioNexus in an FDE · AX role. On my own I build AI tools like Token Pet, llmwiki and e2e-loop and contribute to open source.',
+    'fact.edu.v': 'Joongbu University, Computer Science', 'fact.edu.d': 'B.Eng. · 2009.03 — 2015.02', 'fact.lang.v': 'Language study in New York', 'fact.career.d': '11 companies',
     'stat.projects': '<b>Projects</b>Delivered at companies',
     'stat.tp': '<b>Throughput</b>DEEPOMICS FFPE Plus monthly throughput up 10×',
     'stat.wl': '<b>Workload</b>Less analyst workload on TheraSTRAND P1',
-    'exp.r': 'Career · 10 companies', 'exp.live': 'Current',
+    'exp.r': 'Career · 11 companies', 'exp.live': 'Current',
     'work.r': '6 featured projects · earlier roles',
     'work.intro': 'From my roles before Oprimed: projects with recorded results and projects I led as PL. Every project from my career is in the Archive below.',
     'lab.r': 'Open source · Side projects',
@@ -1792,9 +1809,10 @@ const L = (v) => (v && typeof v === 'object' && !Array.isArray(v) && ('ko' in v 
    ========================================================= */
 const DATA = {
   experience: [
-    { name: 'Oprimed', alt: { ko: '오프리메드', en: '' }, period: '2026 — NOW', year: 'NOW', current: true, domain: { ko: '임상 데이터', en: 'Clinical data' },
+    { name: 'BioNexus', alt: { ko: '바이오넥서스', en: '' }, period: '2027 — NOW', year: 'NOW', current: true, domain: '', role: 'FDE · AX', summary: '', projects: [] },
+    { name: 'Oprimed', alt: { ko: '오프리메드', en: '' }, period: '2026 — 2026.12', year: '2026', domain: { ko: '임상 데이터', en: 'Clinical data' },
       role: { ko: '3인 팀 · 구현 담당', en: 'Team of three · Builder' },
-      summary: { ko: '가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 비식별하고, CDISC SDTM 국제 표준으로 바꾸는 플랫폼 개발', en: 'Building the platform that de-identifies clinical source data and converts it to the CDISC SDTM international standard, for AI that runs virtual clinical trials' },
+      summary: { ko: '가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 비식별하고, CDISC SDTM 국제 표준으로 바꾸는 플랫폼 개발', en: 'Built the platform that de-identifies clinical source data and converts it to the CDISC SDTM international standard, for AI that runs virtual clinical trials' },
       projects: { ko: ['임상 원본 데이터 플랫폼', '의학 용어 통합검색 MVP', 'PubMed 전체 정형 파싱'], en: ['Clinical Source Data Platform', 'Medical-Term Unified Search MVP', 'Full PubMed Structured Parsing'] } },
     { name: 'THERAGEN BIO', alt: { ko: '테라젠바이오', en: '' }, period: '2023.07 — 2026.03', year: '2023', domain: { ko: '바이오', en: 'Bio' }, role: '',
       summary: { ko: 'DNA/RNA 실험 및 분석에 대한 플랫폼 개발', en: 'Building platforms for DNA/RNA experiments and analysis' },
@@ -1874,7 +1892,7 @@ const DATA = {
         tags: ['PubMed', 'Parsing'] }
     ],
     ai: {
-      lead: { ko: 'AX 시대에 맞춰 회사에 없던 방식을 먼저 시도했고, 지금은 그 방식을 회사에 전파하고 있습니다.', en: 'For the AX era I first tried a way of working the company did not have yet, and I am now spreading it across the company.' },
+      lead: { ko: 'AX 시대에 맞춰 회사에 없던 방식을 먼저 시도했고, 그 방식을 회사에 전파했습니다.', en: 'For the AX era I first tried a way of working the company did not have yet, and then spread it across the company.' },
       loop: [{ ko: '지시서', en: 'Brief' }, { ko: '구현', en: 'Build' }, { ko: '독립 검증', en: 'Independent check' }, { ko: 'E2E', en: 'E2E' }],
       human: { ko: '완료는 사람이 결정', en: 'A person decides “done”' },
       items: [
@@ -2008,7 +2026,7 @@ const DATA = {
   },
 
   projects: [
-    { title: { ko: '임상 원본 데이터 플랫폼', en: 'Clinical Source Data Platform' }, co: 'oprimed', period: '2026 – NOW', tag: { ko: '비식별 · CDISC 표준화', en: 'De-identification · CDISC' },
+    { title: { ko: '임상 원본 데이터 플랫폼', en: 'Clinical Source Data Platform' }, co: 'oprimed', period: '2026', tag: { ko: '비식별 · CDISC 표준화', en: 'De-identification · CDISC' },
       desc: { ko: '가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 처리하는 플랫폼. 형식이 제각각인 원본을 받아 개인정보를 비식별하고(탐지는 자동, 확정은 사람), 분석용으로 정리하고, CDISC SDTM 같은 국제 표준으로 바꿔 내보냅니다.',
               en: 'A platform that processes clinical source data for AI that runs virtual clinical trials. It takes source files in every shape, de-identifies personal information (detection is automatic, a person confirms), arranges the data for analysis, and exports it converted to international standards such as CDISC SDTM.' },
       contrib: { ko: '3인 팀의 구현 담당 — 설계 · 구현 · 시험', en: 'The builder on a team of three — design · build · test' },
@@ -2175,12 +2193,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
-const N_PARTICLES = Math.min(innerWidth, innerHeight * 1.6) < 900 ? 6500 : 14000;
 const safe = (name, fn) => { try { return fn(); } catch (e) { console.error('[' + name + ']', e); return null; } };
 const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, del(k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
 
 let gsap, ScrollTrigger, lenis = null, gl = null;
-let introDone = false, wantFormation = 'sphere', heroReady = false, currentSection = 'top';
+let introDone = false, heroReady = false, currentSection = 'top';
 
 /* =========================================================
    i18n application + language switch
@@ -2295,7 +2312,7 @@ function renderAll() {
         </div>
         <h3 class="exp-name">${esc(L(e.name))}${alt ? `<small>${esc(alt)}</small>` : ''}</h3>
         ${role ? `<p class="exp-role">${esc(role)}</p>` : ''}
-        <p class="exp-sum">${esc(L(e.summary))}</p>
+        ${L(e.summary) ? `<p class="exp-sum">${esc(L(e.summary))}</p>` : ''}
         ${projects.length ? `<ul class="exp-proj">${projects.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
       </article>
     </li>`;
@@ -2520,7 +2537,7 @@ async function boot() {
   safe('build', buildAll);
   const [glRes] = await Promise.all([glP, loaderP]);
   gl = glRes;
-  if (gl) { document.documentElement.classList.add('gl-on'); $('#hudPts').textContent = gl.N.toLocaleString('en-US') + ' PTS'; }
+  if (gl) { document.documentElement.classList.add('gl-on'); safe('world', setupWorld); }
   ScrollTrigger.refresh();
   restoreSection();
   safe('exit', exitLoader);
@@ -2699,252 +2716,77 @@ function setupMagnetic() {
 }
 
 /* =========================================================
-   WebGL particles — one field, eight formations
+   3D world — one continuous space; the page scroll moves the camera through it
    ========================================================= */
-const VERT = /* glsl */`
-uniform float uTime; uniform float uProgress; uniform float uTurb; uniform float uWave;
-uniform float uSize; uniform float uPR; uniform vec2 uMouse; uniform float uForce; uniform float uAspect; uniform float uAccentAll;
-attribute vec3 aFrom; attribute vec3 aTo; attribute float aDelay; attribute float aRand; attribute float aSize;
-varying float vAlpha; varying float vAccent;
-vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
-vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
-vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
-vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
-float snoise(vec3 v){
-  const vec2 C=vec2(1.0/6.0,1.0/3.0); const vec4 D=vec4(0.0,0.5,1.0,2.0);
-  vec3 i=floor(v+dot(v,C.yyy)); vec3 x0=v-i+dot(i,C.xxx);
-  vec3 g=step(x0.yzx,x0.xyz); vec3 l=1.0-g; vec3 i1=min(g.xyz,l.zxy); vec3 i2=max(g.xyz,l.zxy);
-  vec3 x1=x0-i1+C.xxx; vec3 x2=x0-i2+C.yyy; vec3 x3=x0-D.yyy;
-  i=mod289(i);
-  vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
-  float n_=0.142857142857; vec3 ns=n_*D.wyz-D.xzx;
-  vec4 j=p-49.0*floor(p*ns.z*ns.z); vec4 x_=floor(j*ns.z); vec4 y_=floor(j-7.0*x_);
-  vec4 x=x_*ns.x+ns.yyyy; vec4 y=y_*ns.x+ns.yyyy; vec4 h=1.0-abs(x)-abs(y);
-  vec4 b0=vec4(x.xy,y.xy); vec4 b1=vec4(x.zw,y.zw);
-  vec4 s0=floor(b0)*2.0+1.0; vec4 s1=floor(b1)*2.0+1.0; vec4 sh=-step(h,vec4(0.0));
-  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy; vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
-  vec3 p0=vec3(a0.xy,h.x); vec3 p1=vec3(a0.zw,h.y); vec3 p2=vec3(a1.xy,h.z); vec3 p3=vec3(a1.zw,h.w);
-  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
-  p0*=norm.x; p1*=norm.y; p2*=norm.z; p3*=norm.w;
-  vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0); m=m*m;
-  return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+function worldTier() {
+  const cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 4;
+  if (cores <= 2 || mem <= 2) return 'low';
+  if (!FINE || Math.min(innerWidth, innerHeight) < 700) return 'mid';
+  return cores >= 8 ? 'high' : 'mid';
 }
-float ease3(float t){ return t<0.5 ? 4.0*t*t*t : 1.0-pow(-2.0*t+2.0,3.0)*0.5; }
-void main(){
-  float t = clamp((uProgress - aDelay) / 0.65, 0.0, 1.0);
-  vec3 p = mix(aFrom, aTo, ease3(t));
-  p.y += uWave * (sin(p.x*0.8 + uTime*1.1)*0.3 + cos(p.z*1.15 + uTime*0.85)*0.24);
-  vec3 q = p*0.42;
-  vec3 n = vec3(snoise(q+vec3(uTime*0.11,0.0,0.0)), snoise(q+vec3(0.0,uTime*0.11,19.1)), snoise(q+vec3(37.3,0.0,uTime*0.11)));
-  p += n * (0.045 + uTurb*1.15);
-  vec4 mv = modelViewMatrix * vec4(p, 1.0);
-  vec4 clip = projectionMatrix * mv;
-  vec2 ndc = clip.xy / clip.w;
-  vec2 d = ndc - uMouse; d.x *= uAspect;
-  float dist = length(d);
-  float f = smoothstep(0.42, 0.0, dist) * uForce;
-  vec2 dir = d / max(dist, 0.0001); dir.x /= uAspect;
-  ndc += dir * f * 0.11;
-  clip.xy = ndc * clip.w;
-  gl_Position = clip;
-  float depth = -mv.z;
-  gl_PointSize = uSize * aSize * uPR * (9.5 / depth);
-  vAlpha = (0.32 + 0.68*aRand) * smoothstep(19.0, 4.0, depth) * (1.0 + f*1.6);
-  vAccent = max(step(0.885, aRand), uAccentAll * step(0.3, aRand));
-}`;
-const FRAG = /* glsl */`
-uniform vec3 uColA; uniform vec3 uColB; uniform float uOpacity;
-varying float vAlpha; varying float vAccent;
-void main(){
-  vec2 c = gl_PointCoord - 0.5;
-  float d = length(c);
-  if (d > 0.5) discard;
-  float a = pow(1.0 - d*2.0, 1.7);
-  gl_FragColor = vec4(mix(uColA, uColB, vAccent), a * vAlpha * uOpacity);
-}`;
-
-function buildFormations(N) {
-  const rnd = Math.random;
-  const gauss = () => { let u = 0, v = 0; while (u === 0) u = rnd(); while (v === 0) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
-  const shuffle = (a) => { for (let i = N - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0, i3 = i * 3, j3 = j * 3; for (let k = 0; k < 3; k++) { const x = a[i3 + k]; a[i3 + k] = a[j3 + k]; a[j3 + k] = x; } } return a; };
-  const F = {};
-  let a;
-  a = new Float32Array(N * 3); for (let i = 0; i < N; i++) { a[i * 3] = gauss() * 0.05; a[i * 3 + 1] = gauss() * 0.05; a[i * 3 + 2] = gauss() * 0.05; } F.origin = a;
-  a = new Float32Array(N * 3);
-  { const g = Math.PI * (3 - Math.sqrt(5)); for (let i = 0; i < N; i++) { const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = g * i; let R = 2.3; if (i % 6 === 0) R *= 0.3 + rnd() * 0.62; a[i * 3] = Math.cos(th) * r * R; a[i * 3 + 1] = y * R; a[i * 3 + 2] = Math.sin(th) * r * R; } }
-  F.sphere = shuffle(a);
-  a = new Float32Array(N * 3);
-  { const cols = Math.round(Math.sqrt(N * 1.7)), rows = Math.ceil(N / cols), W = 16, D = 9.5, tl = 0.62, c = Math.cos(tl), s = Math.sin(tl); for (let i = 0; i < N; i++) { const x = ((i % cols) / (cols - 1) - 0.5) * W, z = (Math.floor(i / cols) / Math.max(1, rows - 1) - 0.5) * D; a[i * 3] = x; a[i * 3 + 1] = -z * s; a[i * 3 + 2] = z * c; } }
-  F.wave = shuffle(a);
-  a = new Float32Array(N * 3);
-  { const H = 8.6, R = 1.3, turns = 3.1, rungs = 44; for (let i = 0; i < N; i++) { const r = rnd(); let x, y, z; if (r < 0.74) { const strand = r < 0.37 ? 0 : 1, tt = rnd(), ang = tt * turns * Math.PI * 2 + strand * Math.PI; x = Math.cos(ang) * R + gauss() * 0.045; z = Math.sin(ang) * R + gauss() * 0.045; y = (tt - 0.5) * H + gauss() * 0.045; } else { const k = (rnd() * rungs) | 0, tt = (k + 0.5) / rungs, ang = tt * turns * Math.PI * 2, u = rnd() * 2 - 1; x = Math.cos(ang) * R * u; z = Math.sin(ang) * R * u; y = (tt - 0.5) * H + gauss() * 0.02; } a[i * 3] = x; a[i * 3 + 1] = y; a[i * 3 + 2] = z; } }
-  F.helix = shuffle(a);
-  a = new Float32Array(N * 3);
-  { const S = 1.85, E = []; for (const ax of [0, 1, 2]) for (const p of [-1, 1]) for (const q of [-1, 1]) E.push([ax, p, q]); const nE = (N * 0.38) | 0, nF = (N * 0.47) | 0, g = 10;
-    for (let i = 0; i < N; i++) { const c = [0, 0, 0]; if (i < nE) { const e = E[i % 12], o = [0, 1, 2].filter((k) => k !== e[0]); c[e[0]] = rnd() * 2 - 1; c[o[0]] = e[1]; c[o[1]] = e[2]; } else if (i < nE + nF) { const f = (rnd() * 6) | 0, ax = f >> 1, sg = f & 1 ? 1 : -1, o = [0, 1, 2].filter((k) => k !== ax), u = Math.round((rnd() * 2 - 1) * g) / g, w = rnd() * 2 - 1; c[ax] = sg; if (rnd() < 0.5) { c[o[0]] = u; c[o[1]] = w; } else { c[o[0]] = w; c[o[1]] = u; } } else { c[0] = gauss() * 0.22; c[1] = gauss() * 0.22; c[2] = gauss() * 0.22; } a[i * 3] = c[0] * S; a[i * 3 + 1] = c[1] * S; a[i * 3 + 2] = c[2] * S; } }
-  F.cube = shuffle(a);
-  a = new Float32Array(N * 3);
-  { const K = 34, C = [], g = Math.PI * (3 - Math.sqrt(5)); for (let k = 0; k < K; k++) { const y = 1 - (k / (K - 1)) * 2, r = Math.sqrt(1 - y * y), th = g * k * 1.7, R = 1.7 + rnd() * 1.3; C.push([Math.cos(th) * r * R * 1.25, y * R * 0.95, Math.sin(th) * r * R]); }
-    const Ed = []; for (let i = 0; i < K; i++) { const ds = C.map((c, j) => [j, (c[0] - C[i][0]) ** 2 + (c[1] - C[i][1]) ** 2 + (c[2] - C[i][2]) ** 2]).filter((x) => x[0] !== i).sort((p, q) => p[1] - q[1]); for (let m = 0; m < 2; m++) { const j = ds[m][0]; if (!Ed.some((e) => (e[0] === i && e[1] === j) || (e[0] === j && e[1] === i))) Ed.push([i, j]); } }
-    for (let i = 0; i < N; i++) { let x, y, z; if (i < N * 0.56) { const c = C[i % K], s = (i % K) % 5 === 0 ? 0.26 : 0.13; x = c[0] + gauss() * s; y = c[1] + gauss() * s; z = c[2] + gauss() * s; } else { const e = Ed[i % Ed.length], p = C[e[0]], q = C[e[1]], tt = rnd(); x = p[0] + (q[0] - p[0]) * tt + gauss() * 0.012; y = p[1] + (q[1] - p[1]) * tt + gauss() * 0.012; z = p[2] + (q[2] - p[2]) * tt + gauss() * 0.012; } a[i * 3] = x; a[i * 3 + 1] = y; a[i * 3 + 2] = z; } }
-  F.nodes = shuffle(a);
-  a = new Float32Array(N * 3);
-  { const RN = 6, rings = Array.from({ length: RN }, (_, k) => ({ r: 0.85 + k * 0.5, ax: (rnd() - 0.5) * 1.3, az: (rnd() - 0.5) * 1.3 })); for (let i = 0; i < N; i++) { const R = rings[i % RN], tt = rnd() * Math.PI * 2; let x = Math.cos(tt) * R.r, y = gauss() * 0.025, z = Math.sin(tt) * R.r; const y1 = y * Math.cos(R.ax) - z * Math.sin(R.ax), z1 = y * Math.sin(R.ax) + z * Math.cos(R.ax); y = y1; z = z1; const x2 = x * Math.cos(R.az) - y * Math.sin(R.az), y2 = x * Math.sin(R.az) + y * Math.cos(R.az); a[i * 3] = x2; a[i * 3 + 1] = y2; a[i * 3 + 2] = z; } }
-  F.rings = a;
-  a = new Float32Array(N * 3);
-  { const p = 2, q = 3, sc = 0.78, tube = 0.3; for (let i = 0; i < N; i++) { const tt = rnd() * Math.PI * 2, r = Math.cos(q * tt) + 2, x = r * Math.cos(p * tt), y = r * Math.sin(p * tt), z = -Math.sin(q * tt), rr = tube * Math.cbrt(rnd()), u = rnd() * Math.PI * 2, v = Math.acos(2 * rnd() - 1); a[i * 3] = x * sc + rr * Math.sin(v) * Math.cos(u); a[i * 3 + 1] = y * sc + rr * Math.sin(v) * Math.sin(u); a[i * 3 + 2] = z * sc + rr * Math.cos(v); } }
-  F.knot = a;
-  return F;
+function worldData() {
+  return {
+    sections: $$('[data-station]').map((s) => ({ id: s.id, label: (s.dataset.label || '').replace(/[()]/g, '').trim() })),
+    experience: DATA.experience.map((e) => ({ year: e.year, name: L(e.name) })),
+    work: DATA.featured.map((f) => f.viz),
+    lab: DATA.lab.map((l) => l.title),
+    projects: DATA.projects.length
+  };
 }
-
-function textFormation(N, txt) {
-  const S = 512, c = document.createElement('canvas'); c.width = c.height = S;
-  const g = c.getContext('2d');
-  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = '800 430px Archivo, "Noto Sans KR", sans-serif';
-  const fit = (S * 0.92) / g.measureText(txt).width;
-  if (fit < 1) g.font = `800 ${Math.floor(430 * fit)}px Archivo, "Noto Sans KR", sans-serif`;
-  g.fillText(txt, S / 2, S / 2 + 16);
-  const d = g.getImageData(0, 0, S, S).data, pts = [];
-  for (let y = 0; y < S; y += 2) for (let x = 0; x < S; x += 2) if (d[(y * S + x) * 4 + 3] > 140) pts.push(x, y);
-  if (!pts.length) return null;
-  const a = new Float32Array(N * 3), n = pts.length / 2;
-  for (let i = 0; i < N; i++) { const k = ((Math.random() * n) | 0) * 2; a[i * 3] = (pts[k] / S - 0.5) * 5.6 + (Math.random() - 0.5) * 0.02; a[i * 3 + 1] = -(pts[k + 1] / S - 0.5) * 5.6; a[i * 3 + 2] = (Math.random() - 0.5) * 0.4; }
-  return a;
-}
-
-const SPIN = { origin: 0, sphere: 0.1, wave: 0, helix: 0.3, cube: 0.15, nodes: 0.07, rings: 0.12, knot: 0.18, at: 0 };
-const PLACE = {
-  d: { origin: { x: 0, y: 0, s: 1, rx: 0, rz: 0, o: 1 }, sphere: { x: 2.75, y: 0.15, s: 1, rx: 0, rz: 0, o: 1 }, wave: { x: 0, y: -1.3, s: 1.05, rx: 0, rz: 0, o: 0.85 }, helix: { x: -3.55, y: 0, s: 1, rx: 0, rz: 0.4, o: 0.75 }, cube: { x: 0.6, y: 0.1, s: 1.1, rx: 0.42, rz: 0.28, o: 0.5 }, nodes: { x: 2.4, y: 0.2, s: 1.05, rx: 0.2, rz: 0, o: 0.6 }, rings: { x: 2.9, y: 0.4, s: 1, rx: 0.3, rz: 0.2, o: 0.55 }, knot: { x: 0, y: 0.2, s: 1, rx: 0, rz: 0, o: 0.6 }, at: { x: 2.6, y: 0.4, s: 1, rx: 0, rz: 0, o: 0.85 } },
-  t: { origin: { x: 0, y: 0, s: 0.85, rx: 0, rz: 0, o: 1 }, sphere: { x: 1.4, y: 0.6, s: 0.85, rx: 0, rz: 0, o: 0.85 }, wave: { x: 0, y: -1.5, s: 0.9, rx: 0, rz: 0, o: 0.75 }, helix: { x: -2.2, y: 0, s: 0.85, rx: 0, rz: 0.35, o: 0.6 }, cube: { x: 0, y: 0, s: 0.9, rx: 0.42, rz: 0.28, o: 0.42 }, nodes: { x: 1.2, y: 0.3, s: 0.9, rx: 0.2, rz: 0, o: 0.5 }, rings: { x: 1.4, y: 0.5, s: 0.85, rx: 0.3, rz: 0.2, o: 0.45 }, knot: { x: 0, y: 0.3, s: 0.85, rx: 0, rz: 0, o: 0.5 }, at: { x: 1.2, y: 0.8, s: 0.85, rx: 0, rz: 0, o: 0.7 } },
-  m: { origin: { x: 0, y: 0, s: 0.7, rx: 0, rz: 0, o: 1 }, sphere: { x: 0.4, y: 1.25, s: 0.62, rx: 0, rz: 0, o: 0.6 }, wave: { x: 0, y: -1.8, s: 0.75, rx: 0, rz: 0, o: 0.6 }, helix: { x: 1.2, y: 0, s: 0.72, rx: 0, rz: 0.3, o: 0.42 }, cube: { x: 0, y: 0, s: 0.66, rx: 0.42, rz: 0.28, o: 0.32 }, nodes: { x: 0, y: 0.5, s: 0.66, rx: 0.2, rz: 0, o: 0.4 }, rings: { x: 0, y: 0.6, s: 0.7, rx: 0.3, rz: 0.2, o: 0.4 }, knot: { x: 0, y: 0.4, s: 0.6, rx: 0, rz: 0, o: 0.45 }, at: { x: 0, y: 1.2, s: 0.62, rx: 0, rz: 0, o: 0.6 } }
-};
-PLACE.tp = Object.assign({}, PLACE.t, { sphere: { x: 0.35, y: -0.45, s: 1, rx: 0, rz: 0, o: 0.85 }, at: { x: 0.4, y: -0.6, s: 0.9, rx: 0, rz: 0, o: 0.7 } });
-const placeTier = () => { const w = innerWidth, asp = innerWidth / innerHeight; if (w < 700) return 'm'; if (asp < 0.95) return 'tp'; if (w < 1100 || asp < 1.25) return 't'; return 'd'; };
-
 async function initGL() {
-  let THREE;
-  try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'); }
-  catch (e) { console.warn('[gl] three.js load failed', e); return null; }
-  const canvas = $('#gl');
-  let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' }); }
-  catch (e) { console.warn('[gl] WebGL unavailable', e); return null; }
-  const PR = Math.min(window.devicePixelRatio || 1, 1.75);
-  renderer.setPixelRatio(PR);
-  renderer.setSize(innerWidth, innerHeight, false);
-  renderer.setClearColor(0x08080a, 1);
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 100);
-  camera.position.set(0, 0, 9.5);
-  const N = N_PARTICLES;
-  const F = buildFormations(N);
-  const from = new Float32Array(F.origin), to = new Float32Array(F.origin);
-  const delay = new Float32Array(N), rand = new Float32Array(N), size = new Float32Array(N);
-  for (let i = 0; i < N; i++) { delay[i] = Math.random() * 0.35; rand[i] = Math.random(); size[i] = 0.55 + Math.pow(Math.random(), 3) * 1.7; }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
-  const aFrom = new THREE.BufferAttribute(from, 3), aTo = new THREE.BufferAttribute(to, 3);
-  aFrom.setUsage(THREE.DynamicDrawUsage); aTo.setUsage(THREE.DynamicDrawUsage);
-  geo.setAttribute('aFrom', aFrom); geo.setAttribute('aTo', aTo);
-  geo.setAttribute('aDelay', new THREE.BufferAttribute(delay, 1));
-  geo.setAttribute('aRand', new THREE.BufferAttribute(rand, 1));
-  geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
-  const U = {
-    uTime: { value: 0 }, uProgress: { value: 1 }, uTurb: { value: 0 }, uWave: { value: 0 },
-    uSize: { value: N < 10000 ? 2.7 : 2.35 }, uPR: { value: PR },
-    uMouse: { value: new THREE.Vector2(9, 9) }, uForce: { value: 0 }, uAspect: { value: innerWidth / innerHeight },
-    uAccentAll: { value: 0 }, uOpacity: { value: 1 },
-    uColA: { value: new THREE.Vector3(0.945, 0.945, 0.925) }, uColB: { value: new THREE.Vector3(0.784, 1.0, 0.239) }
-  };
-  const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
-  const points = new THREE.Points(geo, mat);
-  points.frustumCulled = false;
-  const group = new THREE.Group(), rig = new THREE.Group();
-  group.add(points); rig.add(group); scene.add(rig);
+  let THREE, mod;
+  try { [THREE, mod] = await Promise.all([import(THREE_URL), import('./assets/world.js')]); }
+  catch (e) { console.warn('[gl] load failed', e); return null; }
+  try { return await mod.createWorld({ THREE, canvas: $('#gl'), tier: worldTier(), mobile: innerWidth < 860 || innerWidth / innerHeight < 0.95, data: worldData() }); }
+  catch (e) { console.warn('[gl] world unavailable', e); return null; }
+}
 
-  let current = 'origin', turbTl = null, spinLock = true, vel = 0;
-  const mouse = { x: 9, y: 9, tx: 9, ty: 9, last: 0 };
-  addEventListener('pointermove', (e) => {
-    mouse.tx = (e.clientX / innerWidth) * 2 - 1; mouse.ty = -((e.clientY / innerHeight) * 2 - 1);
-    if (mouse.x > 5) { mouse.x = mouse.tx; mouse.y = mouse.ty; }
-    mouse.last = performance.now();
-  }, { passive: true });
-
-  function place(name, dur = 2) {
-    const P = PLACE[placeTier()][name] || PLACE.d.origin;
-    gsap.to(group.position, { x: P.x, y: P.y, duration: dur, ease: 'expo.inOut', overwrite: 'auto' });
-    gsap.to(group.scale, { x: P.s, y: P.s, z: P.s, duration: dur, ease: 'expo.inOut', overwrite: 'auto' });
-    gsap.to(group.rotation, { x: P.rx, z: P.rz, duration: dur, ease: 'expo.inOut', overwrite: 'auto' });
-    gsap.to(U.uOpacity, { value: P.o, duration: dur, ease: 'power2.inOut', overwrite: 'auto' });
-  }
-
-  function setFormation(name, dur = 2.1) {
-    if (name === current) return;
-    if (name === 'at' && !F.at) F.at = textFormation(N, '@') || F.sphere;
-    const target = F[name];
-    if (!target) return;
-    const p = U.uProgress.value, fa = aFrom.array, ta = aTo.array;
-    for (let i = 0; i < N; i++) {
-      let tt = (p - delay[i]) / 0.65; tt = tt < 0 ? 0 : tt > 1 ? 1 : tt;
-      const e = tt < 0.5 ? 4 * tt * tt * tt : 1 - Math.pow(-2 * tt + 2, 3) / 2, j = i * 3;
-      fa[j] += (ta[j] - fa[j]) * e; fa[j + 1] += (ta[j + 1] - fa[j + 1]) * e; fa[j + 2] += (ta[j + 2] - fa[j + 2]) * e;
+/* scroll → path position. Section i starts when its top reaches the middle of the viewport, so the mapping
+   stays right when the page height changes (an archive row opens, a filter hides rows). */
+function setupWorld() {
+  if (!gl) return;
+  const secs = $$('[data-station]');
+  let S = [0, 1];
+  const uAt = (y) => { let i = 0; while (i < secs.length - 1 && y >= S[i + 1]) i++; const a0 = S[i], b0 = S[i + 1]; return i + (b0 > a0 ? clamp((y - a0) / (b0 - a0), 0, 1) : 0); };
+  const measure = () => {
+    const vh = innerHeight, max = Math.max(1, document.documentElement.scrollHeight - vh), y0 = scrollY;
+    S = secs.map((s, i) => (i === 0 ? 0 : clamp(s.getBoundingClientRect().top + y0 - vh * 0.5, 0, max)));
+    S.push(max);
+    for (let i = 1; i < S.length; i++) if (S[i] <= S[i - 1]) S[i] = S[i - 1] + 1;
+    // where the page puts things, in path units: gate k stands where card k hands over to card k + 1
+    const at = (el, f) => { const r = el.getBoundingClientRect(); return r.top + y0 + r.height * f; };
+    const A = { exp: $$('.exp-item').map((it) => uAt(at(it, 1) - vh * 0.62)), work: $$('.wcard').map((c) => uAt(at(c, 0.5) - vh * 0.5)) };
+    const stage = $('#nowStage');
+    if (stage) {
+      const top = at(stage, 0), h = stage.offsetHeight, sticky = getComputedStyle(stage.firstElementChild).position === 'sticky';
+      A.pipe = sticky ? [uAt(top), uAt(top + h - vh)] : [uAt(top - vh * 0.5), uAt(top + h - vh * 0.4)];
+      A.pipeSticky = sticky;
     }
-    ta.set(target);
-    aFrom.needsUpdate = true; aTo.needsUpdate = true;
-    U.uProgress.value = 0;
-    gsap.to(U.uProgress, { value: 1, duration: dur, ease: 'none', overwrite: true });
-    if (turbTl) turbTl.kill();
-    turbTl = gsap.timeline().to(U.uTurb, { value: 1, duration: dur * 0.32, ease: 'power2.out' }).to(U.uTurb, { value: 0, duration: dur * 0.68, ease: 'power3.inOut' });
-    gsap.to(U.uWave, { value: name === 'wave' ? 1 : 0, duration: dur, ease: 'power2.inOut', overwrite: true });
-    gsap.to(U.uAccentAll, { value: 0, duration: dur, ease: 'power2.inOut', overwrite: true });
-    current = name;
-    place(name, dur);
-    if (SPIN[name] === 0) {
-      spinLock = true;
-      const tw = Math.PI * 2;
-      gsap.to(points.rotation, { y: Math.round(points.rotation.y / tw) * tw, duration: dur, ease: 'expo.inOut', overwrite: true });
-    } else { spinLock = false; gsap.killTweensOf(points.rotation); }
-  }
-
-  gsap.ticker.add((time, dms) => {
-    if (document.hidden) return;
-    const dt = Math.min(dms / 1000, 0.05);
-    U.uTime.value += dt;
-    mouse.x += (mouse.tx - mouse.x) * 0.12; mouse.y += (mouse.ty - mouse.y) * 0.12;
-    U.uMouse.value.set(mouse.x, mouse.y);
-    const targetForce = FINE && performance.now() - mouse.last < 1600 ? 1 : 0.2;
-    U.uForce.value += (targetForce - U.uForce.value) * 0.05;
-    const v = lenis ? Math.abs(lenis.velocity) : 0;
-    vel += (v - vel) * 0.08;
-    if (!spinLock) points.rotation.y += dt * (SPIN[current] + Math.min(vel * 0.012, 0.9));
-    const mx = mouse.x > 5 ? 0 : mouse.x, my = mouse.y > 5 ? 0 : mouse.y;
-    rig.rotation.x += (-my * 0.12 - rig.rotation.x) * 0.04;
-    rig.rotation.y += (mx * 0.18 - rig.rotation.y) * 0.04;
-    renderer.render(scene, camera);
-  });
-
-  let rt = 0, lastW = innerWidth, lastH = innerHeight;
-  const onResize = () => {
-    clearTimeout(rt);
-    rt = setTimeout(() => {
-      if (!FINE && innerWidth === lastW && Math.abs(innerHeight - lastH) < 180) return; // mobile URL bar
-      lastW = innerWidth; lastH = innerHeight;
-      renderer.setSize(innerWidth, innerHeight, false);
-      camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-      U.uAspect.value = innerWidth / innerHeight;
-      place(current, 0.8);
-    }, 150);
+    gl.setAnchors(A);
   };
+  ScrollTrigger.addEventListener('refresh', measure);
+  measure();
+  if (FINE) addEventListener('pointermove', (e) => gl.pointer((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1), true), { passive: true });
+  document.documentElement.addEventListener('mouseleave', () => gl.pointer(0, 0, false));
+  let rt = 0, lw = innerWidth, lh = innerHeight;
+  const onResize = () => { clearTimeout(rt); rt = setTimeout(() => { if (!FINE && innerWidth === lw && Math.abs(innerHeight - lh) < 180) return; lw = innerWidth; lh = innerHeight; gl.resize(); }, 150); };
   addEventListener('resize', onResize);
   if (screen.orientation) screen.orientation.addEventListener('change', onResize);
-
-  return { N, U, setFormation, place, get current() { return current; } };
-}
-
-function requestFormation(name) {
-  wantFormation = name;
-  if (introDone && gl) gl.setFormation(name);
+  // the page tells the world what the pointer is on
+  $$('.wcard').forEach((c, i) => { c.addEventListener('pointerenter', () => { gl.state.work = i; }); c.addEventListener('pointerleave', () => { gl.state.work = -1; }); });
+  const arc = $('#arcList');
+  if (arc) {
+    arc.addEventListener('pointerover', (e) => { const r = e.target.closest('.arc-row'); if (r) gl.state.arc = $$('.arc-row', arc).indexOf(r); });
+    arc.addEventListener('pointerleave', () => { gl.state.arc = -1; });
+  }
+  const zEl = $('#hudPts');
+  let tick = 0;
+  gsap.ticker.add((time, dms) => {
+    gl.state.u = uAt(scrollY);
+    gl.frame(dms / 1000);
+    if (++tick % 10 === 0 && zEl) zEl.textContent = 'Z ' + String(Math.max(0, Math.round(16 - gl.info.z))).padStart(4, '0');
+  });
 }
 
 /* =========================================================
@@ -2961,10 +2803,10 @@ function runLoader(fast) {
     const lines = [
       { t: '$ ./boot --user yeongyu --lang ' + LANG, cmd: true },
       { t: t('ld.profile') },
-      { t: 'career ........ 2016.12 → NOW · 10 companies' },
+      { t: `career ........ 2016.12 → NOW · ${DATA.experience.length} companies` },
       { t: `projects ...... ${DATA.projects.length} indexed` },
       { t: 'open source ... token-pet · llmwiki · e2e-loop' },
-      { t: `particles ..... ${N_PARTICLES.toLocaleString('en-US')} spawned` },
+      { t: 'world ......... 9 stations · one continuous space' },
       { t: 'ready.' }
     ];
     lines.forEach((ln, i) => {
@@ -2990,7 +2832,7 @@ function exitLoader() {
     .to('.ld-top', { yPercent: -100, duration: 1.2, ease: 'expo.inOut' }, 'open')
     .to('.ld-bot', { yPercent: 100, duration: 1.2, ease: 'expo.inOut' }, 'open')
     .to('.ld-seam', { autoAlpha: 0, duration: 0.3 }, 'open')
-    .add(() => { introDone = true; if (gl) gl.setFormation(wantFormation, 2.9); }, 'open')
+    .add(() => { introDone = true; if (gl) { gl.intro(); gsap.delayedCall(4, () => gl.guard(true)); } }, 'open')
     .add(heroIntro(), 'open+=0.2')
     .set('#loader', { display: 'none' }, 'open+=1.25')
     .add(() => { lenis && lenis.start(); }, 'open+=1.25');
@@ -3180,7 +3022,7 @@ function setupExperience() {
     idxEl.textContent = String(i + 1).padStart(2, '0');
     gsap.to(ring, { attr: { 'stroke-dashoffset': C * (1 - (i + 1) / items.length) }, duration: 1, ease: 'expo.out', overwrite: true });
   };
-  yearEl.dataset.v = 'NOW'; coEl.dataset.v = 'Oprimed';
+  yearEl.dataset.v = 'NOW'; coEl.dataset.v = L(DATA.experience[0].name);
   activate(0);
   items.forEach((it, i) => {
     ScrollTrigger.create({ trigger: it, start: 'top 62%', end: 'bottom 62%', onToggle: (s) => { if (s.isActive) activate(i); } });
@@ -3204,8 +3046,10 @@ function setupNow() {
     gsap.from(el, { clearProps: 'transform,opacity,visibility', y: 36, autoAlpha: 0, duration: 1.05, ease: 'expo.out', delay: (i % 5) * 0.05, scrollTrigger: { trigger: el, start: 'top 92%' } });
   });
   // the rail fills and the stages light up one by one as the pipeline scrolls through the viewport
+  const stage = $('#nowStage');
+  const pinned = () => !!stage && getComputedStyle(stage.firstElementChild).position === 'sticky';
   ScrollTrigger.create({
-    trigger: flow, start: 'top 78%', end: 'bottom 46%',
+    trigger: stage || flow, start: () => (pinned() ? 'top top' : 'top 45%'), end: () => (pinned() ? 'bottom bottom' : 'bottom 46%'),
     onUpdate: (s) => {
       flow.style.setProperty('--p', s.progress.toFixed(3));
       const on = Math.min(steps.length, Math.floor(s.progress * steps.length + 0.35));
@@ -3222,7 +3066,7 @@ function setupNow() {
 }
 
 /* =========================================================
-   selected work — horizontal scroll + per-card viz
+   selected work — a vertical run of cards, each with its own viz
    ========================================================= */
 const VIZ = {
   compress: {
@@ -3322,27 +3166,9 @@ function setupWork() {
   const cards = $$('.wcard');
   if (REDUCE) return;
   cards.forEach((c) => { const v = VIZ[c.dataset.viz]; if (v) safe('viz-prep', () => v.prep(c)); });
-  const mm = gsap.matchMedia();
-  mm.add('(min-width: 860px) and (min-height: 600px)', () => {
-    const track = $('#workTrack');
-    const dist = () => Math.max(0, track.scrollWidth - innerWidth);
-    const bar = $('#workBar'), idx = $('#workIdx');
-    const tween = gsap.to(track, {
-      x: () => -dist(), ease: 'none',
-      scrollTrigger: { trigger: '#workPin', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 0.8, invalidateOnRefresh: true, anticipatePin: 1, onUpdate: (s) => { bar.style.transform = `scaleX(${s.progress})`; } }
-    });
-    cards.forEach((card, i) => {
-      ScrollTrigger.create({ trigger: card, containerAnimation: tween, start: 'left 72%', onEnter: () => playViz(card) });
-      ScrollTrigger.create({ trigger: card, containerAnimation: tween, start: 'left 55%', end: 'right 55%', onToggle: (s) => { if (s.isActive) idx.textContent = `${String(i + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`; } });
-      gsap.fromTo($('.wc-title', card), { xPercent: 14 }, { xPercent: -8, ease: 'none', scrollTrigger: { trigger: card, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
-      gsap.fromTo(card, { transformPerspective: 1400, scale: 0.9, rotateY: -10, opacity: 0.45 }, { transformPerspective: 1400, scale: 1, rotateY: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: card, containerAnimation: tween, start: 'left right', end: 'left 40%', scrub: true } });
-    });
-  });
-  mm.add('(max-width: 859px), (max-height: 599px)', () => {
-    cards.forEach((card) => {
-      ScrollTrigger.create({ trigger: card, start: 'top 72%', onEnter: () => playViz(card) });
-      gsap.from(card, { clearProps: 'transform,opacity,visibility', y: 60, autoAlpha: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: card, start: 'top 90%' } });
-    });
+  cards.forEach((card) => {
+    ScrollTrigger.create({ trigger: card, start: 'top 72%', onEnter: () => playViz(card) });
+    gsap.from(card, { clearProps: 'transform,opacity,visibility', y: 60, autoAlpha: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: card, start: 'top 90%' } });
   });
 }
 
@@ -3753,16 +3579,15 @@ function setupContact() {
 }
 
 /* =========================================================
-   section → particle formation / HUD / nav state
+   section → HUD / nav state
    ========================================================= */
 function setupSectionTriggers() {
-  $$('[data-formation]').forEach((sec) => {
+  $$('[data-station]').forEach((sec) => {
     ScrollTrigger.create({
       trigger: sec, start: 'top 55%', end: 'bottom 55%',
       onToggle: (s) => {
         if (!s.isActive) return;
         currentSection = sec.id;
-        requestFormation(sec.dataset.formation);
         setHud(sec.dataset.label);
         const id = sec.id === 'top' ? '' : sec.id;
         $$('.nav a').forEach((a) => a.classList.toggle('is-active', a.dataset.sec === id));

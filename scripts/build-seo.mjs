@@ -51,7 +51,7 @@ const person = {
   email: 'mailto:' + EMAIL,
   image: SITE + 'og.png',
   sameAs: SAME_AS,
-  worksFor: { '@type': 'Organization', name: 'Oprimed' },
+  worksFor: { '@type': 'Organization', name: L((DATA.experience.find((e) => e.current) || DATA.experience[0]).name, 'en') },
   knowsAbout: skills,
 };
 const nowWorks = DATA.now.projects.map((p) => ({
@@ -98,7 +98,7 @@ const section = (lang) => {
     const period = e.current ? (lang === 'ko' ? '재직중' : 'Current') : e.period;
     const role = L(e.role, lang);
     const projects = projList(e, lang);
-    return `<li><strong>${esc(name)}</strong>${alt ? ` (${esc(alt)})` : ''} · ${esc(period)}${role ? ` · ${esc(role)}` : ''} — ${esc(L(e.summary, lang))}${projects.length ? `<br>${esc(projects.join(', '))}` : ''}</li>`;
+    return `<li><strong>${esc(name)}</strong>${alt ? ` (${esc(alt)})` : ''} · ${esc(period)}${role ? ` · ${esc(role)}` : ''}${L(e.summary, lang) ? ` — ${esc(L(e.summary, lang))}` : ''}${projects.length ? `<br>${esc(projects.join(', '))}` : ''}</li>`;
   }).join('\n');
   const N = DATA.now;
   const now = [
@@ -112,8 +112,8 @@ const section = (lang) => {
   const lab = DATA.lab.map((l) => `<li><strong>${l.url ? `<a href="${l.url}">${esc(l.title)}</a>` : esc(l.title)}</strong> — ${esc(L(l.desc, lang))}</li>`).join('\n');
   const arc = DATA.projects.map((p) => `<li>${esc(p.period)} · ${esc(L(p.title, lang))} · ${esc(co(p.co, lang))}${p.pl ? ' · PL' : ''} — ${esc(L(p.desc, lang))}</li>`).join('\n');
   const h = lang === 'ko'
-    ? { exp: '경력', now: '지금 하는 일 — Oprimed', feat: '주요 프로젝트', lab: '오픈소스 · 개인 프로젝트', arc: '전체 프로젝트', stack: '기술 스택', contact: '연락처' }
-    : { exp: 'Experience', now: 'What I do now — Oprimed', feat: 'Selected work', lab: 'Open source & side projects', arc: 'All projects', stack: 'Stack', contact: 'Contact' };
+    ? { exp: '경력', now: '최근 작업 — Oprimed', feat: '주요 프로젝트', lab: '오픈소스 · 개인 프로젝트', arc: '전체 프로젝트', stack: '기술 스택', contact: '연락처' }
+    : { exp: 'Experience', now: 'Most recent work — Oprimed', feat: 'Selected work', lab: 'Open source & side projects', arc: 'All projects', stack: 'Stack', contact: 'Contact' };
   return `<section lang="${lang}">
 <h2>${lang === 'ko' ? '양연규 · Full-Stack Engineer' : 'Yeongyu Yang · Full-Stack Engineer'}</h2>
 <p>${esc(t('hero.quote', lang))}</p>
@@ -155,10 +155,10 @@ const md = (lang) => {
     const period = e.current ? T('재직중', 'Current') : e.period;
     const role = L(e.role, lang);
     const projects = projList(e, lang);
-    lines.push(`- **${strip(L(e.name, lang))}** (${period}${role ? `, ${strip(role)}` : ''}): ${strip(L(e.summary, lang))}${projects.length ? `. ${T('프로젝트', 'Projects')}: ${projects.map(strip).join(', ')}` : ''}`);
+    lines.push(`- **${strip(L(e.name, lang))}** (${period}${role ? `, ${strip(role)}` : ''})${L(e.summary, lang) ? `: ${strip(L(e.summary, lang))}` : ''}${projects.length ? `. ${T('프로젝트', 'Projects')}: ${projects.map(strip).join(', ')}` : ''}`);
   }
   const N = DATA.now;
-  lines.push('', `## ${T('지금 하는 일 — Oprimed', 'What I do now — Oprimed')}`, `${t('now.lead', lang)} ${t('now.sub', lang)}`, '');
+  lines.push('', `## ${T('최근 작업 — Oprimed', 'Most recent work — Oprimed')}`, `${t('now.lead', lang)} ${t('now.sub', lang)}`, '');
   lines.push(`${T('파이프라인', 'Pipeline')}: ${N.stages.map((s) => `${strip(L(s.name, lang))} (${strip(L(s.head, lang))})`).join(' → ')}`);
   for (const p of N.projects) lines.push(`- **${strip(L(p.title, lang))}** (${strip(L(p.role, lang))}): ${strip(L(p.desc, lang))} ${T('성과', 'Results')}: ${L(p.results, lang).map(strip).join('; ')}`);
   lines.push(`- ${T('AI와 일하는 방식', 'How I work with AI')}: ${strip(L(N.ai.lead, lang))} ${N.ai.items.map((x) => strip(L(x.h, lang))).join(' · ')}`);
@@ -170,7 +170,7 @@ const md = (lang) => {
 };
 const llms = `# Yeongyu Yang (양연규) — Full-Stack Engineer
 
-> ${t('hero.quote', 'en')} Korean software engineer working since 2016 across broadcasting, advertising, e-commerce, finance and bio; currently at Oprimed building a platform that de-identifies clinical source data and converts it to the CDISC SDTM standard.
+> ${t('hero.quote', 'en')} Korean software engineer working since 2016 across broadcasting, advertising, e-commerce, finance, bio and clinical data; currently at BioNexus in an FDE · AX role.
 
 - Website: ${SITE}
 - GitHub: https://github.com/uygnoey
@@ -180,7 +180,8 @@ const llms = `# Yeongyu Yang (양연규) — Full-Stack Engineer
 
 ## Quick facts
 - Role: Full-Stack Engineer (Java · Spring Boot first; also Kotlin, Go, Python, TypeScript)
-- Current: Oprimed — clinical source data platform: de-identification and CDISC SDTM standardization (current employer)
+- Current: BioNexus — FDE · AX (current employer)
+- Most recent before that: Oprimed (2026) — clinical source data platform: de-identification and CDISC SDTM standardization
 - Led as PL: DEEPOMICS FFPE Plus, TheraSTRAND P1 (THERAGEN BIO), EnergyShares JP Admin (Illuminarean)
 - Projects on record: ${DATA.projects.length}
 - Stack: ${stackText.join(' | ')}

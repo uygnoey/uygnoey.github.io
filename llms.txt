@@ -1,6 +1,6 @@
 # Yeongyu Yang (양연규) — Full-Stack Engineer
 
-> A Full-Stack Engineer who mainly uses Java and Spring Boot, yet builds confidently in any language. Korean software engineer working since 2016 across broadcasting, advertising, e-commerce, finance and bio; currently at Oprimed building a platform that de-identifies clinical source data and converts it to the CDISC SDTM standard.
+> A Full-Stack Engineer who mainly uses Java and Spring Boot, yet builds confidently in any language. Korean software engineer working since 2016 across broadcasting, advertising, e-commerce, finance, bio and clinical data; currently at BioNexus in an FDE · AX role.
 
 - Website: https://yeongyu.me/
 - GitHub: https://github.com/uygnoey
@@ -10,13 +10,15 @@
 
 ## Quick facts
 - Role: Full-Stack Engineer (Java · Spring Boot first; also Kotlin, Go, Python, TypeScript)
-- Current: Oprimed — clinical source data platform: de-identification and CDISC SDTM standardization (current employer)
+- Current: BioNexus — FDE · AX (current employer)
+- Most recent before that: Oprimed (2026) — clinical source data platform: de-identification and CDISC SDTM standardization
 - Led as PL: DEEPOMICS FFPE Plus, TheraSTRAND P1 (THERAGEN BIO), EnergyShares JP Admin (Illuminarean)
 - Projects on record: 31
 - Stack: Back-End: Java · Kotlin · Python · Go · Node · Spring Boot · JPA · MyBatis · Echo · GORM · FastAPI · Bun | Front-End: TypeScript · JavaScript · HTML · CSS3 · React · Svelte · SvelteKit · TailwindCSS · Thymeleaf · Handlebars · jQuery · Electron | Data: MySQL · Oracle · PostgreSQL · MariaDB · MongoDB · FerretDB · Elasticsearch · SQLite | Infra & Pipeline: AWS (S3 · RDS · ECR · ECS) · Nginx · RabbitMQ · Airflow · SMTP · Docker | Collaboration: Git · SVN · Jira · Confluence · Slack | AI: Claude Code · Cursor AI · Codex · MCP · Agent Skills · ChatGPT · Claude · Perplexity · ElevenLabs
 
 ## Experience
-- **Oprimed** (Current, Team of three · Builder): Building the platform that de-identifies clinical source data and converts it to the CDISC SDTM international standard, for AI that runs virtual clinical trials. Projects: Clinical Source Data Platform, Medical-Term Unified Search MVP, Full PubMed Structured Parsing
+- **BioNexus** (Current, FDE · AX)
+- **Oprimed** (2026 — 2026.12, Team of three · Builder): Built the platform that de-identifies clinical source data and converts it to the CDISC SDTM international standard, for AI that runs virtual clinical trials. Projects: Clinical Source Data Platform, Medical-Term Unified Search MVP, Full PubMed Structured Parsing
 - **THERAGEN BIO** (2023.07 — 2026.03): Building platforms for DNA/RNA experiments and analysis. Projects: DEEPOMICS FFPE Plus · PL, TheraSTRAND P1 · PL, TheraRADIANT, TheraMARINA, Celleb
 - **KIDB** (2023.03 — 2023.06): Maintained the bond & money brokerage system between securities firms and banks, plus a next-generation POC/MVP moving the ProC/Delphi legacy to the web. Projects: Next-Generation System Project
 - **U&IT Soft** (2022.11 — 2023.02, Platform Development Team): Broadcasting & telecom solutions — built LG HelloVision’s e-commerce service 「제철장터」. Projects: LG HelloVision 제철장터
@@ -27,14 +29,14 @@
 - **Implit** (2017.06 — 2019.08, Development Team · Researcher): Broadcast content solutions — broadcast management, ad booking and media-commerce systems for CJ HelloVision (outsourced). Projects: CJ Usage-Based Ad UI Platform, Ad booking system upgrade, CJ Hello SmBot, CJ 8VSB Tcomm, CJ DBBP UI · P2 · Media Commerce, CJ Hello B2B project
 - **Richôn** (2016.12 — 2017.02): Built the company website with in-house ERP integration in mind. Projects: Company website
 
-## What I do now — Oprimed
-I build the platform that de-identifies clinical source data and converts it to an international standard — for AI that runs virtual clinical trials. As the builder on a team of three I own server, DB, API, UI and tests. I build with AI and verify with a different AI.
+## Most recent work — Oprimed
+I built the platform that de-identifies clinical source data and converts it to an international standard — for AI that runs virtual clinical trials. As the builder on a team of three I owned server, DB, API, UI and tests. I built with AI and verified with a different AI.
 
 Pipeline: Intake (Source files in every shape) → De-identify (Detection is automatic, confirmation is human) → Arrange (Patient key · time key, one common shape) → Standardize (CDISC SDTM, the international standard) → Export (Data for analysis and submission)
 - **Clinical Source Data Platform** (Design · build · test — the builder on a team of three): A platform that processes clinical source data for AI that runs virtual clinical trials. It takes source files in every shape, de-identifies personal information, arranges the data for analysis, and exports it converted to international standards such as CDISC SDTM. Results: 6,289 E2E test cases over 13 rounds; 70 of 83 defects fixed; Seven slow queries cut — see query performance below
 - **Medical-Term Unified Search MVP** (Back-end build): The MVP of a unified search for medical terms. Earlier search work let me finish it ahead of plan. Results: One-month plan → 11 days; Korean/English keyboard-typo correction included
 - **Full PubMed Structured Parsing** (Back-end build): Parsed all of PubMed into structured data that can be used for analysis. Results: All 41.2M PubMed records; 0 parsing errors
-- How I work with AI: For the AX era I first tried a way of working the company did not have yet, and I am now spreading it across the company. One AI builds, another judges · From meeting to code · An AI tester that loops until zero issues · A wiki as shared memory
+- How I work with AI: For the AX era I first tried a way of working the company did not have yet, and then spread it across the company. One AI builds, another judges · From meeting to code · An AI tester that loops until zero issues · A wiki as shared memory
 
 ## Selected work
 - **DEEPOMICS FFPE Plus** (THERAGEN BIO, 2025.02 — 2025.05; Project Lead, AI Bio Analysis · CLI & Web): An analysis solution that filters out false variants in FFPE tissue samples and finds the real ones. Analysis of 30–60 GB FASTQ files shipped on HDDs by courier became an online subscription / pay-as-you-go service: data is trimmed locally to under 100 MB and analyzed on the in-house AI server. Tech: Kotlin, TypeScript, Go, Python, RabbitMQ, PostgreSQL, Nginx
@@ -64,7 +66,8 @@ Pipeline: Intake (Source files in every shape) → De-identify (Detection is aut
 Java와 Spring Boot를 중심으로 Kotlin, Go, Python, TypeScript로도 서비스를 만들었고, 백엔드부터 프론트엔드, AWS 인프라까지 직접 설계하고 구현해 왔습니다.
 
 ## 경력
-- **Oprimed** (재직중, 3인 팀 · 구현 담당): 가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 비식별하고, CDISC SDTM 국제 표준으로 바꾸는 플랫폼 개발. 프로젝트: 임상 원본 데이터 플랫폼, 의학 용어 통합검색 MVP, PubMed 전체 정형 파싱
+- **BioNexus** (재직중, FDE · AX)
+- **Oprimed** (2026 — 2026.12, 3인 팀 · 구현 담당): 가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 비식별하고, CDISC SDTM 국제 표준으로 바꾸는 플랫폼 개발. 프로젝트: 임상 원본 데이터 플랫폼, 의학 용어 통합검색 MVP, PubMed 전체 정형 파싱
 - **THERAGEN BIO** (2023.07 — 2026.03): DNA/RNA 실험 및 분석에 대한 플랫폼 개발. 프로젝트: DEEPOMICS FFPE Plus · PL, TheraSTRAND P1 · PL, TheraRADIANT, TheraMARINA, Celleb
 - **KIDB자금중개** (2023.03 — 2023.06): 증권사·은행 간 채권·자금을 중개하는 시스템 유지보수와, ProC/Delphi 레거시를 웹으로 바꾸는 차세대 시스템 POC/MVP. 프로젝트: 차세대 시스템 프로젝트
 - **유앤아이티소프트** (2022.11 — 2023.02, 플랫폼개발팀): 방송통신 솔루션 개발 — LG HelloVision 이커머스 「제철장터」 개발. 프로젝트: LG HelloVision 제철장터
@@ -75,14 +78,14 @@ Java와 Spring Boot를 중심으로 Kotlin, Go, Python, TypeScript로도 서비�
 - **임플릿** (2017.06 — 2019.08, 개발팀 · 연구원): 방송 컨텐츠 솔루션 개발 — CJ 헬로비전 방송 관리·광고 청약·미디어 커머스 시스템 (CJ Hello 외주). 프로젝트: CJ 광고 종량제 UI Platform, 광고 청약 시스템 고도화, CJ Hello SmBot, CJ 8VSB Tcomm, CJ DBBP UI · P2 · Media Commerce, CJ Hello B2B 사업
 - **리치온** (2016.12 — 2017.02): 사내 ERP 연동을 고려한 홈페이지 개발. 프로젝트: 리치온 홈페이지
 
-## 지금 하는 일 — Oprimed
-가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 비식별하고, 국제 표준으로 바꾸는 플랫폼을 만듭니다. 3인 팀의 구현 담당으로 서버 · DB · API · 화면 · 시험까지 맡았습니다. AI로 개발하고, 다른 AI로 검증합니다.
+## 최근 작업 — Oprimed
+가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 비식별하고, 국제 표준으로 바꾸는 플랫폼을 만들었습니다. 3인 팀의 구현 담당으로 서버 · DB · API · 화면 · 시험까지 맡았습니다. AI로 개발하고, 다른 AI로 검증했습니다.
 
 파이프라인: 입수 (형식이 제각각인 원본) → 비식별 (탐지는 자동, 확정은 사람) → 정리 (환자키 · 시간키, 공통 형식) → 표준화 (CDISC SDTM 국제 표준) → 내보내기 (분석 · 제출용 데이터)
 - **임상 원본 데이터 플랫폼** (설계 · 구현 · 시험 — 3인 팀의 구현 담당): 가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 처리하는 플랫폼입니다. 형식이 제각각인 원본을 받아 개인정보를 비식별하고, 분석용으로 정리하고, CDISC SDTM 같은 국제 표준으로 바꿔 내보냅니다. 성과: E2E 13라운드 · 6,289건 시험; 결함 83건 중 70건 수정; 느린 조회 7종 개선 — 아래 조회 성능
 - **의학 용어 통합검색 MVP** (Back-End 구현): 의학 용어 통합검색의 MVP입니다. 검색을 만들어 본 경험을 살려 계획보다 일찍 끝냈습니다. 성과: 한 달 계획 → 11일; 한영 오타 변환까지 포함
 - **PubMed 전체 정형 파싱** (Back-End 구현): PubMed 전체를 분석에 쓸 수 있는 정형 데이터로 파싱했습니다. 성과: PubMed 전체 4,120만 건; 파싱 오류 0
-- AI와 일하는 방식: AX 시대에 맞춰 회사에 없던 방식을 먼저 시도했고, 지금은 그 방식을 회사에 전파하고 있습니다. 만드는 AI와 판정하는 AI를 나눕니다 · 회의에서 코드까지 · 이슈가 0이 될 때까지 도는 AI 테스터 · 같은 기억을 쓰는 위키
+- AI와 일하는 방식: AX 시대에 맞춰 회사에 없던 방식을 먼저 시도했고, 그 방식을 회사에 전파했습니다. 만드는 AI와 판정하는 AI를 나눕니다 · 회의에서 코드까지 · 이슈가 0이 될 때까지 도는 AI 테스터 · 같은 기억을 쓰는 위키
 
 ## 주요 프로젝트
 - **DEEPOMICS FFPE Plus** (테라젠바이오, 2025.02 — 2025.05; Project Lead, AI Bio Analysis · CLI & Web): FFPE 조직 검체의 가짜 변이를 걸러 내고 진짜 변이를 찾는 분석 솔루션. HDD 택배로 받던 30~60GB FASTQ 분석을, 로컬에서 100MB 이내로 추려 사내 AI 서버로 분석하는 온라인 구독·Pay-as-you-go 방식으로 바꿨습니다. 기술: Kotlin, TypeScript, Go, Python, RabbitMQ, PostgreSQL, Nginx
