@@ -1269,8 +1269,10 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
 .exp-item.open .exp-proj{display:flex}
 .exp-item.open .exp-sum{display:block}
 .exp-item.has-more .exp-card{cursor:pointer}
-.exp-item.has-more .exp-top::after{content:"+";margin-left:auto;width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--line-2);border-radius:50%;font-family:var(--f-mono);font-size:14px;line-height:1;color:var(--fg)}
-.exp-item.open .exp-top::after{content:"\2212"}
+.exp-more{margin-left:auto;width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--line-2);border-radius:50%;background:none;color:var(--fg);font:14px/1 var(--f-mono);cursor:pointer;padding:0}
+.exp-more::before{content:"+"}
+.exp-item.open .exp-more::before{content:"\2212"}
+.exp-more:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .nc-cols>div:first-child:not(:only-child){display:none}
 .nc-cols .res li:nth-child(n+4),.wc-points li:nth-child(n+3){display:none}
 .facts{grid-column:1/-1}
@@ -3180,7 +3182,7 @@ function setupExperience() {
     gsap.to(ring, { attr: { 'stroke-dashoffset': C * (1 - (i + 1) / items.length) }, duration: 1, ease: 'expo.out', overwrite: true });
   };
   yearEl.dataset.v = 'NOW'; coEl.dataset.v = L(DATA.experience[0].name);
-  $$('.exp-item.has-more .exp-card').forEach((c) => c.addEventListener('click', () => { c.parentElement.classList.toggle('open'); ScrollTrigger.refresh(); }));
+  $$('.exp-item.has-more').forEach((it) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'exp-more'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', LANG === 'en' ? 'Show projects' : '프로젝트 보기'); $('.exp-top', it).appendChild(b); $('.exp-card', it).addEventListener('click', (e) => { if (e.target.closest('a')) return; b.setAttribute('aria-expanded', String(it.classList.toggle('open'))); ScrollTrigger.refresh(); }); });
   activate(0);
   items.forEach((it, i) => {
     ScrollTrigger.create({ trigger: it, start: 'top 62%', end: 'bottom 62%', onToggle: (s) => { if (s.isActive) activate(i); } });
