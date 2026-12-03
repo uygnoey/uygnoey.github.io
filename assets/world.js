@@ -1,613 +1,863 @@
-// The page as a wall.
-// The canvas rides inside the document and is registered to it: one world unit is 100 CSS px on the wall plane
-// (z = 0), x runs right, y runs up from the top of the page. Type, cards and exhibits stand out of that wall with
-// real perspective, light and shadow, while every word stays HTML. The camera never turns: it slides with the
-// scroll and with the pointer under an off-axis projection, so the wall plane stays locked to the layout.
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const lerp = (a, b, t) => a + (b - a) * t;
-const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-const damp = (c, to, k, dt) => c + (to - c) * (1 - Math.exp(-k * dt));
-const backOut = (t) => { const c = 1.7; t = clamp(t, 0, 1) - 1; return 1 + (c + 1) * t * t * t + c * t * t; };
-const expoOut = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp(t, 0, 1)));
-const rnd = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
-const PX = 100, FOV = (40 * Math.PI) / 180, PLATE = 0.1;
-const FONT = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/fonts/helvetiker_bold.typeface.json';
-const KERN = { YA: -90, AY: -90, AV: -80, VA: -80, AT: -90, TA: -90, LT: -90, LY: -110, LV: -110, AW: -60, WA: -60, PA: -100, FA: -80, YO: -70, OY: -70, TO: -40, OT: -40, RY: -40, RT: -20, AC: -30, AG: -30, AO: -30, AU: -30 };
+/* The stage of yeongyu.me.
+   One instanced field of cubes, one cube for every day since the first job began. The same cubes re-form at every stop of
+   the page: a block, a skyline of employers, a data pipeline, the figures of a project. The page owns the words; this
+   file owns the cubes, the camera and the labels that stand in the scene. */
 
-export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false, data = {}, probe = '' }) {
-  const low = tier === 'low', high = tier === 'high';
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, stencil: false, powerPreference: 'high-performance' });
-  const ctx = renderer.getContext();
-  if (!ctx || ctx.isContextLost()) throw new Error('webgl unavailable');
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.shadowMap.enabled = probe !== 'noshadow';
-  renderer.shadowMap.type = low ? THREE.PCFSoftShadowMap : THREE.VSMShadowMap;
-  renderer.setClearColor(0xe9e7e2, 1);
+const TAU = Math.PI * 2;
+const BASE = 0, PLINTH = 1, ACCENT = 2, DARK = 3, SOFT = 4, HOVER = 5;
+const STRIDE = 12; // x y z tag grp scl mul jit ax ay az hasAlt
 
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(40, 1, 0.4, 80);
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const ease = (t) => t * t * (3 - 2 * t);
+const smooth = (a, b, v) => ease(clamp((v - a) / (b - a), 0, 1));
+const rad = (d) => (d * Math.PI) / 180;
+const wrapPi = (a) => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
+function mulberry(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
 
-  // a small photo studio for the reflections: one large soft box up left, a cool strip on the right, a floor bounce
-  const studio = () => {
-    const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene();
-    es.add(new THREE.Mesh(new THREE.SphereGeometry(30, 24, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.8, 0.78, 0.75), side: THREE.BackSide })));
-    const soft = (w, h, c, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); };
-    soft(16, 9, new THREE.Color(7, 6.9, 6.7), -10, 12, 12);
-    soft(7, 16, new THREE.Color(1.5, 1.8, 2.6), 15, 1, 6);
-    soft(24, 5, new THREE.Color(0.9, 0.86, 0.8), 0, -13, 8);
-    if (scene.environment) scene.environment.dispose();
-    scene.environment = pm.fromScene(es, 0.02).texture;
-    scene.environmentIntensity = 0.34;
-    es.traverse((o) => { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } });
-    pm.dispose();
-  };
-  studio();
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd4d1cb, 0.95));
-  const key = new THREE.DirectionalLight(0xffffff, 2.25);
-  const SM = high ? 2048 : 1024;
-  key.castShadow = true;
-  key.shadow.mapSize.set(SM, SM);
-  key.shadow.radius = low ? 1 : high ? 6 : 4;
-  key.shadow.blurSamples = high ? 14 : 8;
-  key.shadow.bias = -0.0006;
-  key.shadow.normalBias = 0.03;
-  scene.add(key, key.target);
-
-  // the wall shows nothing but the shadows that fall on it; its colour is the page's own
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ color: 0x1d2440, opacity: 0.21 }));
-  wall.receiveShadow = true;
-  scene.add(wall);
-
-  const Phys = low ? THREE.MeshStandardMaterial : THREE.MeshPhysicalMaterial;
-  const M = {
-    clay: new THREE.MeshStandardMaterial({ color: 0xf3f1ec, roughness: 0.86 }),
-    card: new THREE.MeshStandardMaterial({ color: 0xfbfaf8, roughness: 0.95, toneMapped: false }),   // cards are white paper: left out of the tone curve so they stay white
-    stone: new THREE.MeshStandardMaterial({ color: 0xa3a5ad, roughness: 0.7 }),
-    rim: new THREE.MeshStandardMaterial({ color: 0x17181d, roughness: 0.6 }),
-    chip: new THREE.MeshStandardMaterial({ color: 0xf6f4ef, roughness: 0.46 }),
-    ink: new THREE.MeshStandardMaterial({ color: 0x17181d, roughness: 0.46 }),
-    blue: new Phys(Object.assign({ color: 0x1638e0, roughness: 0.34 }, low ? {} : { clearcoat: 0.55, clearcoatRoughness: 0.28 })),
-    red: new THREE.MeshStandardMaterial({ color: 0xff4f24, roughness: 0.5 }),
-    steel: new THREE.MeshStandardMaterial({ color: 0xd8dade, roughness: 0.22, metalness: 1 }),
-  };
-  const mesh = (geo, mat, cast = true, recv = false) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = recv; return m; };
-  const rrect = (w, h, r) => {
-    const s = new THREE.Shape(), x = -w / 2, y = -h / 2; r = clamp(r, 0.002, Math.min(w, h) / 2);
-    s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0, false);
-    s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2, false);
-    s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI, false);
-    s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false);
-    return s;
-  };
-  // a box with rounded corners and a soft edge, centred on its origin
-  const rbox = (w, h, d, r = 0.06, b = 0.025) => {
-    b = Math.min(b, d / 2 - 0.001, r);
-    const g = new THREE.ExtrudeGeometry(rrect(w, h, r), { depth: d - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 2, curveSegments: 6 });
-    g.translate(0, 0, b - d / 2);
-    return g;
-  };
-
-  // ---- type: glyph outlines from a typeface file, extruded ----
-  let font = null;
-  try {
-    const r = await Promise.race([fetch(FONT).then((x) => (x.ok ? x.json() : null)), new Promise((res) => setTimeout(() => res(null), 3500))]);
-    font = r && r.glyphs && r.resolution ? r : null;
-  } catch (e) { font = null; }
-  const text3 = (str, mat, { size = 1, depth = 0.2, bevel = size * 0.012, each = false, track = 0 } = {}) => {
-    const g = new THREE.Group(), s = size / font.resolution, box = new THREE.Box3(), all = [];
-    const opt = { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 2, curveSegments: low ? 3 : 5 };
-    let pen = 0;
-    const chars = Array.from(str);
-    for (let ci = 0; ci < chars.length; ci++) {
-      const ch = chars[ci], gy = font.glyphs[ch] || font.glyphs['?'];
-      if (!gy) continue;
-      if (gy.o) {
-        const o = gy._o || (gy._o = gy.o.split(' ')), p = new THREE.ShapePath();
-        for (let i = 0; i < o.length;) {
-          const a = o[i++];
-          if (a === 'm') { const x = o[i++] * s + pen, y = o[i++] * s; p.moveTo(x, y); }
-          else if (a === 'l') { const x = o[i++] * s + pen, y = o[i++] * s; p.lineTo(x, y); }
-          else if (a === 'q') { const x = o[i++] * s + pen, y = o[i++] * s, cx = o[i++] * s + pen, cy = o[i++] * s; p.quadraticCurveTo(cx, cy, x, y); }
-          else if (a === 'b') { const x = o[i++] * s + pen, y = o[i++] * s, ax = o[i++] * s + pen, ay = o[i++] * s, bx = o[i++] * s + pen, by = o[i++] * s; p.bezierCurveTo(ax, ay, bx, by, x, y); }
-        }
-        const sh = p.toShapes();
-        if (each) {
-          const m = mesh(new THREE.ExtrudeGeometry(sh, opt), mat, true, true);
-          m.geometry.computeBoundingBox();
-          const b = m.geometry.boundingBox;
-          m.userData.cx = (b.min.x + b.max.x) / 2; m.userData.cy = (b.min.y + b.max.y) / 2;
-          box.union(b); g.add(m);
-        } else all.push(...sh);
-      }
-      pen += gy.ha * s + track * size + (KERN[ch + (chars[ci + 1] || '')] || 0) * 1.389 * s;
-    }
-    if (!each && all.length) { const m = mesh(new THREE.ExtrudeGeometry(all, opt), mat, true, true); m.geometry.computeBoundingBox(); box.copy(m.geometry.boundingBox); g.add(m); }
-    if (box.isEmpty()) box.set(new THREE.Vector3(), new THREE.Vector3());
-    return { g, x0: box.min.x, y0: box.min.y, w: box.max.x - box.min.x, h: box.max.y - box.min.y, adv: pen };
-  };
-
-  const S = { px: 0, py: 0, pxS: 0, pyS: 0, pointerOn: false, introT: -1, exp: 0, work: -1, lab: -1, arc: -1, arcOpen: -1, atY: 0, alive: true, lost: false };
-  const info = { tier, dpr: 1, calls: 0, tris: 0, font: !!font, nameAR: 0 };
-  let W = 2, H = 2, Hc = 2, D = 12, top = 0, off = 0, lastTop = NaN, t = 0, pwx = 0, pwy = 0, sy = 0;
-
-  // ---- exhibits: each has a design box (w × h, d deep) that is fitted into a slot of the layout ----
-  const X = {};
-  const def = (name, w, h, d, o) => { const g = new THREE.Group(); g.visible = false; scene.add(g); return (X[name] = Object.assign({ g, w, h, d, rect: null, s: 1, k: 0, v: 0, cy: 0, hh: 0, hov: 0, comp: 0.6, tw: 0, tv: 0, pa: 9 }, o)); };
-  const put = (x, rect) => {
-    x.rect = rect || null;
-    if (!rect) { x.g.visible = false; return; }
-    const [rx, ry, rw, rh] = rect;
-    const s0 = Math.min(rw / x.w, rh / x.h) / PX, zf = x.d * s0;
-    const fw = x.w * s0 * PX, ax = x.align === 'left' ? rx + fw / 2 : rx + rw / 2, ay = ry + rh / 2, camx = W / 2 / PX;
-    // what stands nearer looks larger and drifts off the axis: give both back, so its front lands on the slot
-    x.s = (s0 * (D - zf)) / D;
-    x.g.position.set(camx + ((ax / PX - camx) * (D - zf * x.comp)) / D, -ay / PX, 0);
-    x.cy = ay; x.hh = (x.h * s0 * PX) / 2;
-  };
-
-  // hero: the name stands out of the wall, letter by letter
-  if (font) {
-    const r1 = text3('YEONGYU', M.blue, { depth: 0.34, each: true, track: 0.014 }), r2 = text3('YANG', M.ink, { depth: 0.24, each: true, track: 0.014 });
-    const gap = 0.17, w = Math.max(r1.w, r2.w + 0.42), h = r1.h + r2.h + gap;
-    const x = def('name', w, h, 0.36, { align: 'left', comp: 1, grow: false });
-    r1.g.position.set(-w / 2 - r1.x0, h / 2 - r1.h - r1.y0, 0);
-    r2.g.position.set(-w / 2 - r2.x0, -h / 2 - r2.y0, 0);
-    const dot = mesh(new THREE.SphereGeometry(0.135, 36, 22), M.red);
-    dot.position.set(-w / 2 + r2.w + 0.24, -h / 2 + 0.135, 0.16);
-    x.g.add(r1.g, r2.g, dot);
-    const letters = [];
-    [r1, r2].forEach((r) => r.g.children.forEach((m) => { m.userData.cx += r.g.position.x; m.userData.cy += r.g.position.y; m.userData.p = 0; letters.push(m); }));
-    info.nameAR = w / h;
-    x.tick = (tt, dt) => {
-      const it = S.introT, lx = (pwx - x.g.position.x) / x.s, ly = (pwy - x.g.position.y) / x.s;
-      letters.forEach((m, i) => {
-        const a = it < 0 ? 0 : backOut((it - 0.1 - i * 0.06) / 0.85), u = m.userData, dx = lx - u.cx, dy = ly - u.cy;
-        u.p = damp(u.p, S.pointerOn ? Math.exp(-(dx * dx + dy * dy) / 0.5) : 0, 7, dt);
-        m.visible = a > 0.002;
-        m.scale.z = Math.max(0.002, a * (1 + u.p * 0.75));
-      });
-      const a = it < 0 ? 0 : backOut((it - 0.95) / 0.7);
-      dot.visible = a > 0.002;
-      dot.scale.setScalar(Math.max(0.002, a * (1 + 0.07 * Math.sin(tt * 3))));
-    };
-  }
-
-  // about: full stack, taken literally. It settles as it comes up the page and loosens under the pointer
-  {
-    const x = def('totem', 3.2, 4.7, 1.7);
-    const led = mesh(rbox(3.0, 0.14, 1.7, 0.05), M.clay, true, true); led.position.set(0, -2.25, 0.85); x.g.add(led);
-    const ring = mesh(new THREE.TorusGeometry(0.5, 0.17, 20, 56), M.steel); ring.rotation.x = Math.PI / 2;
-    const P = [[mesh(rbox(2.3, 0.42, 1.25, 0.08), M.clay, true, true), 0.42], [mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.8, 56), M.ink), 0.8], [mesh(rbox(1.3, 0.78, 1.0, 0.1), M.blue), 0.78], [ring, 0.34], [mesh(new THREE.SphereGeometry(0.42, 44, 28), M.red), 0.84]];
-    let y = -2.18;
-    P.forEach((p) => { p[2] = y + p[1] / 2; y += p[1]; p[0].position.set(0, p[2], 0.9); x.g.add(p[0]); });
-    x.tick = (tt) => {
-      const e = 1 - sstep(0.06, 0.48, x.v) + x.hov * 0.3;
-      P.forEach((p, i) => { p[0].position.y = p[2] + e * (0.12 + i * 0.36); });
-      P[2][0].rotation.y = Math.sin(tt * 0.5) * 0.45 + e * 1.4;
-      P[3][0].rotation.z = tt * 0.5;
-      P[4][0].position.x = Math.sin(tt * 0.9) * 0.04 * (1 + e * 4);
-    };
-  }
-
-  // recent: source files go in as they come, pass three machines, and leave as one standard
-  {
-    const GX = mobile ? 1.55 : 2.4, L = GX * 5, N = mobile ? 14 : 24;
-    const x = def('pipe', L, 1.9, 1.1), root = new THREE.Group();
-    root.position.y = 0.26; x.g.add(root); info.pipeAR = L / 1.9;
-    const belt = mesh(rbox(L + 0.2, 0.12, 1.0, 0.05), M.clay, true, true); belt.position.set(0, -1.1, 0.5); root.add(belt);
-    [-1, 0, 1].forEach((k, i) => {
-      const m = mesh(rbox(0.92, 1.3, 1.06, 0.13, 0.04), M.ink, true, true); m.position.set(k * GX, -0.39, 0.54); root.add(m);
-      if (font) { const tx = text3('L' + (i + 1), M.clay, { size: 0.36, depth: 0.05, bevel: 0.006 }); tx.g.position.set(k * GX - tx.x0 - tx.w / 2, -0.39 - tx.y0 - tx.h / 2, 1.07); root.add(tx.g); }
-    });
-    const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 }), N);
-    im.castShadow = true; im.frustumCulled = false; root.add(im);
-    const R = rnd(7), B = [], o = new THREE.Object3D(), c = new THREE.Color();
-    for (let i = 0; i < N; i++) B.push({ ph: (i + R() * 0.5) / N, w: 0.2 + R() * 0.3, h: 0.16 + R() * 0.3, d: 0.2 + R() * 0.3, rx: (R() - 0.5) * 1.2, rz: (R() - 0.5) * 1.4, c: R() < 0.34 ? 2 : R() < 0.5 ? 1 : 0, z: 0.22 + R() * 0.56, hop: R() * 6.28 });
-    const cols = [new THREE.Color(0xf3f1ec), new THREE.Color(0x2a2b31), new THREE.Color(0xff4f24)], cBlue = new THREE.Color(0x1638e0);
-    x.tick = (tt) => {
-      for (let i = 0; i < N; i++) {
-        const b = B[i], u = (tt * 0.032 + b.ph) % 1, px = (u - 0.5) * L, st = px < -GX ? 0 : px < 0 ? 1 : px < GX ? 2 : 3;
-        const raw = st < 2, uni = st === 3, w = uni ? 0.3 : b.w, h = uni ? 0.3 : b.h, d = uni ? 0.3 : b.d;
-        const f = sstep(0, 0.035, u) * (1 - sstep(0.965, 1, u)) + 1e-4;
-        o.position.set(px, -1.04 + h / 2 + (raw ? 0.07 + Math.abs(Math.sin(tt * 2.1 + b.hop)) * 0.13 : 0), raw ? b.z : 0.5);
-        o.rotation.set(raw ? b.rx + Math.sin(tt * 1.3 + b.hop) * 0.25 : 0, 0, raw ? b.rz : 0);
-        o.scale.set(w * f, h * f, d * f); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
-        im.setColorAt(i, c.copy(uni ? cBlue : st >= 1 && b.c === 2 ? cols[0] : cols[b.c]));
-      }
-      im.instanceMatrix.needsUpdate = true;
-      if (im.instanceColor) im.instanceColor.needsUpdate = true;
-    };
-  }
-
-  // selected work: one object per project, on a ledge above its card
-  const SC = {
-    compress(g, x) {                                       // monthly throughput, one to ten
-      const cg = new THREE.CylinderGeometry(0.4, 0.4, 0.2, 44), one = mesh(cg, M.clay); one.position.set(-0.78, 0.1, 0); g.add(one);
-      const many = []; for (let k = 0; k < 10; k++) { const m = mesh(cg, M.blue); m.position.x = 0.5; g.add(m); many.push(m); }
-      return () => { const n = sstep(0.08, 0.5, x.v) * 10; many.forEach((m, k) => { const a = clamp(n - k, 0, 1); m.visible = a > 0.01; m.scale.setScalar(Math.max(0.01, backOut(a))); m.position.y = 0.1 + k * 0.245 + (1 - a) * 0.6; }); };
-    },
-    strand(g) {                                            // a double helix
-      const h = new THREE.Group(); h.position.y = 1.36; g.add(h);
-      const sg = new THREE.SphereGeometry(0.115, 22, 14), rg = new THREE.CylinderGeometry(0.026, 0.026, 1.04, 8);
-      for (let k = 0; k < 13; k++) {
-        const a = k * 0.62, yy = (k - 6) * 0.2, s1 = mesh(sg, M.blue), s2 = mesh(sg, M.clay), r = mesh(rg, M.steel);
-        s1.position.set(Math.cos(a) * 0.52, yy, Math.sin(a) * 0.52); s2.position.set(-Math.cos(a) * 0.52, yy, -Math.sin(a) * 0.52);
-        r.position.y = yy; r.rotation.set(0, -a, Math.PI / 2); h.add(s1, s2, r);
-      }
-      return (tt) => { h.rotation.y = tt * 0.6; };
-    },
-    lock(g, x) {                                           // access control
-      const body = mesh(rbox(1.5, 1.15, 0.64, 0.17, 0.05), M.ink, true, true); body.position.y = 0.58; g.add(body);
-      const sh = new THREE.Group(), lg = new THREE.CylinderGeometry(0.105, 0.105, 0.6, 18);
-      const arc = mesh(new THREE.TorusGeometry(0.42, 0.105, 18, 44, Math.PI), M.steel); arc.position.y = 0.3;
-      const l1 = mesh(lg, M.steel), l2 = mesh(lg, M.steel); l1.position.x = -0.42; l2.position.x = 0.42; sh.add(arc, l1, l2); g.add(sh);
-      const kh = mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.06, 24), M.clay, false); kh.rotation.x = Math.PI / 2; kh.position.set(0, 0.68, 0.33);
-      const kb = mesh(new THREE.BoxGeometry(0.1, 0.3, 0.06), M.clay, false); kb.position.set(0, 0.5, 0.33); g.add(kh, kb);
-      return () => { sh.position.y = 1.2 + 0.34 * (1 - backOut(sstep(0.1, 0.5, x.v))) + x.hov * 0.14; };
-    },
-    timer(g) {                                             // response time
-      const dial = new THREE.Group(); dial.position.y = 1.28; g.add(dial);
-      const face = mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.24, 72), M.clay, true, true); face.rotation.x = Math.PI / 2; dial.add(face);
-      const rim = mesh(new THREE.TorusGeometry(1.1, 0.07, 14, 72), M.steel); rim.position.z = 0.12; dial.add(rim);
-      for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2, tk = mesh(new THREE.BoxGeometry(0.05, k % 3 ? 0.12 : 0.24, 0.03), M.ink, false); tk.position.set(Math.sin(a) * 0.88, Math.cos(a) * 0.88, 0.135); tk.rotation.z = -a; dial.add(tk); }
-      const hg = rbox(0.1, 0.86, 0.06, 0.04, 0.015); hg.translate(0, 0.33, 0);
-      const hand = mesh(hg, M.blue); hand.position.z = 0.2; dial.add(hand);
-      const hub = mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.14, 22), M.ink); hub.rotation.x = Math.PI / 2; hub.position.z = 0.2; dial.add(hub);
-      const crown = mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.22, 22), M.steel); crown.position.y = 2.5; g.add(crown);
-      return (tt) => { hand.rotation.z = -tt * 2.4; };
-    },
-    code(g) {                                              // generated code
-      if (!font) return SC.ring2(g);
-      const p = new THREE.Group(); p.position.y = 1.2; g.add(p);
-      const tx = text3('</>', M.blue, { size: 1.5, depth: 0.5, bevel: 0.02 }); tx.g.position.set(-tx.x0 - tx.w / 2, -tx.y0 - tx.h / 2, -0.25); p.add(tx.g);
-      return (tt) => { p.rotation.y = Math.sin(tt * 0.7) * 0.42; };
-    },
-    ring2(g) {                                             // two parties, linked
-      const p = new THREE.Group(); p.position.y = 1.2; p.scale.setScalar(0.92); g.add(p);
-      const tg = new THREE.TorusGeometry(0.72, 0.15, 22, 60), a = mesh(tg, M.blue), b = mesh(tg, M.steel);
-      a.position.x = -0.42; b.position.x = 0.42; b.rotation.x = Math.PI / 2; p.add(a, b);
-      return (tt) => { p.rotation.y = Math.sin(tt * 0.5) * 0.36; p.rotation.z = Math.sin(tt * 0.37) * 0.1; };
-    },
-  };
-  (data.work || []).forEach((viz, i) => {
-    const x = def('work' + i, 3.4, 3.2, 1.5), led = mesh(rbox(3.0, 0.12, 1.2, 0.05), M.clay, true, true), inner = new THREE.Group();
-    led.position.set(0, -1.5, 0.6); inner.position.set(0, -1.44, 0.75); x.g.add(led, inner);
-    x.tick = (SC[viz] || SC.ring2)(inner, x);
-  });
-
-  // lab: small projects in orbit, one body each
-  {
-    const n = (data.lab || []).length || 9, x = def('orrery', 3.7, 2.5, 2.3), p = new THREE.Group(), RR = [0.9, 1.25, 1.6], SP = [0.5, 0.34, 0.23];
-    p.position.z = 1.42; x.g.add(p);
-    const stem = mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.42, 10), M.steel); stem.rotation.x = Math.PI / 2; stem.position.z = 0.71; x.g.add(stem);
-    p.add(mesh(new THREE.SphereGeometry(0.46, 44, 28), M.ink));
-    RR.forEach((r) => p.add(mesh(new THREE.TorusGeometry(r, 0.012, 6, 110), M.steel, false)));
-    const sats = [];
-    for (let i = 0; i < n; i++) { const m = mesh(new THREE.SphereGeometry(0.125, 26, 16), M.clay); p.add(m); sats.push({ m, r: RR[i % 3], a: i * 2.4, sp: SP[i % 3], on: 0 }); }
-    x.tick = (tt, dt) => {
-      sats.forEach((s, i) => { const a = s.a + tt * s.sp; s.m.position.set(Math.cos(a) * s.r, Math.sin(a) * s.r, 0); s.on = damp(s.on, S.lab === i ? 1 : 0, 8, dt); s.m.scale.setScalar(1 + s.on * 1.2); s.m.material = s.on > 0.4 ? M.blue : M.clay; });
-      p.rotation.set(-1.02 + S.pyS * 0.16, S.pxS * 0.22, tt * 0.04);
-    };
-  }
-
-  // contact: the at sign is the one character of the address that left the wall; its box is the glyph itself
-  if (font) {
-    const tx = text3('@', M.blue, { size: 1, depth: 0.2, bevel: 0.012 }), p = new THREE.Group();
-    const x = def('at', tx.w, tx.h, 0.42, { comp: 1 });
-    tx.g.position.set(-tx.x0 - tx.w / 2, -tx.y0 - tx.h / 2, -0.1); p.position.z = 0.3; p.add(tx.g); x.g.add(p);
-    x.tick = (tt) => { x.g.position.y = -(x.cy + (S.atY || 0)) / PX; p.position.z = 0.3 + x.hov * 0.16; p.rotation.set(-S.pyS * 0.1, Math.sin(tt * 0.6) * 0.13 + S.pxS * 0.13 + x.hov * 0.16, 0); };
-  }
-
-  // ---- section titles: the same type, at the size and place of the HTML heading ----
-  const titles = [];
-  const setTitles = (list) => {
-    if (!font) return;
-    list.forEach((tt, i) => {
-      const src = (data.titles || [])[i];
-      let T = titles[i];
-      if (!tt || !src || !src.length) { if (T) { T.g.visible = false; T.rect = null; } return; }
-      const hl = Math.max(1, Math.round(tt.rect[3] / ((tt.lh || 0.88) * tt.fs))), key = Math.round(tt.fs) + '/' + Math.round(tt.rect[2]) + '/' + hl;
-      if (!T || T.key !== key) {
-        if (T) { scene.remove(T.g); T.g.traverse((q) => q.geometry && q.geometry.dispose()); }
-        const g = new THREE.Group(), size = (tt.fs * (tt.cap || 0.72)) / PX, maxW = tt.rect[2] / PX, rows = [];
-        const build = (segs) => { const lg = new THREE.Group(); let pen = 0; segs.forEach(([str, dim]) => { const tx = text3(str, dim ? M.stone : M.ink, { size, depth: size * (dim ? 0.12 : 0.2) }); tx.g.position.x = pen; pen += tx.adv; lg.add(tx.g); }); lg.userData.w = pen; return lg; };
-        src.forEach((segs) => {
-          const lg = build(segs);
-          if ((lg.userData.w > maxW || hl > src.length) && segs.length > 1) { lg.traverse((q) => q.geometry && q.geometry.dispose()); segs.forEach((sg) => rows.push(build([sg]))); }
-          else rows.push(lg);
-        });
-        let wMax = 0.01;
-        rows.forEach((lg, r) => { lg.position.y = (-((tt.base || 0.8) + r * (tt.lh || 0.88)) * tt.fs) / PX; wMax = Math.max(wMax, lg.userData.w); g.add(lg); });
-        T = titles[i] = { g, key, k: 0, f: Math.min(1, maxW / wMax) };
-        scene.add(g);
-      }
-      T.rect = tt.rect;
-      T.g.position.set(tt.rect[0] / PX, -tt.rect[1] / PX, 0);
-    });
-  };
-
-  // ---- plates: the cards of the page, standing 10 px off the wall ----
-  const plates = [];
-  const setPlates = (list) => {
-    list.forEach((p, i) => {
-      let m = plates[i];
-      if (!m) { m = plates[i] = mesh(new THREE.BufferGeometry(), M.card, true, true); scene.add(m); }
-      const [x, y, w, h, r] = p, sz = Math.round(w) + 'x' + Math.round(h) + 'r' + Math.round(r);
-      if (m.userData.sz !== sz) { m.geometry.dispose(); m.geometry = rbox(w / PX, h / PX, PLATE, Math.max(0.02, r / PX), 0.02); m.userData.sz = sz; }
-      m.position.set((x + w / 2) / PX, -(y + h / 2) / PX, PLATE / 2);
-      m.userData.y = y; m.userData.h = h; m.userData.on = true;
-    });
-    for (let i = list.length; i < plates.length; i++) { plates[i].userData.on = false; plates[i].visible = false; }
-  };
-
-  // ---- experience: a rail down the list, a year at every stop, and a bead that follows the reader ----
-  const rail = { g: new THREE.Group(), n: (data.experience || []).length, items: [], nodes: null, x: 0, size: 0, by: NaN };
-  rail.g.visible = false; scene.add(rail.g);
-  rail.rod = mesh(new THREE.CylinderGeometry(0.028, 0.028, 1, 12), M.steel); rail.g.add(rail.rod);
-  rail.ball = mesh(new THREE.SphereGeometry(0.17, 36, 22), M.blue); rail.g.add(rail.ball);
-  for (let i = 0; i < rail.n; i++) {
-    const peg = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.5, 20), M.clay); peg.rotation.x = Math.PI / 2;
-    const yr = font ? text3(String(data.experience[i].label || data.experience[i].year || ''), M.clay, { depth: 0.14 }) : null;
-    rail.g.add(peg); if (yr) rail.g.add(yr.g);
-    rail.items.push({ peg, yr, a: 0, small: !!data.experience[i].small });
-  }
-  const setRail = (r) => {
-    rail.nodes = r && r.nodes && r.nodes.length === rail.n && rail.n > 1 ? r.nodes : null;
-    if (!rail.nodes) { rail.g.visible = false; return; }
-    const x = r.nodes[0][0] / PX, y0 = -r.nodes[0][1] / PX, y1 = -r.nodes[rail.n - 1][1] / PX, room = r.room / PX;
-    rail.x = x; rail.size = room > 1.7 ? Math.min(1.05, (room - 0.7) / 2.6) : 0;
-    rail.rod.scale.y = Math.abs(y1 - y0) + 0.7; rail.rod.position.set(x, (y0 + y1) / 2, 0.42);
-    rail.items.forEach((it, i) => {
-      const y = -r.nodes[i][1] / PX, s = rail.size * (it.small ? 0.58 : 1);
-      it.peg.position.set(x, y, 0.25);
-      if (it.yr) { it.yr.g.visible = s > 0; it.yr.g.scale.set(s, s, 1); it.yr.g.position.set(x - 0.46 - (it.yr.x0 + it.yr.w) * s, y - (it.yr.y0 + it.yr.h / 2) * s, 0); }
-    });
-  };
-
-  // ---- archive: a timeline beside the list. Each project is a bar at its own months ----
-  const arc = { g: new THREE.Group(), items: [], rows: null, ticks: [] };
-  arc.g.visible = false; scene.add(arc.g);
-  {
-    const n = data.projects || 0, per = data.periods || [], R = rnd(31), geo = rbox(1, 1, 1, 0.07, 0.03);
-    const mon = (q, end) => { const m = /(\d{4})(?:\.(\d{1,2}))?/.exec(q); return m ? +m[1] * 12 + (m[2] ? +m[2] - 1 : end ? 11 : 0) : 0; };
-    const T = Array.from({ length: n }, (_, i) => { const q = String(per[i] || '').match(/\d{4}(?:\.\d{1,2})?/g); return q ? [mon(q[0], false), mon(q[q.length > 1 ? 1 : 0], true) + 1] : null; });
-    const known = T.filter(Boolean), t0 = known.length ? Math.min(...known.map((q) => q[0])) : 0, t1 = known.length ? Math.max(...known.map((q) => q[1])) : 1, len = Math.max(1, t1 - t0);
-    for (let i = 0; i < n; i++) {
-      const m = mesh(geo, M.clay, true, true); arc.g.add(m);
-      arc.items.push({ m, u0: T[i] ? (T[i][0] - t0) / len : 0, u1: T[i] ? (T[i][1] - t0) / len : 0.04, d: 0.26 + R() * 0.3, pl: (data.pl || [])[i] ? 1 : 0, a: 0, vis: 0, y: 0, h: 0, hh: 0, on: 0 });
-    }
-    // a thin line for every January, a taller one where the label stands
-    const y0 = Math.ceil(t0 / 12), y1 = Math.floor(t1 / 12);
-    for (let y = y0; y <= y1; y++) {
-      const major = (y - y0) % 3 === 0;
-      const line = mesh(new THREE.BoxGeometry(1, 1, 1), major ? M.stone : M.clay, false); arc.g.add(line);
-      let lab = null;
-      if (font && major) { lab = text3(String(y), M.stone, { size: 0.15, depth: 0.03, bevel: 0.003 }); arc.g.add(lab.g); }
-      arc.ticks.push({ line, lab, u: (y * 12 - t0) / len, major });
-    }
-  }
-  const setArc = (a) => {
-    arc.rows = a && a.rows && a.rows.length === arc.items.length && a.w > 110 ? a : null;
-    arc.g.visible = !!arc.rows;
-    if (!arc.rows) return;
-    arc.items.forEach((it, i) => { it.y = a.rows[i][0]; it.h = a.rows[i][1]; it.on = a.rows[i][2]; it.hh = a.rows[i][3] || a.rows[i][1]; });
-    const top = a.top, bot = a.bottom;
-    arc.ticks.forEach((tk) => {
-      const x = (a.x + tk.u * a.w) / PX;
-      tk.line.scale.set(tk.major ? 0.014 : 0.01, (bot - top) / PX + (tk.major ? 0.3 : 0), 0.012);
-      tk.line.position.set(x, -(top + bot) / 2 / PX + (tk.major ? 0.15 : 0), 0.006);
-      if (tk.lab) tk.lab.g.position.set(x - tk.lab.x0 - tk.lab.w / 2, -top / PX + 0.4, 0);
-    });
-  };
-
-  // ---- stack: the page runs the physics, the chips are bodies on the wall ----
-  const stk = { g: new THREE.Group(), tray: new THREE.Group(), items: null, feed: null, buf: null, rect: [0, 0, 0, 0], chips: [], on: false };
-  stk.g.visible = stk.tray.visible = false; scene.add(stk.g, stk.tray);
-  const buildStack = (items, feed) => {
-    if (stk.items) return true;
-    try {
-      const K = 2, cv = document.createElement('canvas'), c2 = cv.getContext('2d');
-      const fnt = (it) => (it.fw || 600) + ' ' + (it.fs || 14) * K + 'px ' + (it.ff || 'sans-serif');
-      const setFont = (it) => { c2.font = fnt(it); if ('fontStretch' in c2) c2.fontStretch = 'semi-expanded'; };
-      const tw = items.map((it) => { setFont(it); return Math.ceil(c2.measureText(it.text).width) + 8; });
-      const rh = items.map((it) => Math.ceil((it.fs || 14) * K * 1.5)), ry = []; let yy = 0;
-      rh.forEach((h) => { ry.push(yy); yy += h; });
-      cv.width = Math.min(4096, Math.max(8, ...tw)); cv.height = Math.min(8192, yy);
-      c2.textBaseline = 'middle'; c2.fillStyle = '#fff';
-      items.forEach((it, i) => { setFont(it); c2.fillText(it.text, 4, ry[i] + rh[i] / 2 + 1); });
-      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-      const lm = (col) => new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, color: col, toneMapped: false });
-      const dark = lm(0x17181d), light = lm(0xffffff), dep = 0.15, b = 0.035;
-      const pill = (w, h) => { const r = h / 2, sh = new THREE.Shape(); sh.moveTo(-w / 2 + r, -h / 2); sh.lineTo(w / 2 - r, -h / 2); sh.absarc(w / 2 - r, 0, r, -Math.PI / 2, Math.PI / 2, false); sh.lineTo(-w / 2 + r, h / 2); sh.absarc(-w / 2 + r, 0, r, Math.PI / 2, Math.PI * 1.5, false); return sh; };
-      const ex = (d, bv) => ({ depth: d, bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelOffset: -bv, bevelSegments: 3, curveSegments: 8 });
-      stk.chips = items.map((it, i) => {
-        const w = it.w / PX, h = it.h / PX, plain = it.lv !== 1 && it.lv !== 2, g = new THREE.Group();
-        if (plain) { g.add(mesh(new THREE.ExtrudeGeometry(pill(w, h), ex(0.05, 0.012)), M.rim)); const top = mesh(new THREE.ExtrudeGeometry(pill(w - 0.045, h - 0.045), ex(dep, b)), M.card); g.add(top); }
-        else g.add(mesh(new THREE.ExtrudeGeometry(pill(w, h), ex(dep, b)), it.lv === 1 ? M.blue : M.ink));
-        const pg = new THREE.PlaneGeometry(tw[i] / K / PX, rh[i] / K / PX), uv = pg.attributes.uv, u1 = tw[i] / cv.width, v1 = 1 - ry[i] / cv.height, v0 = 1 - (ry[i] + rh[i]) / cv.height;
-        uv.setXY(0, 0, v1); uv.setXY(1, u1, v1); uv.setXY(2, 0, v0); uv.setXY(3, u1, v0);
-        const label = new THREE.Mesh(pg, plain ? dark : light); label.position.z = dep + b + 0.004;
-        g.add(label); stk.g.add(g);
-        return g;
-      });
-      const tm = () => mesh(new THREE.BoxGeometry(1, 1, 1), M.clay, true, true);
-      stk.tb = tm(); stk.tl = tm(); stk.tr = tm(); stk.tray.add(stk.tb, stk.tl, stk.tr);
-      stk.items = items; stk.feed = feed; stk.buf = new Float32Array(items.length * 3);
-      return true;
-    } catch (e) { console.warn('[gl] stack', e); return false; }
-  };
-
-  let slots = null, warm = false, warmed = false;
-  const setSlots = (A) => {
-    slots = A;
-    for (const k in X) put(X[k], A[k] || null);
-    setTitles(A.titles || []); setPlates(A.plates || []); setRail(A.rail || null); setArc(A.arc || null);
-    if (!warmed) warm = warmed = true;          // the first frame draws everything once, so nothing compiles mid-scroll
-  };
-
-  // ---- size ----
-  let q = 1, ext = 9, texel = 0.01;
-  const cap = low ? 1.25 : high ? 2 : 1.5, budget = low ? 2.6e6 : high ? 6.4e6 : 4.2e6;
-  const resize = () => {
-    W = canvas.clientWidth || innerWidth; Hc = canvas.clientHeight || innerHeight; H = window.innerHeight || Hc;
-    let dpr = clamp(window.devicePixelRatio || 1, 1, cap) * q;
-    dpr = Math.min(dpr, Math.sqrt(budget / (W * Hc)));
-    info.dpr = dpr;
-    renderer.setPixelRatio(dpr); renderer.setSize(W, Hc, false);
-    D = H / 2 / PX / Math.tan(FOV / 2);
-    const p = canvas.parentElement;
-    off = p && p !== document.body ? p.getBoundingClientRect().top + (window.scrollY || 0) : 0;
-    ext = Math.max(W, Hc) / 2 / PX + 2.2; texel = (2 * ext) / SM;
-    const sc = key.shadow.camera;
-    sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = 14; sc.far = 46; sc.updateProjectionMatrix();
-    lastTop = NaN;
-    if (slots) setSlots(slots);
-  };
-
-  // ---- frame ----
-  const Ld = new THREE.Vector3(), rt = new THREE.Vector3(), up = new THREE.Vector3(), tg = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
-  let slow = 0, frames = 0, guardOn = false;
-  const frame = (dt) => {
-    if (!S.alive || S.lost) return;
-    const raw = dt || 0.016;
-    dt = clamp(raw, 0.001, 0.05); t += dt;
-    if (S.introT >= 0) S.introT += dt;
-    sy = window.scrollY || 0;
-    top = Math.round(sy - (Hc - H) / 2);
-    if (top !== lastTop) { canvas.style.transform = 'translate3d(0,' + (top - off) + 'px,0)'; lastTop = top; }
-
-    S.pxS = damp(S.pxS, S.pointerOn ? S.px : 0, 3.2, dt); S.pyS = damp(S.pyS, S.pointerOn ? S.py : 0, 3.2, dt);
-    const drift = S.pointerOn ? 0 : Math.sin(t * 0.33) * 0.2;
-    const ik = S.introT < 0 ? 0 : expoOut(S.introT / 2.6), dist = D * lerp(0.52, 1, ik);
-    const cx = W / 2 / PX, cyc = -(top + Hc / 2) / PX, ex = cx + (S.pxS + drift) * (mobile ? 0.7 : 1.5), ey = cyc + S.pyS * 0.9, n = 0.4;
-    camera.position.set(ex, ey, dist);
-    camera.projectionMatrix.makePerspective(((0 - ex) * n) / dist, ((W / PX - ex) * n) / dist, ((-top / PX - ey) * n) / dist, ((-(top + Hc) / PX - ey) * n) / dist, n, dist + 30);
-    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-
-    // key light from the upper left; the shadow frame follows the view in whole texels so still shadows do not shimmer
-    Ld.set(-0.52 + S.pxS * 0.2, 0.8 + S.pyS * 0.08, 1).normalize();
-    rt.crossVectors(UP, Ld).normalize(); up.crossVectors(Ld, rt);
-    tg.set(cx, cyc, 0);
-    const a = Math.round(tg.dot(rt) / texel) * texel, b = Math.round(tg.dot(up) / texel) * texel, c = tg.dot(Ld);
-    tg.set(0, 0, 0).addScaledVector(rt, a).addScaledVector(up, b).addScaledVector(Ld, c);
-    key.target.position.copy(tg); key.position.copy(tg).addScaledVector(Ld, 30);
-    wall.position.set(cx, cyc, 0); wall.scale.set(W / PX + 8, Hc / PX + 8, 1);
-
-    const y0 = top - 280, y1 = top + Hc + 280;
-    pwx = (W / 2 + (S.px * W) / 2) / PX; pwy = -(sy + H / 2 - (S.py * H) / 2) / PX;
-    for (const k in X) {
-      const x = X[k];
-      if (!x.rect) continue;
-      const vis = warm || (x.cy + x.hh > y0 && x.cy - x.hh < y1);
-      x.g.visible = vis;
-      if (!vis) continue;
-      x.v = 1 - (x.cy - sy) / H;
-      const inV = x.v > -0.04 && x.v < 1.1;
-      x.k = damp(x.k, inV ? 1 : 0, inV ? 3 : 7, dt);
-      const hov = S.pointerOn && Math.abs(pwx * PX - (x.rect[0] + x.rect[2] / 2)) < x.rect[2] / 2 + 30 && Math.abs(-pwy * PX - x.cy) < x.hh + 30;
-      x.hov = damp(x.hov, hov ? 1 : 0, 6, dt);
-      // a poke: the exhibit swells and tilts once, and its own motion runs ahead of the clock for a moment
-      if (x.tv > 0.002) { x.tw += x.tv * dt; x.tv = damp(x.tv, 0, 2, dt); }
-      x.pa += dt;
-      const pq = x.pa < 2 ? Math.exp(-5.5 * x.pa) * Math.sin(13 * x.pa) : 0, ps = x.s * (1 + pq * 0.16);
-      x.g.rotation.z = pq * 0.09;
-      x.g.scale.set(ps, ps, x.s * (1 + pq * 0.3) * (x.grow === false ? 1 : Math.max(0.002, expoOut(x.k))));
-      if (x.tick) x.tick(t + x.tw, dt);
-    }
-    for (const T of titles) {
-      if (!T || !T.rect) continue;
-      const ty = T.rect[1], vis = warm || (ty + T.rect[3] > y0 && ty < y1);
-      T.g.visible = vis;
-      if (!vis) continue;
-      const inV = ty < sy + H * 0.94 && ty + T.rect[3] > sy - H * 0.1;
-      T.k = damp(T.k, inV ? 1 : 0, inV ? 2.6 : 7, dt);
-      T.g.scale.set(T.f, T.f, Math.max(0.002, expoOut(T.k)));
-    }
-    for (const m of plates) m.visible = !!m.userData.on && (warm || (m.userData.y + m.userData.h > y0 && m.userData.y < y1));
-    if (rail.nodes) {
-      const r0 = rail.nodes[0][1], r1 = rail.nodes[rail.n - 1][1];
-      rail.g.visible = warm || (r1 > y0 && r0 < y1);
-      if (rail.g.visible) {
-        const fy = clamp(sy + H * 0.62, r0, r1);
-        rail.by = Number.isNaN(rail.by) ? fy : damp(rail.by, fy, 9, dt);
-        rail.ball.position.set(rail.x, -rail.by / PX, 0.42);
-        rail.items.forEach((it, i) => {
-          it.a = damp(it.a, i === S.exp ? 1 : 0, 6, dt);
-          it.peg.scale.y = 1 + it.a * 0.7; it.peg.material = it.a > 0.5 ? M.blue : M.clay;
-          if (it.yr && it.yr.g.children[0]) { it.yr.g.children[0].material = it.a > 0.5 ? M.blue : M.clay; it.yr.g.scale.z = 1 + it.a * 1.7; }
-        });
-      }
-    }
-    if (arc.rows) {
-      const A = arc.rows;
-      arc.items.forEach((it, i) => {
-        it.vis = damp(it.vis, it.on ? 1 : 0, 10, dt);
-        it.a = damp(it.a, i === S.arc || i === S.arcOpen ? 1 : 0, 9, dt);
-        const show = warm || (it.vis > 0.02 && it.y + it.h > y0 && it.y < y1);
-        it.m.visible = show;
-        if (!show) return;
-        const w = Math.max(0.14, ((it.u1 - it.u0) * A.w) / PX), h = clamp(it.hh * 0.36, 12, 24) / PX, d = Math.max(0.02, (it.d + it.a * 0.5) * it.vis);
-        it.m.scale.set(w, h, d); it.m.position.set((A.x + it.u0 * A.w) / PX + w / 2, -(it.y + it.hh / 2) / PX, d / 2);
-        it.m.material = it.a > 0.4 ? M.ink : it.pl ? M.blue : M.clay;
-      });
-    }
-    if (stk.items) {
-      stk.g.visible = stk.tray.visible = stk.on || warm;
-      if (stk.on) {
-        stk.feed(stk.buf, stk.rect);
-        const [px, py, pw, ph] = stk.rect;
-        for (let i = 0; i < stk.chips.length; i++) {
-          // a chip the page has not released yet stays in the wall; a released one grows out of it
-          const g = stk.chips[i], yb = stk.buf[i * 3 + 1], live = yb > -5e5, k = (g.userData.k = damp(g.userData.k || 0, live ? 1 : 0, 12, dt));
-          g.visible = live;
-          if (!live) continue;
-          g.position.set((px + stk.buf[i * 3]) / PX, -(py + yb) / PX, 0.045); g.rotation.z = -stk.buf[i * 3 + 2];
-          g.scale.set(0.6 + 0.4 * k, 0.6 + 0.4 * k, Math.max(0.02, k));
-        }
-        const bx = (px + pw / 2) / PX, by = -(py + ph) / PX;
-        stk.tb.scale.set(pw / PX + 0.4, 0.14, 0.72); stk.tb.position.set(bx, by - 0.07, 0.36);
-        stk.tl.scale.set(0.14, ph / PX * 0.42, 0.72); stk.tl.position.set(px / PX - 0.13, by + ph / PX * 0.21, 0.36);
-        stk.tr.scale.copy(stk.tl.scale); stk.tr.position.set((px + pw) / PX + 0.13, by + ph / PX * 0.21, 0.36);
-      }
-    }
-    if (warm) {
-      const culled = [];
-      scene.traverse((o) => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
-      try { renderer.render(scene, camera); } finally { for (const o of culled) o.frustumCulled = true; warm = false; }
-    } else renderer.render(scene, camera);
-    info.calls = renderer.info.render.calls; info.tris = renderer.info.render.triangles;
-
-    // a device that cannot hold the frame rate gets fewer pixels, never fewer objects
-    if (guardOn && q > 0.6) {
-      frames++; if (raw > 0.024) slow++;
-      if (frames >= 90) { if (slow > 40) { q = Math.max(0.6, q * 0.82); resize(); } frames = 0; slow = 0; }
-    }
-  };
-
-  const onLost = (e) => { e.preventDefault(); S.lost = true; };
-  const onBack = () => { S.lost = false; lastTop = NaN; try { studio(); } catch (e) { /* lit by the lamps alone */ } };
-  canvas.addEventListener('webglcontextlost', onLost);
-  canvas.addEventListener('webglcontextrestored', onBack);
-
-  resize();
-  try { await Promise.race([renderer.compileAsync(scene, camera), new Promise((res) => setTimeout(res, 2500))]); } catch (e) { /* compiled on first use instead */ }
-
+/* ---------- formations ---------- */
+function builder() {
+  const a = [];
   return {
-    info, state: S, frame, resize, setSlots,
-    pointer(x, y, on) { S.px = x; S.py = y; S.pointerOn = !!on; },
-    poke(name) { const x = X[name]; if (x && x.rect) { x.tv = 12; x.pa = 0; } },
-    intro() { if (S.introT < 0) S.introT = 0; },
-    skipIntro() { S.introT = 99; },
-    guard(on) { guardOn = !!on; frames = 0; slow = 0; },
-    stack: { init: buildStack, show(on) { stk.on = !!on; } },
-    dispose() {
-      S.alive = false;
-      canvas.removeEventListener('webglcontextlost', onLost); canvas.removeEventListener('webglcontextrestored', onBack);
-      scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); const m = o.material; if (m) { if (m.map) m.map.dispose(); m.dispose(); } });
-      if (scene.environment) scene.environment.dispose();
-      renderer.dispose();
-      try { renderer.forceContextLoss(); } catch (e) { /* already gone */ }
-    },
+    a,
+    add(x, y, z, tag = BASE, grp = -1, scl = 1, mul = 1, jit = 0) { a.push(x, y, z, tag, grp, scl, mul, jit, x, y, z, 0); return a.length - STRIDE; },
+    alt(o, x, y, z) { a[o + 8] = x; a[o + 9] = y; a[o + 10] = z; a[o + 11] = 1; },
+    get count() { return a.length / STRIDE; },
   };
+}
+
+// Pads a shape to exactly N cubes. The cubes a shape does not use become the plinth it stands on, so every day stays on stage.
+function finish(b, N, o = {}) {
+  const a = b.a, M = Math.min(N, a.length / STRIDE);
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
+  for (let i = 0; i < M; i++) {
+    const p = i * STRIDE;
+    if (a[p] < x0) x0 = a[p]; if (a[p] > x1) x1 = a[p];
+    if (a[p + 1] < y0) y0 = a[p + 1]; if (a[p + 1] > y1) y1 = a[p + 1];
+    if (a[p + 2] < z0) z0 = a[p + 2]; if (a[p + 2] > z1) z1 = a[p + 2];
+  }
+  const extras = N - M, base = [];
+  let lift = 0, tuck = 1e9;
+  if (extras > 0) {
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    let rem = extras, front = z1 + 3;
+    if (extras >= N * 0.05 && !o.strip) {
+      // the stepped plinth: search tiers, width and depth for the footprint nearest the shape's own that leaves the fewest cubes over
+      const asp = o.aspect || 1.45, st = 2, sw = Math.ceil(x1 - x0 + 1), sd = Math.ceil(z1 - z0 + 1), want = o.plinthW || Math.max(sw + 5, sw * 1.2);
+      const capOf = (W, D, T) => { let s = 0; for (let l = 0; l < T; l++) s += (W - 2 * st * l) * (D - 2 * st * l); return s; };
+      let pick = null;
+      for (let T = 1; T <= 5; T++) {
+        const grow = 2 * st * (T - 1), Dmin = sd + 1 + grow;
+        for (let W = sw + 1 + grow; W <= 160; W++) {
+          const D0 = Math.max(Dmin, Math.round(W / asp));
+          if (capOf(W, Dmin, T) > extras) break;
+          for (let D = Math.max(Dmin, D0 - 6); D <= D0 + 3; D++) {
+            const c = capOf(W, D, T);
+            if (c > extras) break;
+            const score = Math.abs(W - want) + (extras - c) * 0.2 + Math.abs(D - D0) * 0.35;
+            if (!pick || score < pick.score) pick = { W, D, T, score };
+          }
+        }
+      }
+      if (pick) for (let l = 0; l < pick.T; l++) {
+        const w = pick.W - 2 * st * l, d = pick.D - 2 * st * l;
+        for (let r = 0; r < d; r++) for (let c = 0; c < w; c++) base.push(cx - (w - 1) / 2 + c, l + 0.5, cz - (d - 1) / 2 + r);
+        rem -= w * d; lift = l + 1;
+        if (l === 0) front = cz + (d - 1) / 2 + 2;
+      }
+    }
+    // a handful of cubes left over would only look like a stray mark: they wait inside the shape
+    if (rem > 0 && rem < 12 && M > rem) { tuck = base.length / 3; for (let k = 0; k < rem; k++) { const p = Math.floor(((k + 0.5) * M) / rem) * STRIDE; base.push(a[p], a[p + 1] + lift, a[p + 2]); } rem = 0; }
+    // whatever does not fill a tier lies in front as a baseline
+    const fw = Math.max(10, Math.round(x1 - x0) + 5), rows = Math.ceil(rem / fw);
+    for (let k = 0; k < rem; k++) {
+      const r = Math.floor(k / fw), c = k % fw, rowN = r === rows - 1 ? rem - r * fw : fw;
+      base.push(cx - (rowN - 1) / 2 + c, 0.5, front + r);
+    }
+  }
+  const order = new Array(M);
+  for (let i = 0; i < M; i++) order[i] = i;
+  if (o.sort !== 'none') order.sort((p, q) => (a[p * STRIDE + 1] - a[q * STRIDE + 1]) || (a[p * STRIDE] - a[q * STRIDE]) || (a[p * STRIDE + 2] - a[q * STRIDE + 2]));
+  const pos = new Float32Array(N * 3), altA = new Float32Array(N * 3), tag = new Uint8Array(N), grp = new Int16Array(N), scl = new Float32Array(N), jit = new Float32Array(N), mulA = new Float32Array(N);
+  const nb = base.length / 3;
+  let anyAlt = false, anyMul = nb > 0;
+  for (let i = 0; i < nb; i++) {
+    pos[i * 3] = altA[i * 3] = base[i * 3]; pos[i * 3 + 1] = altA[i * 3 + 1] = base[i * 3 + 1]; pos[i * 3 + 2] = altA[i * 3 + 2] = base[i * 3 + 2];
+    tag[i] = PLINTH; grp[i] = -1; scl[i] = i >= tuck ? 0.4 : 0.95;
+  }
+  for (let j = 0; j < M; j++) {
+    const p = order[j] * STRIDE, i = nb + j;
+    pos[i * 3] = a[p]; pos[i * 3 + 1] = a[p + 1] + lift; pos[i * 3 + 2] = a[p + 2];
+    tag[i] = a[p + 3]; grp[i] = a[p + 4]; scl[i] = a[p + 5]; mulA[i] = a[p + 6]; jit[i] = a[p + 7];
+    altA[i * 3] = a[p + 8]; altA[i * 3 + 1] = a[p + 9] + lift; altA[i * 3 + 2] = a[p + 10];
+    if (a[p + 11]) anyAlt = true;
+    if (a[p + 6] !== 1) anyMul = true;
+  }
+  const c = o.c ? [o.c[0], o.c[1], o.c[2]] : [(x0 + x1) / 2, (y0 + y1) / 2 + lift, (z0 + z1) / 2];
+  const anchors = o.anchors || {};
+  for (const k in anchors) anchors[k].p[1] += lift;
+  return {
+    pos, alt: anyAlt ? altA : null, tag, grp, scl, jit, mul: o.spin && anyMul ? mulA : null,
+    c, r: o.r || 0.5 * Math.hypot(x1 - x0 + 1, y1 - y0 + 1, z1 - z0 + 1), lift, anchors,
+    spin: o.spin || 0, axis: o.axis || 'y', pivot: o.pivot ? [o.pivot[0], o.pivot[1] + lift, o.pivot[2]] : c,
+    altFn: o.altFn || null, altScl: o.altScl || 0, ang: 0, easeIn: 0, hover: -1, sel: null, pick: !!o.pick, push: o.push == null ? 0.9 : o.push,
+    dim: !!o.dim, solo: !!o.solo, used: M, spare: extras,
+  };
+}
+
+// hero: every day so far, stacked into one block. The newest days hover before they land.
+function fBlock(N) {
+  const b = builder(), S = 15, h = (S - 1) / 2;
+  for (let i = 0, y = 0; i < N; y++) for (let z = 0; z < S && i < N; z++) for (let x = 0; x < S && i < N; x++, i++) {
+    const fl = i >= N - 9 ? (i - (N - 10)) * 0.55 : 0;
+    b.add(x - h, y + 0.5 + fl, z - h, BASE, 0);
+  }
+  return finish(b, N, { sort: 'none', spin: 0.12, pick: true, push: 1.7 });
+}
+
+// about: the same block pulled apart into six slabs, one for each domain
+function fStrata(N) {
+  const b = builder(), S = 15, h = 7, anchors = {};
+  for (let i = 0, y = 0; i < N; y++) for (let z = 0; z < S && i < N; z++) for (let x = 0; x < S && i < N; x++, i++) {
+    const k = Math.min(5, Math.floor(y / 3)), odd = k % 2;
+    b.add(x - h + (odd ? 1.9 : -1.9), y + k * 2.9 + 0.5, z - h + (odd ? -1.5 : 1.5), BASE, k);
+  }
+  for (let k = 0; k < 6; k++) anchors['strata.' + k] = { p: [(k % 2 ? 1.9 : -1.9) + h + 1.6, Math.min(k * 5.9 + 1.5, (N / (S * S)) + k * 2.9 - 0.4), (k % 2 ? -1.5 : 1.5) - h - 1], size: 1.25, align: 'left', wide: 8, grp: k };
+  return finish(b, N, { sort: 'none', anchors });
+}
+
+// experience: one tower for each employer, in order of time, as tall as the days spent there
+function fSkyline(N, exp, mobile) {
+  const b = builder(), n = exp.length, gap = 10, anchors = {}, tw = [];
+  const used = exp.reduce((s, e) => s + e.days, 0), marker = exp.some((e) => !e.days) ? 27 : 0;
+  const spare = Math.max(0, N - used - marker), xa = -((n - 1) / 2) * gap, xb = -xa;
+  // the days between jobs lie on the ground, a line that runs past every tower
+  for (let k = 0; k < spare; k++) { const per = Math.max(2, Math.min(spare, 130)), row = Math.floor(k / per), c = k % per; b.add(xa - 3 + (c / (per - 1)) * (xb - xa + 6), 0.5, 5 + row * 1.3, PLINTH, -1, 0.6); }
+  for (let j = 0; j < n; j++) {
+    const e = n - 1 - j, d = exp[e].days, cx = xa + j * gap;
+    let hgt = 0;
+    if (d > 0) {
+      for (let k = 0, y = 0; k < d; y++) for (let z = 0; z < 5 && k < d; z++) for (let x = 0; x < 5 && k < d; x++, k++) { b.add(cx + x - 2, y + 0.5, z - 2, BASE, e); hgt = y + 1; }
+    } else {
+      // a job with no days on the counter yet stands as a marker
+      for (let y = 0; y < 3; y++) for (let z = 0; z < 3; z++) for (let x = 0; x < 3; x++) b.add(cx + x - 1, y + 3.5, z - 1, ACCENT, e, 1, 1, 0.1);
+      hgt = 6.4;
+    }
+    tw[e] = { x: cx, h: hgt };
+    anchors['sky.' + e] = { p: [cx, hgt + 1.4, 0], size: mobile ? 1.7 : 2.3, grp: e };
+  }
+  return Object.assign(finish(b, N, { sort: 'none', anchors, pick: true, push: 0.5, solo: true }), { tw });
+}
+
+// most recent work: raw data comes in as a cloud, passes the de-identification gate, is arranged, split into six standard domains and leaves as one block
+function fPipeline(N, mobile) {
+  const b = builder(), R = mulberry(7), anchors = {}, q = (f) => Math.floor(N * f);
+  for (let x = -46; x <= 46; x++) for (let z = -2; z <= 2; z++) b.add(x, 0.5, z, PLINTH, -1, 0.95);
+  for (let y = 1; y <= 11; y++) for (const z of [-7, -6, 6, 7]) for (const x of [-19, -18]) b.add(x, y + 0.5, z, PLINTH, 1);
+  for (let z = -7; z <= 7; z++) for (const x of [-19, -18]) for (const y of [12, 13]) b.add(x, y + 0.5, z, PLINTH, 1);
+  for (let x = -27; x <= -10; x++) for (let z = -4; z <= 4; z++) for (let y = 1; y <= 3; y++) {
+    if (R() < 0.5) continue;
+    const before = x < -19;
+    b.add(x + (before ? (R() - 0.5) * 0.5 : 0), y + 0.5 + (before ? R() * 0.9 : 0), z + (before ? (R() - 0.5) * 0.5 : 0), !before && R() < 0.36 ? DARK : BASE, 1, before ? 0.6 + R() * 0.4 : 0.92, 1, before ? 0.14 : 0.02);
+  }
+  const c2 = q(0.17);
+  for (let k = 0, y = 1; k < c2; y++) for (let z = -5; z <= 5 && k < c2; z++) for (let x = -7; x <= 7 && k < c2; x++, k++) b.add(x, y + 0.5, z, BASE, 2);
+  const c3 = Math.floor(q(0.22) / 6);
+  for (let d = 0; d < 6; d++) {
+    const cx = 12.5 + (d % 3) * 6, cz = d < 3 ? -4 : 4;
+    let top = 1;
+    for (let k = 0, y = 1; k < c3; y++) for (let z = 0; z < 4 && k < c3; z++) for (let x = 0; x < 4 && k < c3; x++, k++) { b.add(cx + x - 1.5, y + 0.5, cz + z - 1.5, BASE, 3); top = y + 1; }
+    if (!mobile) anchors['dom.' + d] = { p: [cx, top + 0.7, cz], size: 1.0 };
+  }
+  const c4 = q(0.13);
+  for (let k = 0, y = 1; k < c4; y++) for (let z = -4; z < 4 && k < c4; z++) for (let x = 0; x < 8 && k < c4; x++, k++) b.add(33.5 + x, y + 0.5, z + 0.5, ACCENT, 4);
+  const left = N - b.count;
+  for (let k = 0; k < left; k++) {
+    const th = R() * TAU, ph = Math.acos(2 * R() - 1), rr = Math.cbrt(R());
+    b.add(-37 + 7.5 * rr * Math.sin(ph) * Math.cos(th), 9.5 + 6 * rr * Math.cos(ph), 6.5 * rr * Math.sin(ph) * Math.sin(th), BASE, 0, 0.45 + R() * 0.85, 1, 0.3 + R() * 0.55);
+  }
+  const ls = mobile ? 2.6 : 2.0;
+  anchors['pipe.0'] = { p: [-37, 18.6, 0], size: ls };
+  anchors['pipe.1'] = { p: [-18.5, 16, 0], size: ls };
+  anchors['pipe.2'] = { p: [0, 8.6, 0], size: ls };
+  anchors['pipe.3'] = { p: [18.5, 14.4, 0], size: ls };
+  anchors['pipe.4'] = { p: [37, 12.4, 0], size: ls };
+  return finish(b, N, { anchors, c: [0, 6, 0], r: 46 });
+}
+
+// the result that matters most at the last job: zero
+function fZero(N) {
+  const b = builder();
+  for (let z = 0; z < 5; z++) for (let y = 0; y <= 33; y++) for (let x = -12; x <= 12; x++) {
+    const yy = y - 16.5, out = (x * x) / (12.6 * 12.6) + (yy * yy) / (17.2 * 17.2), inn = (x * x) / (6.4 * 6.4) + (yy * yy) / (11 * 11);
+    if (out <= 1 && inn > 1) b.add(x, y + 0.5, z - 2, ACCENT, 0);
+  }
+  return finish(b, N);
+}
+
+// query times before and after, to scale: every bar holds the same number of cubes for a second
+function fPerf(N, rows, after) {
+  const b = builder(), anchors = {}, sum = rows.reduce((s, r) => s + r[0], 0), per = Math.min(16, Math.floor((N * 0.975) / sum)), gap = 12, span = (rows.length - 1) * gap + 8;
+  const bars = [];
+  rows.forEach((r, j) => {
+    const cnt = Math.max(1, Math.round((after ? r[1] : r[0]) * per)), cx = (j - (rows.length - 1) / 2) * gap, side = cnt < 64 ? Math.ceil(Math.sqrt(cnt)) : 8;
+    let top = 0;
+    for (let k = 0, y = 0; k < cnt; y++) for (let z = 0; z < side && k < cnt; z++) for (let x = 0; x < side && k < cnt; x++, k++) { bars.push([cx + x - (side - 1) / 2, y + 0.5, z - (side - 1) / 2, j]); top = y + 1; }
+    anchors[(after ? 'perfB.' : 'perfA.') + j] = { p: [cx, top + 1.2, 0], size: 1.9, grp: j, lean: true };
+  });
+  // what the bars no longer need becomes the floor they stand on
+  const left = N - bars.length, W = span, D = Math.max(1, Math.min(26, Math.floor(left / W / 3))), layers = D > 0 ? Math.floor(left / (W * D)) : 0;
+  let lift = 0;
+  if (after && layers > 0) {
+    for (let y = 0; y < layers; y++) for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) b.add(x - (W - 1) / 2, y + 0.5, z - (D - 1) / 2, PLINTH, -1, 0.95);
+    lift = layers;
+    for (const k in anchors) anchors[k].p[1] += lift;
+  }
+  for (const p of bars) b.add(p[0], p[1] + lift, p[2], after ? ACCENT : BASE, p[3]);
+  return finish(b, N, { anchors, strip: true });
+}
+
+// how the work is run: instruction, build, independent check, end-to-end test, with a person at the centre who decides
+function fLoop(N) {
+  const b = builder(), anchors = {}, R0 = 17, steps = 108;
+  for (let k = 0; k < steps; k++) { const a = (k / steps) * TAU; for (let r = -1.5; r <= 1.5; r++) for (let y = 0; y < 3; y++) b.add(Math.cos(a) * (R0 + r), 3.5 + y, Math.sin(a) * (R0 + r), SOFT, -1, 0.72, 1); }
+  for (let j = 0; j < 4; j++) {
+    const a = rad(-135 + 90 * j), cx = Math.round(Math.cos(a) * R0), cz = Math.round(Math.sin(a) * R0);
+    for (let y = 0; y < 6; y++) for (let z = 0; z < 6; z++) for (let x = 0; x < 6; x++) b.add(cx + x - 2.5, y + 1.5, cz + z - 2.5, BASE, j, 1, 0);
+    anchors['loop.' + j] = { p: [cx, 8.6, cz], size: 1.6, grp: j };
+  }
+  for (let y = 0; y < 5; y++) for (let z = 0; z < 5; z++) for (let x = 0; x < 5; x++) b.add(x - 2, y + 1.5, z - 2, ACCENT, 9, 1, 0);
+  anchors['loop.c'] = { p: [0, 7.6, 0], size: 1.35, grp: 9 };
+  // the days left over are the round floor it runs on
+  const left = N - b.count, cells = [];
+  for (let z = -30; z <= 30; z++) for (let x = -30; x <= 30; x++) cells.push([x, z, x * x + z * z]);
+  cells.sort((p, q) => p[2] - q[2]);
+  for (let k = 0; k < left; k++) { const c = cells[k % cells.length]; b.add(c[0], 0.5, c[1], PLINTH, -1, 0.95, 0); }
+  return finish(b, N, { anchors, spin: -0.4, strip: true });
+}
+
+// selected work 1: sixty gigabytes pressed into a hundred megabytes
+function fCompress(N) {
+  const b = builder(), S = 13, g = 2.3, h = (S - 1) / 2;
+  for (let y = 0; y < S; y++) for (let z = 0; z < S; z++) for (let x = 0; x < S; x++) { const o = b.add((x - h) * g, y * g + 0.5, (z - h) * g, BASE, 0, 0.7, 1, 0.05); b.alt(o, x - h, y + 0.5, z - h); }
+  return finish(b, N, { aspect: 1, altScl: 1, altFn: (t) => { const u = (t % 7.6) / 7.6; return smooth(0.16, 0.34, u) - smooth(0.74, 0.92, u); } });
+}
+
+// selected work 2: a strand of RNA
+function fHelix(N) {
+  const b = builder(), R0 = 8, H = 46, turns = 2.2, steps = 110;
+  for (let s = 0; s < steps; s++) {
+    const t = s / (steps - 1), a = t * turns * TAU, y = 1.5 + t * H;
+    for (let q = 0; q < 2; q++) for (let k = 0; k < 6; k++) { const rr = R0 + (k % 3) - 1, an = a + q * Math.PI; b.add(Math.cos(an) * rr, y + (k > 2 ? 0.5 : -0.5), Math.sin(an) * rr, q ? ACCENT : BASE, q, 0.92, 1); }
+    if (s % 4 === 2) for (let k = -6; k <= 6; k++) b.add(Math.cos(a) * k, y, Math.sin(a) * k, SOFT, 2, 0.55, 1);
+  }
+  return finish(b, N, { spin: 0.32, aspect: 1, pivot: [0, 0, 0] });
+}
+
+// selected work 3: the open FTP door replaced by a locked web system
+function fLock(N) {
+  const b = builder();
+  for (let z = -3; z <= 3; z++) for (let y = 0; y <= 16; y++) for (let x = -11; x <= 11; x++) {
+    if (Math.abs(x) === 11 && (y === 0 || y === 16)) continue;
+    const ky = y - 10;
+    if (x * x + ky * ky < 7.6 || (Math.abs(x) <= 1 && y >= 3 && y < 10)) continue;
+    b.add(x, y + 0.5, z, BASE, 0);
+  }
+  for (let z = -1; z <= 1; z++) for (let y = 17; y <= 28; y++) for (let x = -10; x <= 10; x++) { const r = Math.hypot(x, y - 17); if (r <= 9.7 && r >= 6.3) b.add(x, y + 0.5, z, ACCENT, 1); }
+  return finish(b, N);
+}
+
+// selected work 4: a search that took five minutes now takes a second
+function fClock(N) {
+  const b = builder(), cy = 17;
+  for (let y = 0; y <= 34; y++) for (let x = -17; x <= 17; x++) {
+    const r = Math.hypot(x, y - cy);
+    if (r <= 16.6 && r >= 13.5) for (let z = -2; z <= 1; z++) b.add(x, y + 0.5, z, BASE, 0, 1, 0);
+    else if (r < 13.5) b.add(x, y + 0.5, -2, PLINTH, 0, 0.96, 0);
+  }
+  for (let k = 0; k < 12; k++) { const a = (k / 12) * TAU; for (const d of [10.6, 11.8]) b.add(Math.sin(a) * d, cy + 0.5 + Math.cos(a) * d, -1, SOFT, 0, 0.8, 0); }
+  for (let y = 0; y <= 10; y++) for (let x = 0; x < 2; x++) for (let z = 0; z <= 1; z++) b.add(x - 0.5, cy + 0.5 + y, z, ACCENT, 1, 0.96, 1);
+  for (let d = 0; d <= 7; d++) for (let z = 0; z <= 1; z++) for (let w = 0; w < 2; w++) b.add(d * 0.87 + w * 0.5, cy + 0.5 + d * 0.5 - w * 0.87, z, BASE, 2, 0.92, 1 / 12);
+  for (let y = -1; y <= 0; y++) for (let x = -1; x <= 0; x++) for (let z = 0; z <= 2; z++) b.add(x + 0.5, cy + 1 + y, z, BASE, 0, 1, 0);
+  return finish(b, N, { spin: -1.1, axis: 'z', pivot: [0, cy + 0.5, 0] });
+}
+
+// selected work 5: a twenty-year-old desktop system proven to run on the web
+function fCode(N) {
+  const b = builder();
+  const seg = (px, py, ax, ay, bx, by) => { const vx = bx - ax, vy = by - ay, t = clamp(((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy), 0, 1); return Math.hypot(px - ax - vx * t, py - ay - vy * t); };
+  for (let z = 0; z < 4; z++) for (let y = 0; y <= 31; y++) for (let x = -31; x <= 31; x++) {
+    const ch = Math.min(seg(x, y, -14, 30, -28.5, 15.5), seg(x, y, -28.5, 15.5, -14, 1), seg(x, y, 14, 30, 28.5, 15.5), seg(x, y, 28.5, 15.5, 14, 1)), sl = seg(x, y, 6, 31, -6, 0);
+    if (sl <= 2.5) b.add(x, y + 0.5, z - 1.5, ACCENT, 1); else if (ch <= 2.5) b.add(x, y + 0.5, z - 1.5, BASE, 0);
+  }
+  return finish(b, N, { aspect: 3 });
+}
+
+// selected work 6: funding for sun and wind
+function fSun(N) {
+  const b = builder(), cy = 23;
+  for (let z = -2; z <= 2; z++) for (let y = -11; y <= 11; y++) for (let x = -11; x <= 11; x++) if (Math.hypot(x, y) <= 10.6) b.add(x, cy + y + 0.5, z, ACCENT, 0, 1, 0);
+  for (let k = 0; k < 16; k++) {
+    const a = (k / 16) * TAU, ca = Math.cos(a), sa = Math.sin(a), len = k % 2 ? 5 : 8;
+    for (let d = 0; d < len; d++) for (let w = -0.5; w <= 0.5; w++) for (let z = -1; z <= 1; z++) b.add(ca * (13.5 + d) - sa * w, cy + 0.5 + sa * (13.5 + d) + ca * w, z, BASE, 1, 0.9, 1);
+  }
+  return finish(b, N, { spin: 0.22, axis: 'z', pivot: [0, cy + 0.5, 0] });
+}
+
+// open source: nine pictograms on three shelves
+const ICONS = [
+  ['.##.......##.', '.###.....###.', '.###########.', '#############', '#############', '###..###..###', '###..###..###', '#############', '######.######', '####.#.#.####', '.###########.', '..#########..', '....#####....'],
+  ['.............', '.....###.....', '.....###.....', '.....###.....', '......#......', '......#......', '..#########..', '..#.......#..', '..#.......#..', '.###.....###.', '.###.....###.', '.###.....###.', '.............'],
+  ['##.........##', '##.........##', '..#.......#..', '...#.....#...', '....#####....', '....#####....', '....#####....', '....#####....', '....#####....', '...#.....#...', '..#.......#..', '##.........##', '##.........##'],
+  ['..########...', '..#########..', '..##########.', '..##########.', '..##......##.', '..##########.', '..##......##.', '..##########.', '..##......##.', '..##########.', '..##....####.', '..##########.', '..##########.'],
+  ['...#######...', '..#.......#..', '.#.........#.', '#.........#.#', '#........##.#', '#.......##..#', '#.#....##...#', '#.##..##....#', '#..####.....#', '#...##......#', '.#.........#.', '..#.......#..', '...#######...'],
+  ['########.....', '########.....', '########.....', '########.....', '########.....', '.##..########', '.#...########', '.....########', '.....########', '.....########', '.........##..', '..........#..', '.............'],
+  ['#####...#####', '#####...#####', '#...#...#...#', '#...#####...#', '#...#...#...#', '#####...#####', '......#......', '......#......', '....#####....', '....#####....', '....#...#....', '....#...#....', '....#####....'],
+  ['.............', '.............', '..#########..', '.###########.', '###.#####.###', '##...###.#.##', '###.#####.###', '#############', '####.....####', '###.......###', '.#.........#.', '.............', '.............'],
+  ['.###########.', '#############', '###.#########', '###..########', '###...#######', '###....######', '###.....#####', '###....######', '###...#######', '###..########', '###.#########', '#############', '.###########.'],
+];
+function fLab(N, count, mobile) {
+  const b = builder(), anchors = {}, icons = ICONS.slice(0, count), cell = 18;
+  const total = icons.reduce((s, ic) => s + ic.join('').replace(/\./g, '').length, 0), T = clamp(Math.floor((N * 0.9) / total), 1, 3);
+  const rows = Math.ceil(icons.length / 3);
+  icons.forEach((ic, k) => {
+    const ox = ((k % 3) - 1) * cell, oy = (rows - 1 - Math.floor(k / 3)) * cell + 3;
+    ic.forEach((line, r) => { for (let c = 0; c < line.length; c++) if (line[c] === '#') for (let z = 0; z < T; z++) b.add(ox + c - 6, oy + (ic.length - 1 - r) + 0.5, z - (T - 1) / 2, BASE, k); });
+    anchors['lab.' + k] = { p: [ox, oy - 1.6, 1.5], size: 1.5, grp: k, top: true };
+  });
+  // the days left over become the shelves
+  let left = N - b.count;
+  for (let d = 0; left > 0 && d < 40; d++) for (let row = 0; row < rows && left > 0; row++) for (let x = -25; x <= 25 && left > 0; x++, left--) b.add(x, row * cell + 2.5 - Math.floor(d / 4), (d % 4) - 1.5, PLINTH, -1, 0.95);
+  return finish(b, N, { anchors, sort: 'none', pick: true, push: 0.6, solo: !!mobile, c: [0, rows * cell * 0.5 + 1, 0], r: Math.hypot(27, rows * cell * 0.5 + 2) });
+}
+
+// every project as a bar on a calendar: one row for each year, twelve months across
+function fArchive(N, arc, years) {
+  const b = builder(), anchors = {}, cells = arc.reduce((s, p) => s + p.cells.length, 0), per = Math.floor((N * 0.985) / Math.max(1, cells));
+  const sec = per >= 24 ? [4, 3, 2] : per >= 16 ? [4, 2, 2] : per >= 12 ? [4, 3, 1] : per >= 8 ? [4, 2, 1] : [4, 1, 1];
+  const occ = new Map(), rowZ = (y) => (y - (years - 1) / 2) * 5;
+  arc.forEach((p, g) => {
+    let lvl = 0;
+    while (p.cells.some(([y, m]) => (occ.get(y * 12 + m) || 0) & (1 << lvl))) lvl++;
+    for (const [y, m] of p.cells) {
+      occ.set(y * 12 + m, (occ.get(y * 12 + m) || 0) | (1 << lvl));
+      for (let xl = 0; xl < sec[0]; xl++) for (let zw = 0; zw < sec[1]; zw++) for (let h = 0; h < sec[2]; h++) b.add((m - 5.5) * 4 + xl - 1.5, lvl * (sec[2] + 0.4) + h + 0.5, rowZ(y) + zw - (sec[1] - 1) / 2, p.pl ? ACCENT : BASE, g);
+    }
+  });
+  for (let y = 0; y < years; y++) anchors['arc.' + y] = { p: [-26.6, 0.4, rowZ(y)], size: 1.3, align: 'right', wide: 6 };
+  return finish(b, N, { anchors, pick: true, push: 0.4, dim: true, strip: true });
+}
+
+// stack: a keyboard. The two keys used most are the largest; what is left of the days is the space bar.
+function fKeys(N, chips, mobile) {
+  const b = builder(), anchors = {}, cols = mobile ? 4 : 8, keys = [];
+  let z = 0;
+  const place = (list, perRow, w, d, h, tag) => {
+    for (let i = 0; i < list.length; i += perRow) {
+      const row = list.slice(i, i + perRow), rw = row.length * (w + 1) - 1;
+      row.forEach((c, j) => keys.push({ g: c[2], cx: -rw / 2 + j * (w + 1) + w / 2, cz: z + d / 2, w, d, h, tag }));
+      z += d + 1;
+    }
+  };
+  const tiered = chips.map((c, i) => [c[0], c[1], i]);
+  place(tiered.filter((c) => c[1] === 1), 2, mobile ? 15 : 19, 6, 3, ACCENT);
+  place(tiered.filter((c) => c[1] === 2), cols, 7, 5, 2, BASE);
+  place(tiered.filter((c) => c[1] > 2), cols, 7, 4, 1, BASE);
+  const W = cols * 8 - 1, bd = mobile ? 9 : 6, D = z + bd;
+  for (const k of keys) {
+    for (let y = 0; y < k.h; y++) for (let zz = 0; zz < k.d; zz++) for (let x = 0; x < k.w; x++) b.add(k.cx - (k.w - 1) / 2 + x, y + 0.5, k.cz - D / 2 - (k.d - 1) / 2 + zz, k.tag, k.g);
+    anchors['key.' + k.g] = { p: [k.cx, k.h + 0.04, k.cz - D / 2], kind: 'decal', w: k.w - 1.1, hgt: k.d - 1.3, grp: k.g };
+  }
+  const left = N - b.count, bh = Math.max(1, Math.floor(left / (W * bd)));
+  for (let y = 0, n = 0; y < bh; y++) for (let zz = 0; zz < bd; zz++) for (let x = 0; x < W && n < left; x++, n++) b.add(x - (W - 1) / 2, y + 0.5, z - D / 2 + zz + 0.5, PLINTH, -1, 0.95);
+  return finish(b, N, { anchors, strip: true, pick: true, push: 0.35, c: [0, 1, 0.5], r: 0.5 * Math.hypot(W, D) + 1 });
+}
+
+// contact: the sign in the middle of the address
+function glyphCells(ch, cols, rows) {
+  const S = 10, cv = document.createElement('canvas');
+  cv.width = cols * S; cv.height = rows * S;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  g.font = `900 ${rows * S * 0.8}px "Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif`;
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  const mt = g.measureText(ch), l = mt.actualBoundingBoxLeft, r = mt.actualBoundingBoxRight, as = mt.actualBoundingBoxAscent, de = mt.actualBoundingBoxDescent;
+  const k = Math.min((cv.width * 0.97) / Math.max(1, l + r), (cv.height * 0.97) / Math.max(1, as + de));
+  g.setTransform(k, 0, 0, k, cv.width / 2, cv.height / 2);
+  g.fillText(ch, (l - r) / 2, (as - de) / 2);
+  const d = g.getImageData(0, 0, cv.width, cv.height).data, out = [];
+  for (let rw = 0; rw < rows; rw++) for (let c = 0; c < cols; c++) {
+    let s = 0;
+    for (let yy = 2; yy < S; yy += 3) for (let xx = 2; xx < S; xx += 3) s += d[((rw * S + yy) * cv.width + c * S + xx) * 4 + 3];
+    if (s / 9 > 118) out.push([c, rows - 1 - rw]);
+  }
+  return out;
+}
+function fAt(N) {
+  const b = builder(), cols = 33, rows = 33;
+  let cells = [];
+  try { cells = glyphCells('@', cols, rows); } catch (e) { cells = []; }
+  if (cells.length < 90) { cells = []; for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const r = Math.hypot(x - 16, y - 16); if ((r <= 16.4 && r >= 13) || r <= 5) cells.push([x, y]); } }
+  const thick = clamp(Math.floor((N * 0.8) / cells.length), 2, 6);
+  for (const [c, r] of cells) for (let z = 0; z < thick; z++) b.add(c - (cols - 1) / 2, r + 0.5, z - (thick - 1) / 2, BASE, 0);
+  return finish(b, N, { pick: true, push: 1.4 });
+}
+
+/* ---------- stops ---------- */
+// where the camera stands at each stop. The distance is not here: it is solved from the shape, so the shape fills its frame on any screen.
+const WORK = ['compress', 'helix', 'lock', 'clock', 'code', 'sun'];
+function defOf(id) {
+  const fixed = {
+    hero: { form: 'block', theme: 'pine', az: -35, el: 20 },
+    about: { form: 'strata', theme: 'pine', az: 32, el: 12 },
+    now: { form: 'pipeline', theme: 'pine', az: -18, el: 19, m: { az: -47, el: 30 } },
+    flow: { form: 'pipeline', theme: 'pine', lay: 'F', az: -7, el: 14, hide: 'pipe.', m: { az: -62, el: 22 } },
+    zero: { form: 'zero', theme: 'pine', az: 24, el: 9 },
+    'perf-a': { form: 'perfA', theme: 'pine', az: -20, el: 11, m: { az: -58, el: 12 } },
+    'perf-b': { form: 'perfB', fitAs: 'perfA', theme: 'pine', az: -20, el: 11, m: { az: -58, el: 12, hide: 'perfB.' } },
+    loop: { form: 'loop', theme: 'pine', az: -24, el: 34 },
+    lab: { form: 'lab', theme: 'pine', az: -12, el: 4 },
+    archive: { form: 'archive', theme: 'ivory', az: -28, el: 44 },
+    stack: { form: 'keys', theme: 'pine', az: 0, el: 52, m: { el: 60 } },
+    contact: { form: 'at', theme: 'ember', az: -22, el: 8 },
+  };
+  if (fixed[id]) return fixed[id];
+  if (id.startsWith('exp-')) { const k = +id.slice(4); return { form: 'skyline', theme: 'ivory', lay: 'S', az: 27 - k * 1.9, el: 11, focus: k, tower: k, m: { az: -30, el: 14 } }; }
+  if (id.startsWith('work-')) { const k = +id.slice(5); return { form: WORK[k % WORK.length], theme: 'ivory', az: k % 2 ? 24 : -24, el: 9 }; }
+  return fixed.hero;
+}
+
+const THEMES = {
+  pine: { bg: 0x0d3b32, shade: 0.36, pal: [0xf3ecdd, 0x1f5c4e, 0xff6a2b, 0x06231d, 0xa9c9ba], ink: 0xf3ecdd, deco: 0x0b2a24 },
+  ivory: { bg: 0xeee8da, shade: 0.2, pal: [0x0f4439, 0xd5ccb6, 0xff6a2b, 0x0a1f1a, 0x5f8f7f], ink: 0x0b2a24, deco: 0xf3ecdd },
+  ember: { bg: 0xff6a2b, shade: 0.22, pal: [0xf9f2e3, 0xe9541a, 0x0b2a24, 0x6b2507, 0xffd2b5], ink: 0x0b2a24, deco: 0x0b2a24 },
+};
+// the part of the screen each layout leaves to the shape, as fractions of the viewport
+const LAYOUT = {
+  R: { cx: 0.715, cy: 0.53, w: 0.46, h: 0.72 },
+  L: { cx: 0.285, cy: 0.53, w: 0.46, h: 0.72 },
+  T: { cx: 0.5, cy: 0.67, w: 0.86, h: 0.5 },
+  S: { cx: 0.485, cy: 0.625, w: 0.86, h: 0.57 },
+  F: { cx: 0.5, cy: 0.62, w: 0.86, h: 0.5 },
+  M: { cx: 0.5, cy: 0.315, w: 0.9, h: 0.43 },
+};
+
+export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false, data, stops: stopIds, probe = '', onHover = null }) {
+  const N = data.n, rnd = mulberry(20161201);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  let shadowsOn = tier !== 'low' && probe !== 'noshadow';
+  renderer.shadowMap.enabled = shadowsOn;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene(), FOV = 26;
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 3000);
+  scene.fog = new THREE.Fog(0x0d3b32, 100, 400);
+  scene.background = new THREE.Color(0x0d3b32);
+
+  // themes in the renderer's working colour space
+  const TH = {};
+  for (const k in THEMES) {
+    const t = THEMES[k], pal = new Float32Array(18), c = new THREE.Color();
+    t.pal.forEach((hex, i) => { c.set(hex); pal[i * 3] = c.r; pal[i * 3 + 1] = c.g; pal[i * 3 + 2] = c.b; });
+    for (let j = 0; j < 3; j++) pal[HOVER * 3 + j] = pal[BASE * 3 + j] * 0.45 + pal[ACCENT * 3 + j] * 0.55;
+    TH[k] = { name: k, bg: new THREE.Color(t.bg), shade: t.shade, ink: new THREE.Color(t.ink), deco: new THREE.Color(t.deco), pal };
+  }
+
+  // a small studio to light the cubes from, rendered once into an environment map
+  {
+    const env = new THREE.Scene(), box = new THREE.BoxGeometry(1, 1, 1);
+    const panel = (hex, k, sx, sy, sz, x, y, z) => { const m = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k), toneMapped: false })); m.scale.set(sx, sy, sz); m.position.set(x, y, z); env.add(m); };
+    env.add(new THREE.Mesh(new THREE.BoxGeometry(44, 30, 44), new THREE.MeshBasicMaterial({ color: 0x1c1c1c, side: THREE.BackSide, toneMapped: false })));
+    panel(0xffffff, 8, 18, 0.3, 12, 0, 14.5, 0);
+    panel(0xfff0dc, 5, 0.3, 10, 16, -21, 4, 0);
+    panel(0xe0eaff, 2.6, 0.3, 8, 12, 21, 2, 4);
+    panel(0xffffff, 1.6, 16, 8, 0.3, 0, 2, -21);
+    const pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(env, 0.04).texture;
+    scene.environmentIntensity = 0.5;
+    pm.dispose();
+  }
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x0d3b32, 0.9);
+  const key = new THREE.DirectionalLight(0xfff3e4, 2.6);
+  key.castShadow = shadowsOn;
+  key.shadow.mapSize.setScalar(tier === 'high' ? 2048 : 1024);
+  key.shadow.bias = -0.0006; key.shadow.normalBias = 0.05;
+  scene.add(hemi, key, key.target);
+  // the ground is the backdrop itself: it shows nothing but the shadows that fall on it
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.ShadowMaterial({ color: 0x000000, opacity: 0.3 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
+  scene.add(floor);
+
+  // the cube: a box with rounded edges, or a plain box on weak devices
+  function cubeGeometry() {
+    if (tier === 'low') return new THREE.BoxGeometry(1, 1, 1);
+    const g = new THREE.BoxGeometry(1, 1, 1, 3, 3, 3), p = g.attributes.position, n = g.attributes.normal, r = 0.085, h = 0.5 - r;
+    for (let i = 0; i < p.count; i++) {
+      const v = [p.getX(i), p.getY(i), p.getZ(i)].map((c) => (Math.abs(c) < 0.4 ? Math.sign(c) * h : c)), q = v.map((c) => clamp(c, -h, h));
+      let dx = v[0] - q[0], dy = v[1] - q[1], dz = v[2] - q[2];
+      const l = Math.hypot(dx, dy, dz) || 1;
+      dx /= l; dy /= l; dz /= l;
+      p.setXYZ(i, q[0] + dx * r, q[1] + dy * r, q[2] + dz * r); n.setXYZ(i, dx, dy, dz);
+    }
+    return g;
+  }
+  const geo = cubeGeometry(), glow = new THREE.InstancedBufferAttribute(new Float32Array(N), 1);
+  geo.setAttribute('aGlow', glow);
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, metalness: 0 });
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aGlow;\nvarying float vGlow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = aGlow;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vGlow;');
+  };
+  const cubes = new THREE.InstancedMesh(geo, mat, N);
+  cubes.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3);
+  cubes.frustumCulled = false; cubes.castShadow = true; cubes.receiveShadow = true;
+  scene.add(cubes);
+  const M4 = cubes.instanceMatrix.array, COL = cubes.instanceColor.array, GLOW = glow.array;
+
+  // today's cube carries a light
+  const halo = (() => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+    const g = cv.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(0.25, 'rgba(255,255,255,.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, opacity: 0.55, fog: false }));
+    s.scale.setScalar(6.5); s.renderOrder = 5;
+    scene.add(s);
+    return s;
+  })();
+
+  /* per-cube constants */
+  const dl = new Float32Array(N), arc = new Float32Array(N), sway = new Float32Array(N), ph = new Float32Array(N), tax = new Float32Array(N * 3), tam = new Float32Array(N), sc0 = new Float32Array(N * 3), off = new Float32Array(N * 3), bk = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    dl[i] = (i / N) * 0.26 + rnd() * 0.14; arc[i] = 2 + rnd() * 6; sway[i] = (rnd() - 0.5) * 5; ph[i] = rnd() * TAU; tam[i] = (rnd() - 0.5) * 5; bk[i] = 0.35 + rnd() * 0.9;
+    const th = rnd() * TAU, u = rnd() * 2 - 1, q = Math.sqrt(1 - u * u);
+    tax[i * 3] = q * Math.cos(th); tax[i * 3 + 1] = u; tax[i * 3 + 2] = q * Math.sin(th);
+    const th2 = rnd() * TAU, rr = 40 + rnd() * 70;
+    sc0[i * 3] = Math.cos(th2) * rr; sc0[i * 3 + 1] = 20 + rnd() * 70; sc0[i * 3 + 2] = Math.sin(th2) * rr - 20;
+  }
+  const cur = new Float32Array(N * 3);
+
+  /* formations and stops */
+  let forms = {}, S = [];
+  function buildForms() {
+    forms = {
+      block: fBlock(N), strata: fStrata(N), skyline: fSkyline(N, data.exp, mobile), pipeline: fPipeline(N, mobile), zero: fZero(N),
+      perfA: fPerf(N, data.perf, false), perfB: fPerf(N, data.perf, true), loop: fLoop(N),
+      compress: fCompress(N), helix: fHelix(N), lock: fLock(N), clock: fClock(N), code: fCode(N), sun: fSun(N),
+      lab: fLab(N, data.lab, mobile), archive: fArchive(N, data.arc, data.years), keys: fKeys(N, data.chips, mobile), at: fAt(N),
+    };
+    for (const k in forms) forms[k].key = k;
+    S = stopIds.map((st) => {
+      const id = st.id || st, d = Object.assign({}, defOf(id));
+      if (mobile && d.m) Object.assign(d, d.m);
+      return { id, form: forms[d.form], fitForm: forms[d.fitAs || d.form], theme: TH[d.theme], focus: d.focus == null ? -1 : d.focus, tower: d.tower == null ? -1 : d.tower, lay: mobile ? 'M' : d.lay || st.lay || 'R', az: rad(d.az), el: rad(d.el), fit: d.fit || 1, hide: d.hide || '' };
+    });
+  }
+  buildForms();
+
+  /* labels that stand in the scene */
+  const labelRoot = new THREE.Group();
+  scene.add(labelRoot);
+  const slots = new Map(), aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy()), FONT = { main: '"Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif', num: 'Unbounded, "Pretendard Variable", sans-serif', mono: '"DM Mono", ui-monospace, Menlo, monospace' };
+  // A label that floats in the scene is a small dark plate with light text, so it reads over the cubes and over any background. A decal is text only and takes the colour of the theme.
+  function drawText(lines, align, plate) {
+    const cv = document.createElement('canvas'), g = cv.getContext('2d'), ms = [], px = plate ? 26 : 8, py = plate ? 14 : 5;
+    let w = 0, h = 0;
+    for (const ln of lines) { g.font = ln.font; const lw = Math.ceil(g.measureText(ln.text).width), lh = Math.ceil(ln.px * 1.24); ms.push([lw, lh]); w = Math.max(w, lw); h += lh; }
+    cv.width = Math.max(8, w + px * 2); cv.height = Math.max(8, h + py * 2);
+    if (plate) { g.fillStyle = 'rgba(7,33,28,.9)'; g.beginPath(); if (g.roundRect) g.roundRect(0, 0, cv.width, cv.height, 20); else g.rect(0, 0, cv.width, cv.height); g.fill(); }
+    g.fillStyle = plate ? '#f6efe0' : '#fff'; g.textBaseline = 'top';
+    let y = py;
+    lines.forEach((ln, i) => { g.font = ln.font; g.globalAlpha = ln.alpha == null ? 1 : ln.alpha; g.fillText(ln.text, align === 'left' ? px : align === 'right' ? cv.width - px - ms[i][0] : (cv.width - ms[i][0]) / 2, y + ln.px * 0.13); y += ms[i][1]; });
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = aniso;
+    return { tex, w: cv.width, h: cv.height };
+  }
+  function setLabels(texts) {
+    for (const s of slots.values()) { labelRoot.remove(s.obj); s.obj.material.map.dispose(); s.obj.material.dispose(); if (s.kind === 'decal') s.obj.geometry.dispose(); }
+    slots.clear();
+    const k = mobile ? 1.35 : 1;
+    for (const fk in forms) {
+      const F = forms[fk];
+      for (const id in F.anchors) {
+        const an = F.anchors[id], tx = texts[id], decal = an.kind === 'decal';
+        if (!tx || !tx.t) continue;
+        const lines = [{ text: String(tx.t), font: `${tx.num ? 700 : 800} 64px ${tx.num ? FONT.num : FONT.main}`, px: 64 }];
+        if (tx.s && !(mobile && an.lean)) for (const part of String(tx.s).split('\n')) lines.push({ text: part, font: `600 36px ${FONT.main}`, px: 36, alpha: 0.78 });
+        const d = drawText(lines, 'center', !decal);
+        let obj;
+        if (decal) {
+          const sc = Math.min(an.w / d.w, an.hgt / d.h);
+          obj = new THREE.Mesh(new THREE.PlaneGeometry(d.w * sc, d.h * sc), new THREE.MeshBasicMaterial({ map: d.tex, transparent: true, depthWrite: false, opacity: 0 }));
+          obj.rotation.x = -Math.PI / 2; obj.position.set(an.p[0], an.p[1], an.p[2]);
+        } else {
+          const sc = (an.size * k * (tx.scale || 1)) / 64;
+          obj = new THREE.Sprite(new THREE.SpriteMaterial({ map: d.tex, transparent: true, depthTest: false, depthWrite: false, opacity: 0, fog: false }));
+          obj.scale.set(d.w * sc, d.h * sc, 1);
+          obj.center.set(an.align === 'left' ? 0 : an.align === 'right' ? 1 : 0.5, an.top ? 1 : an.align ? 0.5 : 0);
+          obj.position.set(an.p[0], an.p[1], an.p[2]); obj.renderOrder = 10;
+        }
+        obj.visible = false;
+        labelRoot.add(obj);
+        slots.set(id, { obj, form: F, kind: decal ? 'decal' : 'sprite', grp: an.grp == null ? -1 : an.grp, op: 0 });
+      }
+    }
+  }
+
+  /* camera */
+  let W = 2, H = 2, aspect = 1, dprScale = 1, force = true;
+  const tanF = Math.tan(rad(FOV) / 2), poses = [];
+  // Solves the camera for a stop: the shape is projected on the camera plane, and the distance and the target are chosen so that its outline fills the frame of the layout.
+  function pose(s) {
+    const Lf = LAYOUT[s.lay], ce = Math.cos(s.el), se = Math.sin(s.el), sa = Math.sin(s.az), ca = Math.cos(s.az), F = s.fitForm;
+    if (s.tower >= 0 && mobile) {
+      // on a narrow screen one employer fills the frame; every one is seen at the same scale, so the heights of the towers can be compared while the camera moves along them
+      const tall = F.tw.reduce((m, w) => Math.max(m, w.h), 0), hh = (tall + 10) / 2, t = F.tw[s.tower];
+      return { tx: t.x, ty: hh * 0.86 + F.lift, tz: 0, az: s.az, el: s.el, d: Math.max(hh / (tanF * Lf.h), 11 / (tanF * aspect * Lf.w)) * 1.06, cx: Lf.cx, cy: Lf.cy, r: hh * 1.6 };
+    }
+    let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9, w0 = 1e9, w1 = -1e9;
+    const eat = (x, y, z, pad) => {
+      const u = x * ca - z * sa, v = -x * se * sa + y * ce - z * se * ca, w = x * ce * sa + y * se + z * ce * ca;
+      if (u - pad < u0) u0 = u - pad; if (u + pad > u1) u1 = u + pad; if (v - pad < v0) v0 = v - pad; if (v + pad > v1) v1 = v + pad; if (w < w0) w0 = w; if (w > w1) w1 = w;
+    };
+    const P = F.pos;
+    for (let i = 0; i < N; i++) eat(P[i * 3], P[i * 3 + 1], P[i * 3 + 2], 0.7);
+    if (F.alt) for (let i = 0; i < N; i++) eat(F.alt[i * 3], F.alt[i * 3 + 1], F.alt[i * 3 + 2], 0.7);
+    for (const id in F.anchors) {
+      const a = F.anchors[id];
+      if (a.kind === 'decal') continue;
+      eat(a.p[0], a.p[1] + (a.top ? -1 : a.align ? 0 : 1.4), a.p[2], 2.4);
+      if (a.wide) { const u = a.p[0] * ca - a.p[2] * sa; if (a.align === 'left') u1 = Math.max(u1, u + a.wide); else u0 = Math.min(u0, u - a.wide); }
+    }
+    const hw = (u1 - u0) / 2, hh = (v1 - v0) / 2, hd = (w1 - w0) / 2, uc = (u0 + u1) / 2, vc = (v0 + v1) / 2, wc = (w0 + w1) / 2;
+    const d = Math.max(hh / (tanF * Lf.h), hw / (tanF * aspect * Lf.w)) * s.fit + hd * 0.6;
+    return { tx: ca * uc - se * sa * vc + ce * sa * wc, ty: ce * vc + se * wc, tz: -sa * uc - se * ca * vc + ce * ca * wc, az: s.az, el: s.el, d, cx: Lf.cx, cy: Lf.cy, r: Math.hypot(hw, hh, hd) };
+  }
+  function resize() {
+    const w = Math.max(2, canvas.clientWidth), h = Math.max(2, canvas.clientHeight);
+    const cap = tier === 'high' ? 2 : tier === 'mid' ? 1.5 : 1.25, budget = tier === 'high' ? 6.4e6 : tier === 'mid' ? 4.2e6 : 2.6e6;
+    let dpr = Math.min(window.devicePixelRatio || 1, cap) * dprScale;
+    if (w * h * dpr * dpr > budget) dpr = Math.sqrt(budget / (w * h));
+    renderer.setPixelRatio(Math.max(0.75, dpr));
+    renderer.setSize(w, h, false);
+    W = w; H = h; aspect = w / h;
+    camera.aspect = aspect;
+    poses.length = 0;
+    for (const s of S) poses.push(pose(s));
+    force = true;
+  }
+  resize();
+
+  /* state */
+  let pT = 0, pS = 0, time = 0, last = performance.now(), running = true, intro = 0, raf = 0, frames = 0, emaMs = 16, slow = 0, lastHoverKey = '', lastHoverGrp = -1;
+  const ptr = { x: 0, y: 0, on: false, px: 0, py: 0 }, burst = { p: 0, v: 0 }, ro = new THREE.Vector3(), rdv = new THREE.Vector3(), tmpC = new THREE.Color(), tmpC2 = new THREE.Color(), todayPos = [0, 0, 0];
+  const api = { bg: '#0d3b32', theme: 'pine' };
+  let bgKey = -1;
+
+  function spinOf(F, settled, dt) {
+    if (!F.spin) return 0;
+    if (settled) { F.easeIn = Math.min(1, F.easeIn + dt / 0.8); F.ang += F.spin * dt * F.easeIn; } else F.easeIn = 0;
+    return F.ang;
+  }
+  const tagOf = (F, focus, i) => {
+    const g = F.grp[i];
+    let t = F.tag[i];
+    if (g >= 0) { if (F.dim) { if (g === F.hover) t = HOVER; else if (F.sel && !F.sel.has(g)) t = PLINTH; } else if (g === focus || (F.sel && F.sel.has(g))) t = ACCENT; else if (g === F.hover) t = HOVER; }
+    return t;
+  };
+
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    if (!running && !force) { last = now; return; }
+    force = false;
+    const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+    last = now; time += dt; frames++;
+    emaMs += (dt * 1000 - emaMs) * 0.05;
+    if (intro < 1) intro = Math.min(1, intro + dt / 2.6);
+    pS += (pT - pS) * (1 - Math.exp(-dt * 7.5));
+    if (Math.abs(pT - pS) < 0.0004) pS = pT;
+    const k = clamp(Math.floor(pS), 0, S.length - 1), k2 = Math.min(S.length - 1, k + 1), f = clamp(pS - k, 0, 1);
+    const SA = S[k], SB = S[k2], A = SA.form, B = SB.form, same = A === B;
+    const m = same ? 0 : smooth(0.2, 0.8, f), mc = smooth(0.03, 0.97, f), mcol = smooth(0.4, 0.6, f);
+
+    /* camera */
+    const pa = poses[k], pb = poses[k2], lerpN = (a, b) => a + (b - a) * mc;
+    ptr.px += ((ptr.on ? ptr.x : 0) - ptr.px) * 0.06; ptr.py += ((ptr.on ? ptr.y : 0) - ptr.py) * 0.06;
+    const tx = lerpN(pa.tx, pb.tx), ty = lerpN(pa.ty, pb.ty), tz = lerpN(pa.tz, pb.tz), d = Math.exp(lerpN(Math.log(pa.d), Math.log(pb.d))), rr = lerpN(pa.r, pb.r);
+    const az = lerpN(pa.az, pb.az) + ptr.px * 0.07 + Math.sin(time * 0.17) * 0.03, el = clamp(lerpN(pa.el, pb.el) - ptr.py * 0.04, 0.03, 1.4);
+    const ce = Math.cos(el);
+    camera.position.set(tx + d * ce * Math.sin(az), ty + d * Math.sin(el), tz + d * ce * Math.cos(az));
+    camera.lookAt(tx, ty, tz);
+    camera.near = Math.max(1, d - rr * 4); camera.far = d * 6 + 400;
+    camera.setViewOffset(W, H, -(lerpN(pa.cx, pb.cx) - 0.5) * W, -(lerpN(pa.cy, pb.cy) - 0.5) * H, W, H);
+    camera.updateMatrixWorld();
+    scene.fog.near = d + rr * 1.3; scene.fog.far = d * 3 + rr * 5;
+    const la = az - 0.95;
+    key.position.set(tx + Math.sin(la) * 90, ty + 120, tz + Math.cos(la) * 90);
+    key.target.position.set(tx, ty, tz);
+    if (shadowsOn) { const sc = key.shadow.camera, e = rr * 1.5; sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.near = 20; sc.far = 320; sc.updateProjectionMatrix(); }
+
+    /* theme */
+    const ta = SA.theme, tb = SB.theme, sameTheme = ta === tb;
+    tmpC.copy(ta.bg); if (!sameTheme) tmpC.lerp(tb.bg, mcol);
+    scene.background.copy(tmpC); scene.fog.color.copy(tmpC); hemi.groundColor.copy(tmpC);
+    floor.material.opacity = sameTheme ? ta.shade : ta.shade + (tb.shade - ta.shade) * mcol;
+    const key2 = sameTheme ? k * 1000 : Math.round((k + mcol) * 1000);
+    if (key2 !== bgKey) { bgKey = key2; api.bg = '#' + tmpC.getHexString(); }
+    api.theme = (mcol < 0.5 ? ta : tb).name;
+    const inkA = ta.ink, inkB = tb.ink;
+
+    /* cubes */
+    const wA = same ? 1 : 1 - m, wB = same ? 1 : m;
+    const angA = spinOf(A, same || m === 0, dt), angB = same ? angA : spinOf(B, m === 1, dt);
+    const kA = wA * wA, kB = wB * wB, a1A = wrapPi(angA) * kA, a1B = wrapPi(angB) * kB, cA = Math.cos(a1A), sA = Math.sin(a1A), cB = Math.cos(a1B), sB = Math.sin(a1B);
+    const altA = A.alt ? A.altFn(time) * wA : 0, altB = !same && B.alt ? B.altFn(time) * wB : 0;
+    const palA = ta.pal, palB = tb.pal, inv = 1 / 0.6, kc = 1 - Math.exp(-dt * 9), kOff = 1 - Math.exp(-dt * 10);
+    const pickF = m < 0.5 ? A : B, canPick = ptr.on && pickF.pick && (m < 0.12 || m > 0.88), pushAmp = (m < 0.5 ? A.push : B.push);
+    if (ptr.on) { ro.copy(camera.position); rdv.set(ptr.x, -ptr.y, 0.5).unproject(camera).sub(ro).normalize(); }
+    const rox = ro.x, roy = ro.y, roz = ro.z, rdx = rdv.x, rdy = rdv.y, rdz = rdv.z, PR = 3.4, PR2 = PR * PR;
+    burst.v += (-burst.p * 60 - burst.v * 9) * dt; burst.p += burst.v * dt;
+    const bcx = (m < 0.5 ? A : B).c[0], bcy = (m < 0.5 ? A : B).c[1], bcz = (m < 0.5 ? A : B).c[2], bp = burst.p;
+    let best = -1, bestT = 1e9;
+    const Ap = A.pos, Bp = B.pos, Aalt = A.alt, Balt = B.alt, Amul = A.mul, Bmul = B.mul, Apx = A.pivot, Bpx = B.pivot, Ay = A.axis === 'y', By = B.axis === 'y';
+    const fA = SA.focus, fB = SB.focus, introOn = intro < 1;
+    for (let i = 0; i < N; i++) {
+      const i3 = i * 3;
+      let mi = (m - dl[i]) * inv;
+      mi = mi <= 0 ? 0 : mi >= 1 ? 1 : mi * mi * (3 - 2 * mi);
+      let x = 0, y = 0, z = 0, sc = 1, ry = 0, rz = 0, jt = 0;
+      if (mi < 1) {
+        let ax = Ap[i3], ay = Ap[i3 + 1], az2 = Ap[i3 + 2], s = A.scl[i];
+        if (altA > 0) { ax += (Aalt[i3] - ax) * altA; ay += (Aalt[i3 + 1] - ay) * altA; az2 += (Aalt[i3 + 2] - az2) * altA; if (A.altScl) s += (A.altScl - s) * altA; }
+        if (A.spin) {
+          const mu = Amul ? Amul[i] : 1;
+          if (mu !== 0) {
+            let c = cA, sn = sA, a = a1A;
+            if (mu !== 1) { a = wrapPi(angA * mu) * kA; c = Math.cos(a); sn = Math.sin(a); }
+            if (Ay) { const dx = ax - Apx[0], dz = az2 - Apx[2]; ax = Apx[0] + dx * c + dz * sn; az2 = Apx[2] - dx * sn + dz * c; ry += a * (1 - mi); } else { const dx = ax - Apx[0], dy = ay - Apx[1]; ax = Apx[0] + dx * c - dy * sn; ay = Apx[1] + dx * sn + dy * c; rz += a * (1 - mi); }
+          }
+        }
+        x = ax; y = ay; z = az2; sc = s; jt = A.jit[i];
+      }
+      if (mi > 0) {
+        let bx = Bp[i3], by = Bp[i3 + 1], bz = Bp[i3 + 2], s = B.scl[i];
+        if (altB > 0) { bx += (Balt[i3] - bx) * altB; by += (Balt[i3 + 1] - by) * altB; bz += (Balt[i3 + 2] - bz) * altB; if (B.altScl) s += (B.altScl - s) * altB; }
+        if (B.spin) {
+          const mu = Bmul ? Bmul[i] : 1;
+          if (mu !== 0) {
+            let c = cB, sn = sB, a = a1B;
+            if (mu !== 1) { a = wrapPi(angB * mu) * kB; c = Math.cos(a); sn = Math.sin(a); }
+            if (By) { const dx = bx - Bpx[0], dz = bz - Bpx[2]; bx = Bpx[0] + dx * c + dz * sn; bz = Bpx[2] - dx * sn + dz * c; ry += a * mi; } else { const dx = bx - Bpx[0], dy = by - Bpx[1]; bx = Bpx[0] + dx * c - dy * sn; by = Bpx[1] + dx * sn + dy * c; rz += a * mi; }
+          }
+        }
+        if (mi >= 1) { x = bx; y = by; z = bz; sc = s; jt = B.jit[i]; } else { x += (bx - x) * mi; y += (by - y) * mi; z += (bz - z) * mi; sc += (s - sc) * mi; jt += (B.jit[i] - jt) * mi; }
+      }
+      let fly = 0;
+      if (mi > 0 && mi < 1) { fly = Math.sin(mi * Math.PI); y += fly * arc[i]; x += fly * sway[i]; sc *= 1 - fly * 0.12; }
+      const bob = Math.sin(time * 1.15 + ph[i]);
+      y += bob * (0.03 + jt);
+      if (jt > 0.1) { x += Math.cos(time * 0.7 + ph[i] * 1.7) * jt * 0.7; z += Math.sin(time * 0.6 + ph[i] * 2.3) * jt * 0.7; }
+      if (bp > 0.002 || bp < -0.002) { const e = bp * bk[i]; x += (x - bcx) * e; y += (y - bcy) * e * 0.7; z += (z - bcz) * e; }
+      let itro = 1;
+      if (introOn) { let e = (intro - dl[i] * 1.6) / 0.36; e = e <= 0 ? 0 : e >= 1 ? 1 : 1 - (1 - e) * (1 - e) * (1 - e); itro = e; x = sc0[i3] + (x - sc0[i3]) * e; y = sc0[i3 + 1] + (y - sc0[i3 + 1]) * e; z = sc0[i3 + 2] + (z - sc0[i3 + 2]) * e; sc *= 0.3 + 0.7 * e; fly = Math.max(fly, 1 - e); }
+      // the pointer pushes the cubes it passes over, and the nearest one under it is the one picked
+      let ox = 0, oy = 0, oz = 0;
+      if (ptr.on) {
+        const vx = x - rox, vy = y - roy, vz = z - roz, t = vx * rdx + vy * rdy + vz * rdz;
+        if (t > 0) {
+          const qx = vx - rdx * t, qy = vy - rdy * t, qz = vz - rdz * t, d2 = qx * qx + qy * qy + qz * qz;
+          if (d2 < PR2) { const dd = Math.sqrt(d2) || 0.001, fo = 1 - dd / PR, am = fo * fo * pushAmp / dd; ox = qx * am; oy = qy * am; oz = qz * am; }
+          if (canPick && d2 < 0.42 && t < bestT && pickF.grp[i] >= 0) { bestT = t; best = i; }
+        }
+      }
+      off[i3] += (ox - off[i3]) * kOff; off[i3 + 1] += (oy - off[i3 + 1]) * kOff; off[i3 + 2] += (oz - off[i3 + 2]) * kOff;
+      x += off[i3]; y += off[i3 + 1]; z += off[i3 + 2];
+      if (i === N - 1) { todayPos[0] = x; todayPos[1] = y; todayPos[2] = z; sc *= 1.12 + bob * 0.05; }
+      // matrix: rotation about y and z from the formations, plus a tumble while a cube is in flight
+      const o = i * 16, s = sc * 0.9;
+      if (fly < 0.002 && ry === 0 && rz === 0) {
+        M4[o] = s; M4[o + 1] = 0; M4[o + 2] = 0; M4[o + 4] = 0; M4[o + 5] = s; M4[o + 6] = 0; M4[o + 8] = 0; M4[o + 9] = 0; M4[o + 10] = s;
+      } else {
+        const hy = ry * 0.5, hz = rz * 0.5, sy = Math.sin(hy), cy = Math.cos(hy), sz = Math.sin(hz), cz = Math.cos(hz);
+        let qx = sy * sz, qy = sy * cz, qz = cy * sz, qw = cy * cz;
+        if (fly >= 0.002) {
+          const ha = fly * tam[i] * 0.5, sh = Math.sin(ha), tw = Math.cos(ha), ux = tax[i3] * sh, uy = tax[i3 + 1] * sh, uz = tax[i3 + 2] * sh;
+          const nx = qw * ux + qx * tw + qy * uz - qz * uy, ny = qw * uy - qx * uz + qy * tw + qz * ux, nz = qw * uz + qx * uy - qy * ux + qz * tw, nw = qw * tw - qx * ux - qy * uy - qz * uz;
+          qx = nx; qy = ny; qz = nz; qw = nw;
+        }
+        const x2 = qx + qx, y2 = qy + qy, z2 = qz + qz, xx = qx * x2, xy = qx * y2, xz = qx * z2, yy = qy * y2, yz = qy * z2, zz = qz * z2, wx = qw * x2, wy = qw * y2, wz = qw * z2;
+        M4[o] = (1 - (yy + zz)) * s; M4[o + 1] = (xy + wz) * s; M4[o + 2] = (xz - wy) * s;
+        M4[o + 4] = (xy - wz) * s; M4[o + 5] = (1 - (xx + zz)) * s; M4[o + 6] = (yz + wx) * s;
+        M4[o + 8] = (xz + wy) * s; M4[o + 9] = (yz - wx) * s; M4[o + 10] = (1 - (xx + yy)) * s;
+      }
+      M4[o + 3] = 0; M4[o + 7] = 0; M4[o + 11] = 0; M4[o + 12] = x; M4[o + 13] = y; M4[o + 14] = z; M4[o + 15] = 1;
+      // colour
+      let tA = tagOf(A, fA, i), tB = same ? (fA === fB ? tA : tagOf(B, fB, i)) : tagOf(B, fB, i);
+      if (i === N - 1) { tA = ACCENT; tB = ACCENT; }
+      const cm = same ? (fA === fB ? 0 : mcol) : mi, a3 = tA * 3, b3 = tB * 3;
+      const r = palA[a3] + (palB[b3] - palA[a3]) * cm, g = palA[a3 + 1] + (palB[b3 + 1] - palA[a3 + 1]) * cm, bl = palA[a3 + 2] + (palB[b3 + 2] - palA[a3 + 2]) * cm;
+      cur[i3] += (r - cur[i3]) * kc; cur[i3 + 1] += (g - cur[i3 + 1]) * kc; cur[i3 + 2] += (bl - cur[i3 + 2]) * kc;
+      COL[i3] = cur[i3]; COL[i3 + 1] = cur[i3 + 1]; COL[i3 + 2] = cur[i3 + 2];
+      const tg = cm < 0.5 ? tA : tB, gt = (i === N - 1 ? 1.25 : tg === ACCENT ? 0.5 : tg === HOVER ? 0.2 : 0) * itro;
+      GLOW[i] += (gt - GLOW[i]) * kc;
+    }
+    cubes.instanceMatrix.needsUpdate = true; cubes.instanceColor.needsUpdate = true; glow.needsUpdate = true;
+    halo.position.set(todayPos[0], todayPos[1], todayPos[2]);
+    const thNow = mcol < 0.5 ? ta : tb;
+    halo.material.color.copy(thNow.name === 'ember' ? thNow.ink : tmpC.setRGB(1, 0.5, 0.2));
+    halo.material.opacity = (0.42 + Math.sin(time * 2.2) * 0.12) * Math.min(1, intro * 1.4);
+    halo.scale.setScalar(6 + Math.sin(time * 2.2) * 0.7);
+
+    /* hover */
+    const hg = best >= 0 ? pickF.grp[best] : -1;
+    if (pickF.hover !== hg) pickF.hover = hg;
+    for (const fk in forms) if (forms[fk] !== pickF && forms[fk].hover !== -1) forms[fk].hover = -1;
+    const hk = hg >= 0 || (canPick && pickF.key === 'block' && best >= 0) ? pickF.key : '';
+    if (onHover && (hk !== lastHoverKey || hg !== lastHoverGrp)) { lastHoverKey = hk; lastHoverGrp = hg; onHover(hk, hg); }
+
+    /* labels */
+    for (const [lid, s] of slots) {
+      const w = s.form === A ? (same ? 1 : 1 - m) : s.form === B ? m : 0, st = same ? (f < 0.5 ? SA : SB) : s.form === A ? SA : SB;
+      let target = w > 0.7 ? 1 : 0;
+      if (target && st.hide && lid.startsWith(st.hide)) target = 0;
+      if (target && s.grp >= 0 && s.kind !== 'decal') {
+        const focus = st.form === s.form ? st.focus : -1, hot = s.form.hover, sel = s.form.sel;
+        if (focus >= 0 || (sel && sel.size)) target = s.grp === focus || s.grp === hot || (sel && sel.has(s.grp)) ? 1 : s.form.solo ? 0 : 0.78;
+      }
+      s.op += (target - s.op) * (1 - Math.exp(-dt * 8));
+      const vis = s.op > 0.015;
+      s.obj.visible = vis;
+      if (vis) { s.obj.material.opacity = s.op; if (s.kind === 'decal') s.obj.material.color.copy(thNow.deco); }
+    }
+
+    renderer.render(scene, camera);
+
+    /* keep the frame rate: first fewer pixels, then no shadows */
+    if (frames > 120 && emaMs > 24) { if (++slow > 90) { slow = 0; if (dprScale > 0.62) { dprScale *= 0.84; resize(); } else if (shadowsOn) { shadowsOn = false; renderer.shadowMap.enabled = false; key.castShadow = false; mat.needsUpdate = true; floor.material.needsUpdate = true; } } } else slow = 0;
+  }
+
+  // draw once so every program and texture is ready before the page shows
+  renderer.compile(scene, camera);
+  raf = requestAnimationFrame(frame);
+
+  const onVis = () => { running = !document.hidden && api.active; last = performance.now(); };
+  document.addEventListener('visibilitychange', onVis);
+
+  return Object.assign(api, {
+    active: true, n: N, tier,
+    setProgress(p) { pT = clamp(p, 0, S.length - 1); },
+    jump(p) { pT = pS = clamp(p, 0, S.length - 1); },
+    pointer(x, y, on) { ptr.x = x; ptr.y = y; ptr.on = on; },
+    select(key, set) { if (forms[key]) forms[key].sel = set && set.size ? set : null; },
+    hovered() { return lastHoverKey ? { key: lastHoverKey, grp: lastHoverGrp } : null; },
+    burst() { burst.v += 5.5; },
+    setLabels,
+    relayout(m) { if (m === mobile) return false; mobile = m; buildForms(); resize(); return true; },
+    resize,
+    setActive(on) { api.active = on; onVis(); },
+    stats() { const i = renderer.info, f = {}; for (const k in forms) f[k] = [forms[k].used, forms[k].spare, forms[k].lift]; return { ms: emaMs, calls: i.render.calls, tris: i.render.triangles, dpr: renderer.getPixelRatio(), w: W, h: H, shadows: shadowsOn, p: pS, frames, forms: f }; },
+    dispose() { cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onVis); renderer.dispose(); },
+  });
 }
