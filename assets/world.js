@@ -539,7 +539,7 @@ export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false,
       arc.items.forEach((it, i) => {
         it.vis = damp(it.vis, it.on ? 1 : 0, 10, dt);
         it.a = damp(it.a, i === S.arc || i === S.arcOpen ? 1 : 0, 9, dt);
-        const show = it.vis > 0.02 && (warm || (it.y + it.h > y0 && it.y < y1));
+        const show = warm || (it.vis > 0.02 && it.y + it.h > y0 && it.y < y1);
         it.m.visible = show;
         if (!show) return;
         const w = Math.max(0.14, ((it.u1 - it.u0) * A.w) / PX), h = clamp(it.hh * 0.36, 12, 24) / PX, d = Math.max(0.02, (it.d + it.a * 0.5) * it.vis);
@@ -559,8 +559,11 @@ export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false,
         stk.tr.scale.copy(stk.tl.scale); stk.tr.position.set((px + pw) / PX + 0.13, by + ph / PX * 0.21, 0.36);
       }
     }
-    warm = false;
-    renderer.render(scene, camera);
+    if (warm) {
+      const culled = [];
+      scene.traverse((o) => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
+      try { renderer.render(scene, camera); } finally { for (const o of culled) o.frustumCulled = true; warm = false; }
+    } else renderer.render(scene, camera);
     info.calls = renderer.info.render.calls; info.tris = renderer.info.render.triangles;
 
     // a device that cannot hold the frame rate gets fewer pixels, never fewer objects
