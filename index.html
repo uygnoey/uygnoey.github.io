@@ -1757,7 +1757,8 @@ function sync() {
 function goTo(k, instant) {
   k = clamp(k, 0, STOPS.length - 1);
   if (isFlat()) { secEls[STOPS[k].sec].scrollIntoView(); return; }
-  scrollTo({ top: Math.max(0, Math.round(anchors[k] - vh / 2)), behavior: instant ? 'auto' : 'smooth' });
+  // a far stop is reached in one cut: the stage turns the shape on screen straight into the new one
+  scrollTo({ top: Math.max(0, Math.round(anchors[k] - vh / 2)), behavior: instant || Math.abs(k - active) > 2 ? 'auto' : 'smooth' });
 }
 
 /* ---------- the stage ---------- */

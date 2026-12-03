@@ -651,6 +651,7 @@ export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false,
   resize();
 
   /* state */
+  let warp = null;
   let pT = 0, pS = 0, time = 0, last = performance.now(), running = true, intro = 0, raf = 0, frames = 0, emaMs = 16, slow = 0, lastHoverKey = '', lastHoverGrp = -1;
   const ptr = { x: 0, y: 0, on: false, px: 0, py: 0 }, burst = { p: 0, v: 0 }, ro = new THREE.Vector3(), rdv = new THREE.Vector3(), tmpC = new THREE.Color(), tmpC2 = new THREE.Color(), todayPos = [0, 0, 0];
   const api = { bg: '#0d3b32', theme: 'pine' };
@@ -668,6 +669,11 @@ export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false,
     return t;
   };
 
+  function startWarp(p) {
+    if (warp || Math.abs(p - pS) <= 1.6) return;
+    const from = clamp(Math.round(pS), 0, S.length - 1), to = clamp(Math.round(p), 0, S.length - 1);
+    if (from !== to) warp = { from, to, t: 0 };
+  }
   function frame(now) {
     raf = requestAnimationFrame(frame);
     if (!running && !force) { last = now; return; }
@@ -676,9 +682,18 @@ export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false,
     last = now; time += dt; frames++;
     emaMs += (dt * 1000 - emaMs) * 0.05;
     if (intro < 1) intro = Math.min(1, intro + dt / 2.6);
-    pS += (pT - pS) * (1 - Math.exp(-dt * 7.5));
-    if (Math.abs(pT - pS) < 0.0004) pS = pT;
-    const k = clamp(Math.floor(pS), 0, S.length - 1), k2 = Math.min(S.length - 1, k + 1), f = clamp(pS - k, 0, 1);
+    let k, k2, f;
+    if (warp) {
+      // a long jump: one move from the stop that was on screen to the stop at the end
+      warp.t = Math.min(1, warp.t + dt / 1.25);
+      k = warp.from; k2 = warp.to; f = warp.t;
+      if (warp.t >= 1) { pS = warp.to; warp = null; startWarp(pT); }
+    } else {
+      pS += (pT - pS) * (1 - Math.exp(-dt * 7.5));
+      if (Math.abs(pT - pS) < 0.0004) pS = pT;
+      k = clamp(Math.floor(pS), 0, S.length - 1); k2 = Math.min(S.length - 1, k + 1); f = clamp(pS - k, 0, 1);
+    }
+    const warping = k2 !== k + 1 && k2 !== k;
     const SA = S[k], SB = S[k2], A = SA.form, B = SB.form, same = A === B;
     const m = same ? 0 : smooth(0.2, 0.8, f), mc = smooth(0.03, 0.97, f), mcol = smooth(0.4, 0.6, f);
 
@@ -704,7 +719,7 @@ export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false,
     tmpC.copy(ta.bg); if (!sameTheme) tmpC.lerp(tb.bg, mcol);
     scene.background.copy(tmpC); scene.fog.color.copy(tmpC); hemi.groundColor.copy(tmpC);
     floor.material.opacity = sameTheme ? ta.shade : ta.shade + (tb.shade - ta.shade) * mcol;
-    const key2 = sameTheme ? k * 1000 : Math.round((k + mcol) * 1000);
+    const key2 = (warping ? 1e7 + k2 * 1e5 : 0) + (sameTheme ? k * 1000 : Math.round((k + mcol) * 1000));
     if (key2 !== bgKey) { bgKey = key2; api.bg = '#' + tmpC.getHexString(); }
     api.theme = (mcol < 0.5 ? ta : tb).name;
     const inkA = ta.ink, inkB = tb.ink;
@@ -847,8 +862,8 @@ export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false,
 
   return Object.assign(api, {
     active: true, n: N, tier,
-    setProgress(p) { pT = clamp(p, 0, S.length - 1); },
-    jump(p) { pT = pS = clamp(p, 0, S.length - 1); },
+    setProgress(p) { pT = clamp(p, 0, S.length - 1); startWarp(pT); },
+    jump(p) { warp = null; pT = pS = clamp(p, 0, S.length - 1); },
     pointer(x, y, on) { ptr.x = x; ptr.y = y; ptr.on = on; },
     select(key, set) { if (forms[key]) forms[key].sel = set && set.size ? set : null; },
     hovered() { return lastHoverKey ? { key: lastHoverKey, grp: lastHoverGrp } : null; },
