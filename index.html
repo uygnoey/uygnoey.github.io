@@ -837,7 +837,7 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
 .na-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.4vw,34px) clamp(18px,2.6vw,40px)}
 .na-list h4{font-size:16.5px;font-weight:700;line-height:1.4;padding-top:14px;border-top:1px solid var(--line-2)}
 .na-list p{margin-top:8px;font-size:14px;line-height:1.7;color:var(--fg-2)}
-.np-big{font-family:var(--f-display);font-weight:800;font-variation-settings:"wght" 820,"wdth" 125;font-size:clamp(54px,8vw,132px);line-height:.9;letter-spacing:-.03em;margin-top:14px;color:var(--accent)}
+.np-big{font-family:var(--f-display);font-weight:800;font-variation-settings:"wght" 820,"wdth" 112;font-size:clamp(30px,3.5vw,58px);line-height:1.02;letter-spacing:-.025em;margin-top:16px;color:var(--accent);text-wrap:balance}
 .np-cap{margin-top:14px;font-size:14px;line-height:1.65;color:var(--fg-2);max-width:30em}
 .np-table{width:100%;border-collapse:collapse;font-size:14px}
 .np-table th,.np-table td{text-align:left;padding:11px 0;border-bottom:1px solid var(--line);font-weight:400}
@@ -1266,7 +1266,7 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
 <li><strong>내보내기</strong> — 분석 · 제출용 데이터. 분석과 제출에 쓰는 데이터로 내보냅니다.</li>
 </ol>
 <ul>
-<li><strong>임상 원본 데이터 플랫폼</strong> · 설계 · 구현 · 시험 — 3인 팀의 구현 담당 — 가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 처리하는 플랫폼입니다. 형식이 제각각인 원본을 받아 개인정보를 비식별하고, 분석용으로 정리하고, CDISC SDTM 같은 국제 표준으로 바꿔 내보냅니다. 서버 · DB · API · 화면 · 시험까지 구현 — 화면 57개, API 215개 · 개인정보 탐지는 자동, 확정은 사람이 하는 비식별 흐름 · DB 테이블 · API 문서는 코드에서 자동 생성 · 정답 데이터와 대조한 2,899만 행(204파일) 불일치 0 · 운영 32만 행 점검에서 식별 정보 노출 0건 · 롱폼 필터 조회 28.8초 → 0.004초 (로컬 측정) AI로 개발하고 다른 AI로 검증했습니다. 만든 AI는 스스로 완료를 선언하지 못하고, 완료는 사람이 결정합니다.</li>
+<li><strong>임상 원본 데이터 플랫폼</strong> · 설계 · 구현 · 시험 — 3인 팀의 구현 담당 — 가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 처리하는 플랫폼입니다. 형식이 제각각인 원본을 받아 개인정보를 비식별하고, 분석용으로 정리하고, CDISC SDTM 같은 국제 표준으로 바꿔 내보냅니다. 서버 · DB · API · 화면 · 시험까지 구현 — 화면 57개, API 215개 · 개인정보 탐지는 자동, 확정은 사람이 하는 비식별 흐름 · DB 테이블 · API 문서는 코드에서 자동 생성 · 정답 데이터와 대조한 2,899만 행(204파일) 불일치 0 · 운영 32만 행 점검에서 식별 정보 노출 0건 · 롱폼 필터 조회 28.8초 → 0.004초 AI로 개발하고 다른 AI로 검증했습니다. 만든 AI는 스스로 완료를 선언하지 못하고, 완료는 사람이 결정합니다.</li>
 <li><strong>의학 용어 통합검색 MVP</strong> · Back-End 구현 — 한 달로 잡힌 의학 용어 통합검색 MVP를, 검색을 만들어 본 경험을 살려 11일에 끝내면서 한영 오타 변환까지 넣었습니다. 한 달 계획 → 11일 · 한영 오타 변환까지 포함</li>
 <li><strong>PubMed 전체 정형 파싱</strong> · Back-End 구현 — PubMed 전체를 분석에 쓸 수 있는 정형 데이터로 파싱했습니다. PubMed 전체 4,120만 건 · 파싱 오류 0</li>
 </ul>
@@ -1371,7 +1371,7 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
 <li><strong>Export</strong> — Data for analysis and submission. Exported as data ready for analysis and submission.</li>
 </ol>
 <ul>
-<li><strong>Clinical Source Data Platform</strong> · Design · build · test — the builder on a team of three — A platform that processes clinical source data for AI that runs virtual clinical trials. It takes source files in every shape, de-identifies personal information, arranges the data for analysis, and exports it converted to international standards such as CDISC SDTM. Built server, DB, API, UI and tests — 57 screens, 215 APIs · A de-identification flow where detection is automatic and a person confirms · DB table and API documents generated from the code · 28.99M rows (204 files) checked against answer data — 0 mismatches · 0 identifier exposures in a 320k-row production check · Long-format filter query 28.8 s → 0.004 s (measured locally) Built with AI and verified by a different AI. The AI that builds cannot declare its own work done — a person decides.</li>
+<li><strong>Clinical Source Data Platform</strong> · Design · build · test — the builder on a team of three — A platform that processes clinical source data for AI that runs virtual clinical trials. It takes source files in every shape, de-identifies personal information, arranges the data for analysis, and exports it converted to international standards such as CDISC SDTM. Built server, DB, API, UI and tests — 57 screens, 215 APIs · A de-identification flow where detection is automatic and a person confirms · DB table and API documents generated from the code · 28.99M rows (204 files) checked against answer data — 0 mismatches · 0 identifier exposures in a 320k-row production check · Long-format filter query 28.8 s → 0.004 s Built with AI and verified by a different AI. The AI that builds cannot declare its own work done — a person decides.</li>
 <li><strong>Medical-Term Unified Search MVP</strong> · Back-end build — A unified search MVP for medical terms, planned for a month and finished in 11 days by drawing on earlier search work — Korean/English keyboard-typo correction included. One-month plan → 11 days · Korean/English keyboard-typo correction included</li>
 <li><strong>Full PubMed Structured Parsing</strong> · Back-end build — Parsed all of PubMed into structured data that can be used for analysis. All 41.2M PubMed records · 0 parsing errors</li>
 </ul>
@@ -1852,7 +1852,7 @@ const DATA = {
     ],
     facts: [
       { k: 'E2E', v: { ko: '13라운드 · 6,289건 시험', en: '13 rounds · 6,289 test cases' }, d: { ko: '결함 83건 중 70건 수정', en: '70 of 83 defects fixed' } },
-      { k: 'Query speed', v: { ko: '28.8초 → 0.004초', en: '28.8 s → 0.004 s' }, d: { ko: '롱폼 필터 조회 7,200배 (로컬 측정)', en: 'Long-format filter query, 7,200× (measured locally)' } },
+      { k: 'Query speed', v: { ko: '28.8초 → 0.004초', en: '28.8 s → 0.004 s' }, d: { ko: '롱폼 필터 조회 · 같은 조건 전후 실측', en: 'Long-format filter query · measured before and after under the same conditions' } },
       { k: 'Search MVP', v: { ko: '한 달 계획 → 11일', en: 'One-month plan → 11 days' }, d: { ko: '의학 용어 통합검색 · 한영 오타 변환까지', en: 'Medical-term unified search, with Korean/English keyboard-typo correction' } },
       { k: 'PubMed', v: { ko: '4,120만 건 정형 파싱', en: '41.2M records parsed' }, d: { ko: 'PubMed 전체 · 파싱 오류 0', en: 'All of PubMed · 0 parsing errors' } }
     ],
@@ -1863,8 +1863,8 @@ const DATA = {
                 en: 'A platform that processes clinical source data for AI that runs virtual clinical trials. It takes source files in every shape, de-identifies personal information, arranges the data for analysis, and exports it converted to international standards such as CDISC SDTM.' },
         did: { ko: ['서버 · DB · API · 화면 · 시험까지 구현 — 화면 57개, API 215개', '개인정보 탐지는 자동, 확정은 사람이 하는 비식별 흐름', 'DB 테이블 · API 문서는 코드에서 자동 생성'],
                en: ['Built server, DB, API, UI and tests — 57 screens, 215 APIs', 'A de-identification flow where detection is automatic and a person confirms', 'DB table and API documents generated from the code'] },
-        results: { ko: ['정답 데이터와 대조한 2,899만 행(204파일) 불일치 0', '운영 32만 행 점검에서 식별 정보 노출 0건', '롱폼 필터 조회 28.8초 → 0.004초 (로컬 측정)'],
-                   en: ['28.99M rows (204 files) checked against answer data — 0 mismatches', '0 identifier exposures in a 320k-row production check', 'Long-format filter query 28.8 s → 0.004 s (measured locally)'] },
+        results: { ko: ['정답 데이터와 대조한 2,899만 행(204파일) 불일치 0', '운영 32만 행 점검에서 식별 정보 노출 0건', '롱폼 필터 조회 28.8초 → 0.004초'],
+                   en: ['28.99M rows (204 files) checked against answer data — 0 mismatches', '0 identifier exposures in a 320k-row production check', 'Long-format filter query 28.8 s → 0.004 s'] },
         ai: { ko: 'AI로 개발하고 다른 AI로 검증했습니다. 만든 AI는 스스로 완료를 선언하지 못하고, 완료는 사람이 결정합니다.', en: 'Built with AI and verified by a different AI. The AI that builds cannot declare its own work done — a person decides.' },
         tags: ['CDISC SDTM', 'PII', 'Server · DB · API · UI', 'E2E'] },
       { title: { ko: '의학 용어 통합검색 MVP', en: 'Medical-Term Unified Search MVP' }, tag: { ko: '검색', en: 'Search' },
@@ -1899,13 +1899,13 @@ const DATA = {
       ]
     },
     perf: {
-      big: '7,200×',
-      cap: { ko: '롱폼 필터 조회 28.8초 → 0.004초. 느린 조회를 찾아 하나씩 줄였습니다 (로컬 측정).', en: 'Long-format filter query: 28.8 s → 0.004 s. Slow queries were found and cut one by one (measured locally).' },
+      big: { ko: '28.8초 → 0.004초', en: '28.8 s → 0.004 s' },
+      cap: { ko: '롱폼 필터 조회입니다. 느린 조회를 찾아 하나씩 줄였습니다. 같은 조건에서 고치기 전과 뒤를 잰 값이고, 값 검색만 로컬 측정입니다.', en: 'The long-format filter query. Slow queries were found and cut one by one. Figures were measured before and after under the same conditions; only the value search was measured locally.' },
       rows: [
         [{ ko: '롱폼 필터 조회', en: 'Long-format filter query' }, 28.8, 0.004],
         [{ ko: '대용량 후보 계산', en: 'Large-volume candidate calculation' }, 54, 0.04],
         [{ ko: '데이터셋 목록 API', en: 'Dataset list API' }, 2.5, 0.007],
-        [{ ko: '값 검색', en: 'Value search' }, 21.5, 0.06],
+        [{ ko: '값 검색 (로컬 측정)', en: 'Value search (measured locally)' }, 21.5, 0.06],
         [{ ko: '키 32회 확정', en: 'Confirming keys 32 times' }, 120.8, 2.7],
         [{ ko: '900만 번째 행 조회', en: 'Reading the 9-millionth row' }, 19.4, 0.9],
         [{ ko: '환자키 조회', en: 'Patient-key lookup' }, 4.4, 0.35]
@@ -2021,8 +2021,8 @@ const DATA = {
       contrib: { ko: '3인 팀의 구현 담당 — 설계 · 구현 · 시험', en: 'The builder on a team of three — design · build · test' },
       tasks: { ko: ['서버 · DB · API · 화면 · 시험까지 구현 (화면 57개 · API 215개)', '개인정보 탐지는 자동, 확정은 사람이 하는 비식별 흐름', 'AI로 개발하고 다른 AI로 검증 — 지시서 → 구현 → 독립 검증 → E2E'],
                en: ['Built server, DB, API, UI and tests (57 screens · 215 APIs)', 'A de-identification flow where detection is automatic and a person confirms', 'Built with AI and verified by a different AI — brief → build → independent check → E2E'] },
-      results: { ko: ['정답 데이터와 대조한 2,899만 행(204파일) 불일치 0', '운영 32만 행 점검에서 식별 정보 노출 0건', 'E2E 13라운드 6,289건 시험 · 결함 83건 중 70건 수정, 이슈 34건 → 0건', '롱폼 필터 조회 28.8초 → 0.004초 (로컬 측정)'],
-                 en: ['28.99M rows (204 files) checked against answer data — 0 mismatches', '0 identifier exposures in a 320k-row production check', '6,289 E2E test cases over 13 rounds · 70 of 83 defects fixed, issues 34 → 0', 'Long-format filter query 28.8 s → 0.004 s (measured locally)'] },
+      results: { ko: ['정답 데이터와 대조한 2,899만 행(204파일) 불일치 0', '운영 32만 행 점검에서 식별 정보 노출 0건', 'E2E 13라운드 6,289건 시험 · 결함 83건 중 70건 수정, 이슈 34건 → 0건', '롱폼 필터 조회 28.8초 → 0.004초'],
+                 en: ['28.99M rows (204 files) checked against answer data — 0 mismatches', '0 identifier exposures in a 320k-row production check', '6,289 E2E test cases over 13 rounds · 70 of 83 defects fixed, issues 34 → 0', 'Long-format filter query 28.8 s → 0.004 s'] },
       tools: ['Claude Code', 'Codex', 'MCP'] },
     { title: { ko: '의학 용어 통합검색 MVP', en: 'Medical-Term Unified Search MVP' }, co: 'oprimed', period: '2026', tag: { ko: '검색', en: 'Search' },
       desc: { ko: '한 달로 잡힌 의학 용어 통합검색 MVP를, 검색을 만들어 본 경험을 살려 11일에 끝내면서 한영 오타 변환까지 넣었습니다.',
@@ -2286,7 +2286,7 @@ function renderAll() {
     </div>
     <ul class="na-list">${A.items.map((x) => `<li><h4>${esc(L(x.h))}</h4><p>${esc(L(x.p))}</p></li>`).join('')}</ul>`;
   $('#nowPerf').innerHTML = `
-    <div class="np-head"><h3 class="now-h">${esc(t('now.h.perf'))}</h3><p class="np-big">${esc(PF.big)}</p><p class="np-cap">${esc(L(PF.cap))}</p></div>
+    <div class="np-head"><h3 class="now-h">${esc(t('now.h.perf'))}</h3><p class="np-big">${esc(L(PF.big))}</p><p class="np-cap">${esc(L(PF.cap))}</p></div>
     <table class="np-table"><thead><tr><th scope="col">${esc(t('now.perf.c1'))}</th><th scope="col">${esc(t('now.perf.c2'))}</th><th scope="col">${esc(t('now.perf.c3'))}</th></tr></thead>
       <tbody>${PF.rows.map(([n, a, b]) => `<tr><th scope="row">${esc(L(n))}</th><td>${a}${esc(unit)}</td><td>${b}${esc(unit)}</td></tr>`).join('')}</tbody></table>`;
 
