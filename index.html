@@ -2816,6 +2816,7 @@ function worldData() {
     lab: DATA.lab.map((l) => l.title),
     projects: DATA.projects.length,
     periods: DATA.projects.map((p) => p.period || ''),
+    pl: DATA.projects.map((p) => (p.pl ? 1 : 0)),
     titles: $$('.sec-title').map(titleSegs)
   };
 }
@@ -2879,7 +2880,7 @@ function setupWorld() {
     const list = $('#arcList'), as = $('#archive');
     if (shown(list) && as) {
       const lr = pr(list), x = lr[0] + lr[2] + 56, right = pr(as)[0] + as.offsetWidth - parseFloat(getComputedStyle(as).paddingRight);
-      A.arc = { x, w: right - x, top: lr[1], bottom: lr[1] + lr[3], rows: $$('.arc-row', list).map((r) => { const b = pr(r), hd = $('.arc-head', r); return [b[1], b[3], b[3] > 1 ? 1 : 0, hd ? hd.offsetHeight : b[3]]; }) };
+      A.arc = { x, w: right - x - 30, top: lr[1], bottom: lr[1] + lr[3], rows: $$('.arc-row', list).map((r) => { const b = pr(r), hd = $('.arc-head', r); return [b[1], b[3], b[3] > 1 ? 1 : 0, hd ? hd.offsetHeight : b[3]]; }) };
     }
     // the at sign of the address: the ink box of that one character
     const atc = $('#mailBig .at-ch');

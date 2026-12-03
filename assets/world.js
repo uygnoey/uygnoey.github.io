@@ -12,7 +12,7 @@ const expoOut = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp(t, 0, 1)));
 const rnd = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
 const PX = 100, FOV = (40 * Math.PI) / 180, PLATE = 0.1;
 const FONT = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/fonts/helvetiker_bold.typeface.json';
-const KERN = { YA: -110, AY: -110, AV: -80, VA: -80, AT: -90, TA: -90, LT: -90, LY: -110, LV: -110, AW: -60, WA: -60, PA: -100, FA: -80, YO: -70, OY: -70, TO: -40, OT: -40, RY: -40, RT: -20, AC: -30, AG: -30, AO: -30, AU: -30 };
+const KERN = { YA: -90, AY: -90, AV: -80, VA: -80, AT: -90, TA: -90, LT: -90, LY: -110, LV: -110, AW: -60, WA: -60, PA: -100, FA: -80, YO: -70, OY: -70, TO: -40, OT: -40, RY: -40, RT: -20, AC: -30, AG: -30, AO: -30, AU: -30 };
 
 export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false, data = {} }) {
   const low = tier === 'low', high = tier === 'high';
@@ -375,7 +375,7 @@ export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false,
     const known = T.filter(Boolean), t0 = known.length ? Math.min(...known.map((q) => q[0])) : 0, t1 = known.length ? Math.max(...known.map((q) => q[1])) : 1, len = Math.max(1, t1 - t0);
     for (let i = 0; i < n; i++) {
       const m = mesh(geo, M.clay, true, true); arc.g.add(m);
-      arc.items.push({ m, u0: T[i] ? (T[i][0] - t0) / len : 0, u1: T[i] ? (T[i][1] - t0) / len : 0.04, d: 0.26 + R() * 0.3, a: 0, vis: 0, y: 0, h: 0, hh: 0, on: 0 });
+      arc.items.push({ m, u0: T[i] ? (T[i][0] - t0) / len : 0, u1: T[i] ? (T[i][1] - t0) / len : 0.04, d: 0.26 + R() * 0.3, pl: (data.pl || [])[i] ? 1 : 0, a: 0, vis: 0, y: 0, h: 0, hh: 0, on: 0 });
     }
     // a thin line for every January, a taller one where the label stands
     const y0 = Math.ceil(t0 / 12), y1 = Math.floor(t1 / 12);
@@ -544,7 +544,7 @@ export async function createWorld({ THREE, canvas, tier = 'mid', mobile = false,
         if (!show) return;
         const w = Math.max(0.14, ((it.u1 - it.u0) * A.w) / PX), h = clamp(it.hh * 0.36, 12, 24) / PX, d = Math.max(0.02, (it.d + it.a * 0.5) * it.vis);
         it.m.scale.set(w, h, d); it.m.position.set((A.x + it.u0 * A.w) / PX + w / 2, -(it.y + it.hh / 2) / PX, d / 2);
-        it.m.material = it.a > 0.4 ? M.blue : M.clay;
+        it.m.material = it.a > 0.4 ? M.ink : it.pl ? M.blue : M.clay;
       });
     }
     if (stk.items) {
