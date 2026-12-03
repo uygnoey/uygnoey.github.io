@@ -6,7 +6,7 @@
 - GitHub: https://github.com/uygnoey
 - Career document (Notion): https://yeongyucareer.notion.site/info
 - Email: mail@yeongyu.me
-- Updated: 2026-12-03
+- Updated: 2026-12-04
 
 ## Quick facts
 - Role: Full-Stack Engineer (Java · Spring Boot first; also Kotlin, Go, Python, TypeScript)

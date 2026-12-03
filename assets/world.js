@@ -126,8 +126,8 @@ const KEYS = [
   [4.90, 0.0, 5.8, 0.0, -0.6, 0.00, 48],
   [5.10, 0.0, 6.4, 0.0, -0.4, 0.00, 46],
   [5.90, 0.0, 6.8, 0.0, 0.2, 0.00, 46],
-  [6.10, 0.0, 5.2, 0.0, 0.0, 0.00, 52],
-  [6.90, 0.0, 5.2, 0.0, 0.0, 0.00, 52],
+  [6.10, 0.0, 5.2, 0.0, 0.0, 0.40, 52],
+  [6.90, 0.0, 5.2, 0.0, 0.0, 0.40, 52],
   [7.10, 0.0, 6.2, 0.0, -1.0, 0.00, 48],
   [7.90, 0.0, 6.0, 0.0, -0.8, 0.00, 46],
   [8.10, 0.0, 5.4, 0.0, 0.2, 0.00, 42],
@@ -692,7 +692,7 @@ void main(){
 
   /* ------------------------------------------------------------ S4 · one sculpture per project, on the side the card leaves free */
   const modules = [];
-  let placeModules = () => {};
+  let placeModules = () => {}, modK = 1;
   {
     const mSmooth = metalMat([0.6, 0.62, 0.66], 0.24, 1.0, { defines: { SMOOTH: 1 } });
     const mFacet = metalMat([0.58, 0.6, 0.64], 0.28, 1.0);
@@ -761,68 +761,118 @@ void main(){
     });
     placeModules = (us) => modules.forEach((m, k) => {
       const z = us && us[k] != null ? camZ(us[k]) - 17 : zS[4] - 34 - k * ((LEN[4] - 50) / modules.length);
-      m.position.set((k % 2 ? -1 : 1) * (mobile ? 0 : 7.6), 0, z);
+      // the free side of the card is centred near 77% (or 23%) of the width; 17 is the distance at which the card is centred
+      const asp = (canvas.clientWidth || innerWidth) / Math.max(1, canvas.clientHeight || innerHeight);
+      modK = mobile ? 1 : clamp(asp / 1.6, 0.74, 1);
+      m.position.set((k % 2 ? -1 : 1) * (mobile ? 0 : clamp(4.3 * asp, 4.6, 7.6)), 0, z); m.scale.setScalar(modK);
     });
     placeModules(null);
   }
 
-  /* ------------------------------------------------------------ S5 · lab constellation */
+  /* ------------------------------------------------------------ S5 · lab: one satellite per project along the aisle, inside a wider constellation */
+  let placeLab = null;
+  const labU = { uLab: { value: -1 }, uLabK: { value: 0 } };
   {
-    const r = rng(41), n = 120, main = Math.max(1, (D.lab || []).length || 9);
+    const r = rng(41), n = 120, main = Math.min(16, Math.max(1, (D.lab || []).length || 9));
     const P = [], cz = zS[5] - LEN[5] * 0.5;
     for (let i = 0; i < n; i++) {
-      const isMain = i < main;
-      const a = r() * TAU, rad = isMain ? 5 + r() * 9 : 4 + r() * 20;
-      P.push([Math.cos(a) * rad * 1.15, 7.5 + (r() - 0.5) * (isMain ? 9 : 15), cz + (r() - 0.5) * (LEN[5] - 30), isMain ? 0.42 + r() * 0.3 : 0.07 + r() * 0.12]);
+      const a = r() * TAU, rad = 7 + r() * 19;
+      P.push(i < main
+        ? [(i % 2 ? 0.85 : -0.85), i % 2 ? 4.7 + r() * 0.5 : 8.1 + r() * 0.5, zS[5] - 20 - (i / main) * (LEN[5] - 40), 0.44 + r() * 0.16]
+        : [Math.cos(a) * rad * 1.15, 7.5 + (r() - 0.5) * 15, cz + (r() - 0.5) * (LEN[5] - 30), 0.07 + r() * 0.12]);
     }
-    const A = new Float32Array(n * 4); P.forEach((p, i) => A.set(p, i * 4));
-    const g = instanced(THREE, new THREE.IcosahedronGeometry(1, 2), n, { aN: { array: A, size: 4 } });
-    const nodes = new THREE.Mesh(g, mat({ light: true,
-      vs: `attribute vec4 aN; varying vec3 vW; varying float vS; varying vec3 vNo;
-void main(){ float s = aN.w * (1.0 + 0.08 * sin(uTime * 1.3 + aN.x)); vec4 w = modelMatrix * vec4(position * s + aN.xyz, 1.0); vW = w.xyz; vS = aN.w; vNo = position; gl_Position = projectionMatrix * viewMatrix * w; }`,
-      fs: `varying vec3 vW; varying float vS; varying vec3 vNo;
+    const A = new Float32Array(n * 4), I = new Float32Array(n);
+    P.forEach((p, i) => { A.set(p, i * 4); I[i] = i < main ? i : -9; });
+    const g = instanced(THREE, new THREE.IcosahedronGeometry(1, 3), n, { aN: { array: A, size: 4 }, aI: { array: I, size: 1 } });
+    const nodes = new THREE.Mesh(g, mat({ light: true, uniforms: labU,
+      vs: `attribute vec4 aN; attribute float aI; uniform float uLab; uniform float uLabK;
+varying vec3 vW; varying float vS; varying vec3 vNo; varying float vOn;
+void main(){
+  vOn = exp(-pow(aI - uLab, 2.0) * 6.0) * uLabK;
+  float s = aN.w * (1.0 + 0.08 * sin(uTime * 1.3 + aN.x) + vOn * 0.4);
+  vec4 w = modelMatrix * vec4(position * s + aN.xyz, 1.0); vW = w.xyz; vS = aN.w; vNo = position;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`,
+      fs: `varying vec3 vW; varying float vS; varying vec3 vNo; varying float vOn;
 void main(){ vec3 N = normalize(vNo); vec3 V = normalize(cameraPosition - vW);
-  vec3 c = shade(vW, N, vec3(0.5, 0.55, 0.5), 0.25, 1.0) + mix(MINT, LIME, step(0.3, vS)) * (pow(1.0 - max(dot(N, V), 0.0), 2.0) * 1.8 + step(vS, 0.2) * 1.5);
+  float fr = pow(1.0 - max(dot(N, V), 0.0), 2.0);
+  vec3 c = shade(vW, N, vec3(0.5, 0.55, 0.5), 0.25, 1.0) + mix(MINT, LIME, max(step(0.3, vS), vOn)) * (fr * (1.5 + vOn * 3.2) + step(vS, 0.2) * 1.2 + vOn * 0.45);
   c = mix(c, uFogColor, fogAmt(length(vW - cameraPosition), 1.0)); gl_FragColor = vec4(c, 1.0); }` }));
     track(nodes, 4.5, 6.5);
-    const seg = [];
-    for (let i = 0; i < n; i++) {
-      const near = P.map((p, j) => [Math.hypot(p[0] - P[i][0], p[1] - P[i][1], p[2] - P[i][2]), j]).filter((x) => x[1] !== i).sort((a, b) => a[0] - b[0]).slice(0, i < main ? 4 : 1);
-      near.forEach(([, j]) => { seg.push(P[i][0], P[i][1], P[i][2], P[j][0], P[j][1], P[j][2]); });
-    }
-    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(seg), 3));
+    // every node is tied to its nearest neighbours; the ties are redrawn when the page moves the satellites
+    const ties = P.map((_, i) => (i < main ? 4 : 1)), seg = new Float32Array(ties.reduce((a, b) => a + b, 0) * 6);
+    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(seg, 3));
+    const tie = () => {
+      let o = 0;
+      for (let i = 0; i < n; i++) {
+        const near = P.map((p, j) => [Math.hypot(p[0] - P[i][0], p[1] - P[i][1], p[2] - P[i][2]), j]).filter((x) => x[1] !== i).sort((a, b) => a[0] - b[0]).slice(0, ties[i]);
+        near.forEach(([, j]) => { seg.set([P[i][0], P[i][1], P[i][2], P[j][0], P[j][1], P[j][2]], o); o += 6; });
+      }
+      lg.attributes.position.needsUpdate = true;
+    };
+    tie();
     const lines = new THREE.LineSegments(lg, mat(Object.assign({
       vs: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
       fs: `varying vec3 vW; void main(){ float d = length(vW - cameraPosition);
   float run = 0.5 + 0.5 * sin(vW.z * 0.6 + vW.y * 0.4 - uTime * 2.0);
-  gl_FragColor = vec4(mix(MINT, LIME, run) * (0.10 + run * 0.22) * (1.0 - fogAmt(d, 0.8)), 1.0); }` }, addOpts)));
+  gl_FragColor = vec4(mix(MINT, LIME, run) * (0.07 + run * 0.16) * (1.0 - fogAmt(d, 0.8)), 1.0); }` }, addOpts)));
     track(lines, 4.5, 6.5);
+    // list: [u, side] per card. A satellite hangs just off the flight line, on the side of its card
+    placeLab = (list) => {
+      for (let k = 0; k < Math.min(main, list.length); k++) {
+        const side = list[k][1] || (k % 2 ? 1 : -1);
+        P[k][0] = side * 0.85; P[k][1] = side > 0 ? 4.8 : 8.2; P[k][2] = camZ(list[k][0]) - 15;
+        A.set(P[k], k * 4);
+      }
+      g.attributes.aN.needsUpdate = true; tie();
+    };
   }
 
   /* ------------------------------------------------------------ S6 · archive: a tunnel of records */
   const arcN = Math.max(1, D.projects || 31);
-  const arcU = { uActive: { value: -1 }, uOn: { value: 1 } };
+  const arcU = { uActive: { value: -1 }, uOpen: { value: -1 }, uOpenK: { value: 0 }, uOpenAt: { value: new THREE.Vector3(mobile ? 0 : 1.0, 0.1, 8.6) },
+    uCamR: { value: new THREE.Vector3(1, 0, 0) }, uCamU: { value: new THREE.Vector3(0, 1, 0) }, uCamF: { value: new THREE.Vector3(0, 0, -1) }, tArc: { value: null } };
   {
-    const A = new Float32Array(arcN * 4), I = new Float32Array(arcN);
-    for (let i = 0; i < arcN; i++) { A.set([(i / arcN) * TAU * 3.25, 9.2, zS[6] - 16 - (i / arcN) * (LEN[6] - 30), 0], i * 4); I[i] = i; }
-    const g = instanced(THREE, new THREE.BoxGeometry(3.3, 4.5, 0.12), arcN, { aA: { array: A, size: 4 }, aIdx: { array: I, size: 1 } });
+    const periods = D.periods || [];
+    const rowH = Math.max(32, Math.min(64, Math.floor(4096 / arcN)));
+    const at = textAtlas(THREE, Array.from({ length: arcN }, (_, i) => String(i + 1).padStart(2, '0') + '  ' + String(periods[i] || '')),
+      { font: `700 ${Math.round(rowH * 0.56)}px "JetBrains Mono", Archivo, monospace`, rowH, width: 640, pad: 10, maxAniso });
+    arcU.tArc.value = at.tex;
+    const A = new Float32Array(arcN * 4), I = new Float32Array(arcN), UV = new Float32Array(arcN * 4);
+    for (let i = 0; i < arcN; i++) {
+      A.set([(i / arcN) * TAU * 3.25, 9.2, zS[6] - 16 - (i / arcN) * (LEN[6] - 30), 0], i * 4); I[i] = i;
+      UV.set([at.rows[i].u1, at.rows[i].v0, at.rows[i].v1, at.rows[i].aspect], i * 4);
+    }
+    const g = instanced(THREE, new THREE.BoxGeometry(3.3, 4.5, 0.12), arcN, { aA: { array: A, size: 4 }, aIdx: { array: I, size: 1 }, aUv: { array: UV, size: 4 } });
     const slabs = new THREE.Mesh(g, mat({ light: true, uniforms: arcU,
-      vs: `attribute vec4 aA; attribute float aIdx; varying vec3 vW; varying vec3 vO; varying float vIdx;
+      vs: `attribute vec4 aA; attribute float aIdx; attribute vec4 aUv;
+uniform float uOpen; uniform float uOpenK; uniform vec3 uOpenAt; uniform vec3 uCamR; uniform vec3 uCamU; uniform vec3 uCamF;
+varying vec3 vW; varying vec3 vO; varying float vIdx; varying vec4 vUvR; varying float vSel;
 void main(){
   float a = aA.x + uTime * 0.04;
   vec3 c = vec3(cos(a) * aA.y, 5.6 + sin(a) * aA.y * 0.62, aA.z);
   mat3 R = rotAxis(vec3(0.0, 0.0, 1.0), a + 1.5708) * rotAxis(vec3(1.0, 0.0, 0.0), 0.25 * sin(uTime * 0.5 + aIdx));
-  vec4 w = modelMatrix * vec4(R * position + c, 1.0); vW = w.xyz; vO = position; vIdx = aIdx;
+  // the record that is open in the list leaves the tunnel and turns to face the reader
+  float sel = (1.0 - step(0.5, abs(aIdx - uOpen))) * uOpenK;
+  float e = sel * sel * (3.0 - 2.0 * sel);
+  mat3 Rc = mat3(uCamR, uCamU, -uCamF) * rotAxis(vec3(0.0, 1.0, 0.0), -0.36 + 0.1 * sin(uTime * 0.7));
+  vec3 held = cameraPosition + uCamR * uOpenAt.x + uCamU * uOpenAt.y + uCamF * uOpenAt.z;
+  vec4 w = modelMatrix * vec4(mix(R * position, Rc * position, e) + mix(c, held, e), 1.0);
+  vW = w.xyz; vO = position; vIdx = aIdx; vUvR = aUv; vSel = e;
   gl_Position = projectionMatrix * viewMatrix * w;
 }`,
-      fs: `uniform float uActive; varying vec3 vW; varying vec3 vO; varying float vIdx;
+      fs: `uniform float uActive; uniform sampler2D tArc; varying vec3 vW; varying vec3 vO; varying float vIdx; varying vec4 vUvR; varying float vSel;
 void main(){
   vec3 N = normalize(cross(dFdx(vW), dFdy(vW)));
   vec3 c = shade(vW, N, vec3(0.42, 0.44, 0.48), 0.4, 0.9);
-  float rowL = step(0.72, fract(vO.y * 2.6 + 0.2)) * step(abs(vO.x), 1.25) * step(abs(vO.y), 1.9);
+  float rowL = step(0.72, fract(vO.y * 2.6 + 0.2)) * step(abs(vO.x), 1.25) * step(-1.9, vO.y) * step(vO.y, 0.95);
   float edge = step(1.56, abs(vO.x)) + step(2.16, abs(vO.y));
-  float on = exp(-pow(vIdx - uActive, 2.0) * 0.6);
-  c += mix(MINT, LIME, on) * (rowL * 0.22 + edge * 0.9) * (0.5 + on * 2.5);
+  float on = max(exp(-pow(vIdx - uActive, 2.0) * 0.6), vSel * 0.36);
+  // the record's number and period, on the front face
+  vec2 tp = vec2((vO.x + 1.3) / (0.34 * vUvR.w), (vO.y - 1.4) / 0.34);
+  float inside = step(0.0, tp.x) * step(tp.x, 1.0) * step(0.0, tp.y) * step(tp.y, 1.0) * step(0.05, vO.z);
+  float ink = texture2D(tArc, vec2(clamp(tp.x, 0.0, 1.0) * vUvR.x, mix(vUvR.y, vUvR.z, clamp(tp.y, 0.0, 1.0)))).r * inside;
+  c += mix(MINT, LIME, on) * (rowL * 0.2 + edge * 0.8 + ink * 1.5) * (0.42 + on * 2.6);
   c = mix(c, uFogColor, fogAmt(length(vW - cameraPosition), 1.0));
   gl_FragColor = vec4(c, 1.0);
 }` }));
@@ -836,18 +886,135 @@ void main(){
     const nring = new THREE.Mesh(new THREE.TorusGeometry(9.05, 0.07, 6, 200), neonMat([0.78, 1.0, 0.24], 2.6));
     const disc = new THREE.Mesh(new THREE.CircleGeometry(9.0, 96), mat(Object.assign({ noise: true, side: THREE.DoubleSide,
       vs: `varying vec3 vW; varying vec2 vP; void main(){ vP = position.xy; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-      fs: `varying vec3 vW; varying vec2 vP;
+      uniforms: { uDim: { value: 1 } },
+      fs: `uniform float uDim; varying vec3 vW; varying vec2 vP;
 void main(){
   float r = length(vP) / 9.0, a = atan(vP.y, vP.x);
   float sw = snoise(vec3(cos(a) * 1.6 + r * 3.0, sin(a) * 1.6, r * 5.0 - uTime * 0.55));
   float spokes = pow(0.5 + 0.5 * sin(a * 24.0 + r * 9.0 - uTime * 1.4), 6.0);
   vec3 c = mix(MINT, LIME, 0.5 + 0.5 * sw) * (pow(r, 6.0) * 0.55 * (0.6 + 0.6 * sw) + spokes * 0.05 * r * r);
-  c *= 1.0 - fogAmt(length(vW - cameraPosition), 0.5);
+  c *= (1.0 - fogAmt(length(vW - cameraPosition), 0.5)) * uDim;
   gl_FragColor = vec4(c, 1.0);
 }` }, addOpts)));
     [ring, nring, disc].forEach((o) => { o.frustumCulled = false; portal.add(o); });
     portal.userData = { ring, nring, disc };
   }
+
+  /* ------------------------------------------------------------ S7 · stack: the page runs the physics, the chips are drawn here.
+     They have a layer and a camera of their own, in which 100 CSS px is one unit, so a chip sits exactly where the page says it is. */
+  const CHIP_FOV = 40, CHIP_PX = 100;
+  const chipScene = new THREE.Scene(), chipCam = new THREE.PerspectiveCamera(CHIP_FOV, 1, 1, 100);
+  const chipU = { uPit: { value: new THREE.Vector4(0, 0, 1 / CHIP_PX, 0) }, tMap: { value: null },
+    uPL: { value: new THREE.Vector3(0, 0, 3) }, uPLCol: { value: new THREE.Color(0.8, 1.1, 0.45) } };
+  const stk = { n: 0, on: false, fresh: true, feed: null, buf: null, prev: null, rest: null, A: null, T: null, rect: [0, 0, 1, 1], frame: [] };
+  const buildStack = (items, feed) => {
+    if (stk.n) return stk.buf;
+    if (!items || !items.length || typeof feed !== 'function') return null;
+    const n = items.length, seg = tier === 'low' ? 7 : 12;
+    // a stadium outline, extruded with a chamfer. Every vertex is stored relative to the centre of its own end cap, so one mesh fits any length
+    const ring = [];
+    for (let h = 0; h < 2; h++) for (let i = 0; i <= seg; i++) { const a = (h ? 0.5 : -0.5) * Math.PI + (i / seg) * Math.PI; ring.push([Math.cos(a), Math.sin(a), h ? -1 : 1]); }
+    const R = ring.length, pos = [], side = [], idx = [];
+    [[1, 0.84], [0.68, 1], [-0.68, 1], [-1, 0.84]].forEach(([z, k]) => ring.forEach(([x, y, sd]) => { pos.push(x * k, y * k, z); side.push(sd); }));
+    for (let l = 0; l < 3; l++) for (let j = 0; j < R; j++) { const a = l * R + j, b = l * R + ((j + 1) % R), c = a + R, d = b + R; idx.push(a, c, b, b, c, d); }
+    const cf = pos.length / 3; pos.push(0, 0, 1, 0, 0, -1); side.push(1, 1);
+    for (let j = 0; j < R; j++) { const j1 = (j + 1) % R; idx.push(cf, j, j1, cf + 1, 3 * R + j1, 3 * R + j); }
+    const base = new THREE.BufferGeometry();
+    base.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+    base.setAttribute('aSide', new THREE.BufferAttribute(new Float32Array(side), 1));
+    base.setIndex(idx);
+    const rowH = Math.max(40, Math.min(96, Math.floor(4096 / n))), fpx = Math.round(rowH * 0.62);
+    const at = textAtlas(THREE, items.map((it) => String(it.text)), { font: `700 ${fpx}px Archivo, "Noto Sans KR", sans-serif`, rowH, width: 1024, pad: 12, maxAniso });
+    chipU.tMap.value = at.tex;
+    const A = new Float32Array(n * 4), T = new Float32Array(n * 4), UV = new Float32Array(n * 3), LS = new Float32Array(n * 2), rr = rng(77);
+    stk.rest = new Float32Array(n * 2);
+    items.forEach((it, i) => {
+      A.set([0, -9999, 0, it.lv === 1 ? 1 : it.lv === 2 ? 2 : 0], i * 4);
+      stk.rest[i * 2] = (rr() - 0.5) * 0.16; stk.rest[i * 2 + 1] = (rr() - 0.5) * 0.2;
+      T.set([it.w / 2, it.h / 2, stk.rest[i * 2], stk.rest[i * 2 + 1]], i * 4);
+      const row = at.rows[i], lh = (it.fs || it.h * 0.45) * (rowH / fpx);
+      UV.set([row.u1, row.v0, row.v1], i * 3);
+      LS.set([Math.min(lh * row.aspect * 0.5, it.w / 2 - it.h * 0.1), lh * 0.5], i * 2);
+    });
+    stk.A = new THREE.InstancedBufferAttribute(A, 4); stk.T = new THREE.InstancedBufferAttribute(T, 4);
+    stk.A.setUsage(THREE.DynamicDrawUsage); stk.T.setUsage(THREE.DynamicDrawUsage);
+    const PLACE = `
+  p = rotAxis(vec3(0.0, 0.0, 1.0), -aChip.z) * (rotAxis(vec3(1.0, 0.0, 0.0), aDim.z) * (rotAxis(vec3(0.0, 1.0, 0.0), aDim.w) * p));
+  vec3 w = (vec3(uPit.x + aChip.x, uPit.y - aChip.y, 0.0) + p) * uPit.z;
+  gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);`;
+    const body = new THREE.Mesh(instanced(THREE, base, n, { aChip: stk.A, aDim: stk.T }), mat({ light: true, uniforms: chipU,
+      vs: `attribute float aSide; attribute vec4 aChip; attribute vec4 aDim; uniform vec4 uPit; varying vec3 vW; varying float vLv; varying float vZ;
+void main(){
+  float r = aDim.y;
+  vec3 p = vec3(aSide * (aDim.x - r) + position.x * r, position.y * r, position.z * r * 0.5);${PLACE}
+  vW = w; vLv = aChip.w; vZ = position.z;
+}`,
+      fs: `varying vec3 vW; varying float vLv; varying float vZ;
+void main(){
+  vec3 N = normalize(cross(dFdx(vW), dFdy(vW)));
+  float l1 = step(0.5, vLv) * step(vLv, 1.5), l2 = step(1.5, vLv);
+  vec3 alb = mix(mix(vec3(0.085, 0.092, 0.105), vec3(0.86, 0.85, 0.8), l2), LIME * 0.92, l1);
+  vec3 c = shade(vW, N, alb, mix(0.3, 0.42, max(l1, l2)), mix(0.7, 0.0, max(l1, l2)));
+  c += alb * (l1 * 0.46 + l2 * 0.5);                                   // the two bright levels carry some light of their own
+  float rim = pow(1.0 - max(dot(N, normalize(cameraPosition - vW)), 0.0), 3.0);
+  c += mix(MINT, LIME, l1) * rim * (0.08 + 0.3 * (1.0 - max(l1, l2)));
+  float bevel = step(0.7, abs(vZ)) * step(abs(vZ), 0.995);               // the chamfer is the outline: it is what makes a dark chip read as a body
+  c += mix(mix(vec3(0.42, 0.56, 0.5), vec3(0.5), l2), LIME * 0.5, l1) * bevel;
+  gl_FragColor = vec4(c, 1.0);
+}` }));
+    const text = new THREE.Mesh(instanced(THREE, new THREE.PlaneGeometry(2, 2), n, { aChip: stk.A, aDim: stk.T, aUv: { array: UV, size: 3 }, aLs: { array: LS, size: 2 } }), mat({ uniforms: chipU, transparent: true, depthWrite: false,
+      vs: `attribute vec4 aChip; attribute vec4 aDim; attribute vec3 aUv; attribute vec2 aLs; uniform vec4 uPit; varying vec2 vUv; varying float vLv;
+void main(){
+  vec3 p = vec3(position.xy * aLs, aDim.y * 0.5 + 0.9);${PLACE}
+  vUv = vec2(uv.x * aUv.x, mix(aUv.y, aUv.z, uv.y)); vLv = aChip.w;
+}`,
+      fs: `uniform sampler2D tMap; varying vec2 vUv; varying float vLv;
+void main(){
+  float a = texture2D(tMap, vUv).r;
+  gl_FragColor = vec4(mix(vec3(0.9, 0.93, 0.88), vec3(0.012, 0.014, 0.016), step(0.5, vLv)), a);
+}` }));
+    text.renderOrder = 2;
+    // the pit: a floor with a lit front edge and two faint posts
+    const unit = () => new THREE.BoxGeometry(1, 1, 1);
+    stk.frame = [new THREE.Mesh(unit(), metalMat([0.3, 0.31, 0.34], 0.3, 1.0)), new THREE.Mesh(unit(), neonMat([0.78, 1.0, 0.24], 1.7)),
+      new THREE.Mesh(unit(), neonMat([0.37, 0.95, 0.75], 0.32)), new THREE.Mesh(unit(), neonMat([0.37, 0.95, 0.75], 0.32))];
+    [body, text, ...stk.frame].forEach((m) => { m.frustumCulled = false; chipScene.add(m); });
+    stk.n = n; stk.feed = feed; stk.buf = new Float32Array(n * 3); stk.prev = new Float32Array(n * 2);
+    for (let i = 0; i < n; i++) stk.buf[i * 3 + 1] = -9999;
+    try { renderer.setRenderTarget(sceneRT); renderer.compile(chipScene, chipCam); renderer.setRenderTarget(null); } catch (e) { /* compiled on first use */ }
+    return stk.buf;
+  };
+  const drawStack = (dt) => {
+    if (!stk.on || !stk.n) return;
+    stk.feed(stk.buf, stk.rect);
+    const left = stk.rect[0], top = stk.rect[1], pw = stk.rect[2], ph = stk.rect[3];
+    if (top > H + 300 || top + ph < -300) return;
+    const A = stk.A.array, T = stk.T.array, b = stk.buf, kk = 1 - Math.exp(-dt * 9), inv = stk.fresh ? 0 : 1 / Math.max(dt, 1 / 240);
+    for (let i = 0; i < stk.n; i++) {
+      const x = b[i * 3], y = b[i * 3 + 1];
+      const vx = clamp((x - stk.prev[i * 2]) * inv, -1500, 1500), vy = clamp((y - stk.prev[i * 2 + 1]) * inv, -1500, 1500);
+      stk.prev[i * 2] = x; stk.prev[i * 2 + 1] = y;
+      A[i * 4] = x; A[i * 4 + 1] = y; A[i * 4 + 2] = b[i * 3 + 2];
+      T[i * 4 + 2] += (stk.rest[i * 2] + vy * 0.0004 - T[i * 4 + 2]) * kk;           // a falling chip leans into its fall
+      T[i * 4 + 3] += (stk.rest[i * 2 + 1] + vx * 0.0004 - T[i * 4 + 3]) * kk;
+    }
+    stk.fresh = false; stk.A.needsUpdate = true; stk.T.needsUpdate = true;
+    const half = Math.tan((CHIP_FOV * Math.PI) / 360), dist = H / (2 * CHIP_PX * half), hh = dist * half, hw = hh * (W / H);
+    const ox = -S.pxS * 1.5, oy = -S.pyS * 0.9;
+    chipCam.aspect = W / H; chipCam.near = dist * 0.2; chipCam.far = dist * 4;
+    chipCam.position.set(ox, oy, dist); chipCam.updateProjectionMatrix();
+    chipCam.projectionMatrix.elements[8] = -ox / hw; chipCam.projectionMatrix.elements[9] = -oy / hh;   // off-axis: the plane of the chips stays put, the depth shifts
+    chipCam.updateMatrixWorld();
+    const x0 = (left - W / 2) / CHIP_PX, y0 = (H / 2 - top) / CHIP_PX, w = pw / CHIP_PX, h = ph / CHIP_PX;
+    chipU.uPit.value.set(left - W / 2, H / 2 - top, 1 / CHIP_PX, 0);
+    chipU.uPL.value.set(S.pxS * hw, S.pyS * hh, 2.4);
+    const [fl, ed, pl, pr] = stk.frame;
+    fl.position.set(x0 + w / 2, y0 - h - 0.08, 0); fl.scale.set(w + 0.4, 0.16, 2.4);
+    ed.position.set(x0 + w / 2, y0 - h + 0.012, 1.2); ed.scale.set(w + 0.4, 0.024, 0.024);
+    pl.position.set(x0 - 0.2, y0 - h / 2, 0); pl.scale.set(0.016, h, 0.016);
+    pr.position.set(x0 + w + 0.2, y0 - h / 2, 0); pr.scale.set(0.016, h, 0.016);
+    renderer.autoClear = false; renderer.clearDepth(); renderer.render(chipScene, chipCam); renderer.autoClear = true;
+  };
 
   /* ------------------------------------------------------------ post: bloom mip chain + one composite pass */
   const fsGeo = new THREE.BufferGeometry();
@@ -932,10 +1099,10 @@ void main(){
   resize();
 
   /* ------------------------------------------------------------ state + frame */
-  const S = { u: 0, uS: 0, px: 0, py: 0, pxS: 0, pyS: 0, pk: 0, intro: 0, introT: -1, speed: 0, alive: true, lost: false, act: 0, work: -1, arc: -1 };
+  const S = { u: 0, uS: 0, px: 0, py: 0, pxS: 0, pyS: 0, pk: 0, intro: 0, introT: -1, speed: 0, alive: true, lost: false, act: 0, work: -1, arc: -1, lab: -1, arcOpen: -1 };
   const key = new Float32Array(7), tgt = new THREE.Vector3(), ray = new THREE.Vector3();
   const info = { tier, z: 0, dpr: PR, calls: 0, tris: 0 };
-  let last = 0, slow = 0, frames = 0, guardOn = false;
+  let last = 0, slow = 0, frames = 0, guardOn = false, arcSel = -1, warming = false;
   const onLost = (e) => { e.preventDefault(); S.lost = true; document.documentElement.classList.remove('gl-on'); };
   const onRestored = () => { S.lost = false; resize(); document.documentElement.classList.add('gl-on'); };
   canvas.addEventListener('webglcontextlost', onLost);
@@ -993,7 +1160,7 @@ void main(){
     if (ray.y < -0.02) { const d = -camera.position.y / ray.y; UF.uPointer.value.set(camera.position.x + ray.x * d, camera.position.z + ray.z * d, 0, S.pk * (d < 90 ? 1 : 0)); } else UF.uPointer.value.w = 0;
 
     /* visibility by range */
-    for (const g of groups) g.obj.visible = u >= g.u0 && u <= g.u1;
+    for (const g of groups) g.obj.visible = warming || (u >= g.u0 && u <= g.u1);
 
     /* S0 core */
     if (core.visible) {
@@ -1032,20 +1199,36 @@ void main(){
     /* S4 sculptures */
     for (const m of modules) {
       if (!m.visible) continue;
-      const d = m.userData, near = Math.exp(-Math.pow((m.position.z - (cz - 17)) / 22, 2)), on = d.k === S.work ? 1 : 0;
+      const d = m.userData, near = Math.exp(-Math.pow((m.position.z - (cz - 17)) / 22, 2));
+      // the pointer reaches the sculpture itself: its side of the screen has no text over it
+      ray.set(m.position.x, 5.7 * modK, m.position.z).project(camera);
+      const hov = S.pointerOn && ray.z < 1 ? Math.exp(-(Math.pow((ray.x - S.px) * (W / H), 2) + Math.pow(ray.y - S.py, 2)) * 7) : 0;
+      d.hov = (d.hov || 0) + (Math.max(hov, d.k === S.work ? 1 : 0) - (d.hov || 0)) * k;
+      const on = d.hov;
       d.upd(t + d.k * 3.1);
       d.inner.position.y = 5.7 + Math.sin(t * 0.8 + d.k) * 0.3;
-      d.inner.scale.setScalar(0.85 + near * 0.3 + on * 0.1);
-      d.ped.scale.setScalar(1 + 0.04 * Math.sin(t * 2 + d.k)); d.ped2.rotation.z = t * 0.1;
+      d.inner.scale.setScalar(0.85 + near * 0.3 + on * 0.16); d.inner.rotation.y += on * dt * 0.9;
+      d.ped.scale.setScalar(1 + 0.04 * Math.sin(t * 2 + d.k) + on * 0.1); d.ped2.rotation.z = t * 0.1;
     }
 
     /* S6 archive, S8 portal */
     arcU.uActive.value += (S.arc - arcU.uActive.value) * k;
-    if (portal.visible) { portal.userData.nring.rotation.z = t * 0.15; portal.userData.ring.rotation.z = -t * 0.05; }
+    if (S.arcOpen !== arcSel) {                         // put the old record back before the next one comes out
+      arcU.uOpenK.value -= arcU.uOpenK.value * Math.min(1, dt * 10);
+      if (arcU.uOpenK.value < 0.04) { arcSel = S.arcOpen; arcU.uOpen.value = arcSel; }
+    } else arcU.uOpenK.value += ((arcSel >= 0 ? 1 : 0) - arcU.uOpenK.value) * (1 - Math.exp(-dt * 4.5));
+    { const m = camera.matrixWorld.elements; arcU.uCamR.value.set(m[0], m[1], m[2]); arcU.uCamU.value.set(m[4], m[5], m[6]); arcU.uCamF.value.set(-m[8], -m[9], -m[10]); }
+    if (S.lab >= 0) labU.uLab.value = S.lab;
+    labU.uLabK.value += ((S.lab >= 0 ? 1 : 0) - labU.uLabK.value) * k;
+    if (portal.visible) {
+      const pd = portal.userData, arrive = sstep(7.7, 8.5, u);
+      pd.nring.rotation.z = t * 0.15; pd.ring.rotation.z = -t * 0.05;
+      pd.nring.material.uniforms.uGain.value = lerp(2.6, 1.05, arrive); pd.disc.material.uniforms.uDim.value = lerp(1, 0.4, arrive);
+    }
 
     dustU.uPx.value = (H * PR * 0.5) / Math.tan((camera.fov * Math.PI) / 360);
     outU.uFade.value = clamp(S.intro * 2.2, 0, 1);
-    outU.uExposure.value = 1.1 * (mobile ? lerp(1, 0.58, sstep(0.45, 1.0, u) * (1 - sstep(7.9, 8.3, u))) : 1);
+    outU.uExposure.value = 1.1 * (mobile ? lerp(1, 0.58, sstep(0.45, 1.0, u) * (1 - sstep(6.85, 7.15, u))) : 1);
     outU.uFlash.value = Math.max(0, 0.16 * Math.exp(-Math.pow((u - 0.52) / 0.07, 2)) * e);
     outU.uT.value = (t * 60) % 512;
     outU.uCA.value = 0.012 + Math.min(S.speed * 0.02, 0.03);
@@ -1053,6 +1236,7 @@ void main(){
     /* render: scene (linear HDR) → bloom chain → composite with tone mapping and the sRGB transfer */
     renderer.setRenderTarget(sceneRT); renderer.clear(); renderer.render(scene, camera);
     info.calls = renderer.info.render.calls; info.tris = renderer.info.render.triangles;
+    drawStack(dt);
     if (mips.length && outU.uBloom.value > 0) {
       preU.tSrc.value = sceneRT.texture; preU.uTexel.value.set(0.5 / sceneRT.width, 0.5 / sceneRT.height);
       pass(preMat, mips[0]);
@@ -1064,15 +1248,27 @@ void main(){
     pass(outMat, null);
   }
 
-  /* compile everything up front so the first scroll does not stall */
-  const compile = async () => {
+  /* compile and upload everything up front, against the target the scene is really drawn into. The program key includes the
+     output colour space, so compiling against the canvas would only compile each shader a second time on first sight. */
+  const warm = async () => {
     for (const g of groups) g.obj.visible = true;
+    renderer.setRenderTarget(sceneRT);
     try {
-      if (renderer.compileAsync) await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 1800))]);
+      if (renderer.compileAsync) await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 2500))]);
       else renderer.compile(scene, camera);
     } catch (e) { /* the first frames compile on demand instead */ }
+    renderer.setRenderTarget(null);
+    // one throw-away frame of the whole world: buffers and textures reach the GPU now, not at the first sight of each station
+    const t0 = performance.now();
+    const culled = [];
+    scene.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
+    warming = true;
+    try { frame(1 / 60); } catch (e) { /* the stations upload as they come into view instead */ }
+    warming = false;
+    for (const o of culled) o.frustumCulled = true;
+    info.warm = Math.round(performance.now() - t0);
   };
-  await compile();
+  await warm();
 
   return {
     info,
@@ -1083,14 +1279,21 @@ void main(){
       if (a.exp && a.exp.length) { expEnds = a.exp.slice(0, NG); placeGates(expEnds); }
       if (a.pipe) { pipeRange = a.pipeSticky ? a.pipe : null; placePipe(a.pipe[0], a.pipe[1]); }
       if (a.work && a.work.length) placeModules(a.work);
+      if (a.lab && a.lab.length && placeLab) placeLab(a.lab);
     },
     pointer(x, y, on) { S.px = clamp(x, -1, 1); S.py = clamp(y, -1, 1); S.pointerOn = on !== false; },
     intro() { if (S.introT < 0) S.introT = 0; },
     skipIntro() { S.introT = 99; S.intro = 1; },
     guard(on) { guardOn = !!on; },
+    stack: { init: buildStack, show(on) { on = !!on; if (on && !stk.on) stk.fresh = true; stk.on = on; } },
     dispose() {
       S.alive = false;
       canvas.removeEventListener('webglcontextlost', onLost); canvas.removeEventListener('webglcontextrestored', onRestored);
+      [scene, chipScene].forEach((sc) => sc.traverse((o) => {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (m) { for (const u of Object.values(m.uniforms || {})) if (u && u.value && u.value.isTexture) u.value.dispose(); m.dispose(); }
+      }));
       sceneRT.dispose(); mips.forEach((m) => m.dispose()); renderer.dispose();
     }
   };

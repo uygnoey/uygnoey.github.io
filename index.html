@@ -51,7 +51,7 @@
    "url": "https://yeongyu.me/",
    "name": "양연규 · Full-Stack Engineer",
    "inLanguage": "ko",
-   "dateModified": "2026-12-03",
+   "dateModified": "2026-12-04",
    "isPartOf": {
     "@id": "https://yeongyu.me/#website"
    },
@@ -441,6 +441,7 @@ window.track = function (name, params) { if (window.gtag) window.gtag('event', n
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2308080a'/%3E%3Cg fill='none' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 15 8 32l16 17' stroke='%23f1f1ec'/%3E%3Cpath d='M40 15l16 17-16 17' stroke='%23f1f1ec' stroke-opacity='.4'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='7' fill='%23c8ff3d'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(const h of['https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js','./assets/world.js']){const l=document.createElement('link');l.rel='modulepreload';l.href=h;document.head.appendChild(l)}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400..700&family=Noto+Sans+KR:wght@300..900&display=swap">
 <script>
   document.documentElement.classList.add('js');
@@ -499,7 +500,9 @@ html.lenis,html.lenis body{height:auto}
 .bg-fallback{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(55% 45% at 78% 28%,rgba(200,255,61,.09),transparent 70%),radial-gradient(45% 40% at 12% 82%,rgba(94,242,192,.06),transparent 70%),var(--bg)}
 .gl-on .bg-fallback,.gl-on .vignette{display:none}
 .gl-on{--panel:rgba(9,10,13,.76);--panel-2:rgba(5,6,8,.62)}
-.gl-on .arc-row{background:rgba(8,9,12,.76)}
+.gl-on .arc-row{background:rgba(8,9,12,.86)}
+.gl-on .fbtn:not([aria-pressed="true"]),.gl-on .contact .btn{background-color:rgba(8,9,12,.86)}
+.gl-on .contact .btn{border-color:rgba(241,241,236,.24)}
 .gl-on .pit{background:rgba(6,7,9,.3)}
 @media (max-width: 1099px), (max-height: 639px){
   .gl-on .flow-wrap{isolation:isolate}
@@ -519,7 +522,41 @@ html.lenis,html.lenis body{height:auto}
   .gl-on .wcard{width:min(54vw,800px);grid-template-columns:1fr}
   .gl-on .wcard:nth-of-type(even){align-self:flex-end}
   .gl-on .wc-r{min-height:270px}
+  .gl-on .now-stage-top{position:relative;isolation:isolate}
+  .gl-on .now-stage-top::before{content:"";position:absolute;inset:-20px -26px;z-index:-1;border-radius:26px;background:linear-gradient(90deg,rgba(7,8,11,.8),rgba(7,8,11,.58) 62%,rgba(7,8,11,0))}
+  /* lab: two walls of cards, and an open aisle down the middle for the flight line */
+  .gl-on .lab-grid{grid-template-columns:minmax(0,1fr) clamp(190px,19vw,330px) minmax(0,1fr)}
+  .gl-on .lab-card{grid-column:1}
+  .gl-on .lab-card:nth-child(even){grid-column:3}
+  .gl-on .lab-card.c-mini:nth-child(even){grid-column:1}
+  .gl-on .lab-card.c-mini:nth-child(odd){grid-column:3}
+  .gl-on .lab-card.c-social{grid-column:1/-1}
+  /* archive: the list keeps to the left, its tunnel of records runs on the right */
+  .gl-on .arc-filters,.gl-on .arc-list{max-width:min(66%,900px)}
+  .gl-on .arc-head{grid-template-columns:112px minmax(0,1fr) 124px 108px 28px;gap:16px}
+  .gl-on .arc-title{font-size:clamp(16px,1.4vw,21px)}
+  .gl-on .arc-inner{grid-template-columns:112px minmax(0,1fr) minmax(0,1fr);gap:18px}
+  .gl-on .arc-inner>div:first-child{grid-column:2/-1}
+  .gl-on .arc-inner>div:nth-child(2){grid-column:2}
+  .gl-on .arc-inner>div:nth-child(3){grid-column:3}
+  /* the status readout stands in the right gutter, where no card passes under it */
+  .gl-on .hud{right:calc(var(--gr) / 2 - 13px);bottom:22px;writing-mode:vertical-rl;padding:14px 6px;gap:12px}
+  .gl-on .hud #hudFps,.gl-on .hud #hudClock{display:none}
+  /* depth rail: nine stations and a marker that follows the flight */
+  .gl-on .rail{display:block;position:fixed;z-index:44;right:calc(var(--gr) / 2 - 11px);top:50%;margin-top:-108px;pointer-events:none}
+  .rail a{position:relative;display:block;width:22px;height:24px;color:var(--muted);pointer-events:auto}
+  .rail a::after{content:"";position:absolute;right:0;top:50%;width:7px;height:1px;background:currentColor;transition:width .35s var(--ease)}
+  .rail a.on{color:var(--accent)}
+  .rail a.on::after,.rail a:hover::after{width:16px}
+  .rail a span{position:absolute;right:28px;top:50%;margin-top:-10px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:rgba(8,9,12,.88);font-family:var(--f-mono);font-size:10px;line-height:12px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;color:var(--fg-2);opacity:0;pointer-events:none;transition:opacity .25s ease}
+  .rail:hover a span{opacity:1}
+  .rail a.on span{color:var(--accent)}
+  .rail-pos{position:absolute;right:-2px;top:9px;width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
 }
+.rail{display:none}
+/* stack: with the world running, the chips are 3D bodies drawn in the canvas; the page keeps the physics and the pointer */
+.pit.is-3d{border-color:transparent;background:none;overflow:visible}
+.pit.is-3d .chip{visibility:hidden}
 .gl-on .hero,.gl-on .sec-head,.gl-on .sec-title,.gl-on .about-lead,.gl-on .about-body,.gl-on .stats,.gl-on .now-lead,.gl-on .now-sub,.gl-on .exp-aside,.gl-on .lab-intro,.gl-on .work-intro,.gl-on .contact{text-shadow:0 0 26px rgba(6,7,9,.92),0 2px 8px rgba(6,7,9,.6)}
 .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(130% 100% at 50% 45%,transparent 46%,rgba(8,8,10,.82) 100%)}
 .grain-wrap{position:fixed;inset:0;z-index:70;overflow:hidden;pointer-events:none}
@@ -1525,6 +1562,7 @@ html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
 </div>
 
 <div class="hud" aria-hidden="true"><span id="hudSec">(00) INDEX</span><span id="hudPts">Z 0000</span><span id="hudFps">— FPS</span><span id="hudClock">SEOUL --:--:--</span></div>
+<nav class="rail" id="rail" aria-hidden="true"></nav>
 <div class="progress" aria-hidden="true"><i></i></div>
 
 <main id="main">
@@ -2193,6 +2231,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+let attachStack = null;
 const safe = (name, fn) => { try { return fn(); } catch (e) { console.error('[' + name + ']', e); return null; } };
 const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, del(k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
 
@@ -2731,7 +2770,8 @@ function worldData() {
     experience: DATA.experience.map((e) => ({ year: e.year, name: L(e.name) })),
     work: DATA.featured.map((f) => f.viz),
     lab: DATA.lab.map((l) => l.title),
-    projects: DATA.projects.length
+    projects: DATA.projects.length,
+    periods: DATA.projects.map((p) => p.period || '')
   };
 }
 async function initGL() {
@@ -2763,6 +2803,8 @@ function setupWorld() {
       A.pipe = sticky ? [uAt(top), uAt(top + h - vh)] : [uAt(top - vh * 0.5), uAt(top + h - vh * 0.4)];
       A.pipeSticky = sticky;
     }
+    // a lab card's satellite hangs on the card's own side of the aisle (0 = the card spans the aisle)
+    A.lab = $$('.lab-card').map((c) => { const r = c.getBoundingClientRect(), cx = r.left + r.width / 2; return [uAt(at(c, 0.5) - vh * 0.5), r.width > innerWidth * 0.6 ? 0 : cx < innerWidth / 2 ? -1 : 1]; });
     gl.setAnchors(A);
   };
   ScrollTrigger.addEventListener('refresh', measure);
@@ -2779,12 +2821,33 @@ function setupWorld() {
   if (arc) {
     arc.addEventListener('pointerover', (e) => { const r = e.target.closest('.arc-row'); if (r) gl.state.arc = $$('.arc-row', arc).indexOf(r); });
     arc.addEventListener('pointerleave', () => { gl.state.arc = -1; });
+    // the open record leaves the tunnel and turns to the reader (the row's own handler has already toggled the class)
+    arc.addEventListener('click', (e) => {
+      const row = e.target.closest('.arc-head') && e.target.closest('.arc-row');
+      if (!row) return;
+      const rows = $$('.arc-row', arc);
+      gl.state.arcOpen = row.classList.contains('open') ? rows.indexOf(row) : rows.findIndex((r) => r.classList.contains('open'));
+    });
   }
+  $$('.lab-card').forEach((c, i) => { c.addEventListener('pointerenter', () => { gl.state.lab = i; }); c.addEventListener('pointerleave', () => { gl.state.lab = -1; }); });
+  // depth rail
+  const rail = $('#rail');
+  let railPos = null, railItems = [], railOn = -1, railY = -1;
+  if (rail) {
+    rail.innerHTML = secs.map((sc) => `<a href="#${sc.id}" data-to="${sc.id}" tabindex="-1" data-cursor="Fly"><span>${esc((sc.dataset.label || sc.id).replace(/[()]/g, '').trim())}</span></a>`).join('') + '<i class="rail-pos"></i>';
+    railItems = $$('a', rail); railPos = $('.rail-pos', rail);
+  }
+  if (attachStack) attachStack();
   const zEl = $('#hudPts');
   let tick = 0;
   gsap.ticker.add((time, dms) => {
     gl.state.u = uAt(scrollY);
     gl.frame(dms / 1000);
+    if (railPos) {
+      const u = gl.state.u, on = clamp(Math.floor(u + 1e-3), 0, secs.length - 1), y = Math.round(clamp(u, 0, secs.length - 1) * 48) / 2;
+      if (y !== railY) { railY = y; railPos.style.transform = `translate3d(0,${y}px,0)`; }
+      if (on !== railOn) { if (railItems[railOn]) railItems[railOn].classList.remove('on'); railOn = on; if (railItems[on]) railItems[on].classList.add('on'); }
+    }
     if (++tick % 10 === 0 && zEl) zEl.textContent = 'Z ' + String(Math.max(0, Math.round(16 - gl.info.z))).padStart(4, '0');
   });
 }
@@ -2974,7 +3037,7 @@ function setupAbout() {
   if (!window.SplitText) return;
   window.SplitText.create(lead, {
     type: 'words', autoSplit: true,
-    onSplit: (self) => gsap.fromTo(self.words, { opacity: 0.13 }, { opacity: 1, ease: 'none', stagger: 0.1, scrollTrigger: { trigger: lead, start: 'top 82%', end: 'bottom 48%', scrub: true } })
+    onSplit: (self) => gsap.fromTo(self.words, { opacity: 0.36 }, { opacity: 1, ease: 'none', stagger: 0.1, scrollTrigger: { trigger: lead, start: 'top 82%', end: 'bottom 48%', scrub: true } })
   });
 }
 
@@ -3060,7 +3123,7 @@ function setupNow() {
   if (window.SplitText && lead) {
     window.SplitText.create(lead, {
       type: 'words', autoSplit: true,
-      onSplit: (self) => gsap.fromTo(self.words, { opacity: 0.13 }, { opacity: 1, ease: 'none', stagger: 0.1, scrollTrigger: { trigger: lead, start: 'top 84%', end: 'bottom 52%', scrub: true } })
+      onSplit: (self) => gsap.fromTo(self.words, { opacity: 0.36 }, { opacity: 1, ease: 'none', stagger: 0.1, scrollTrigger: { trigger: lead, start: 'top 84%', end: 'bottom 52%', scrub: true } })
     });
   }
 }
@@ -3079,7 +3142,7 @@ const VIZ = {
         .fromTo($$('.vc-dot', c), { opacity: 1, scale: 1 }, { x: () => gsap.utils.random(-170, 170), y: () => gsap.utils.random(-110, 110), opacity: 0, scale: 0.2, duration: 1.4, ease: 'expo.out', stagger: 0.008 }, 0.4)
         .to($('.vc-l2', c), { autoAlpha: 1, duration: 0.6 }, 1.3)
         .add(countAll(c, 1.6), 1.0)
-        .to($('.kpi-badge', c), { scale: 1, duration: 0.8, ease: 'back.out(3)' }, 2.2);
+        .to($('.kpi-badge', c), { scale: 1, duration: 0.8, ease: 'back.out(3)', clearProps: 'transform' }, 2.2);
       return tl;
     }
   },
@@ -3090,8 +3153,8 @@ const VIZ = {
         .to($('.r-fg', c), { strokeDashoffset: 314.16 * 0.2, duration: 1.8, ease: 'expo.out' }, 0.1)
         .add(countAll(c, 1.7), 0.1)
         .add(() => $('.merge', c).classList.remove('fresh'), 1.2)
-        .fromTo($('.m-c', c), { scale: 0.6 }, { scale: 1, duration: 0.8, ease: 'back.out(2.5)' }, 1.25)
-        .to($$('.plat span', c), { autoAlpha: 1, y: 0, duration: 0.6, ease: 'expo.out', stagger: 0.08 }, 1.6);
+        .fromTo($('.m-c', c), { scale: 0.6 }, { scale: 1, duration: 0.8, ease: 'back.out(2.5)', clearProps: 'transform' }, 1.25)
+        .to($$('.plat span', c), { autoAlpha: 1, y: 0, duration: 0.6, ease: 'expo.out', stagger: 0.08, clearProps: 'transform' }, 1.6);
     }
   },
   lock: {
@@ -3103,9 +3166,9 @@ const VIZ = {
         .add(() => { if (window.ScrambleTextPlugin) gsap.to($('.scr', c), { duration: 0.9, scrambleText: { text: '0%', chars: '0123456789%', speed: 0.9 } }); else $('.scr', c).textContent = '0%'; }, 0.4)
         .to($('.bar-f', c), { scaleX: 0.2, duration: 1.5, ease: 'expo.inOut' }, 0.5)
         .add(countAll(c, 1.5), 0.5)
-        .fromTo([$('.m-a', c), $('.m-b', c)], { x: 0 }, { keyframes: { x: [0, 6, -4, 0] }, duration: 0.5, ease: 'none', stagger: 0.08 }, 1.3)
+        .fromTo([$('.m-a', c), $('.m-b', c)], { x: 0 }, { keyframes: { x: [0, 6, -4, 0] }, duration: 0.5, ease: 'none', stagger: 0.08, onComplete: () => gsap.set([$('.m-a', c), $('.m-b', c)], { clearProps: 'transform' }) }, 1.3)
         .add(() => $('.merge', c).classList.remove('fresh'), 1.55)
-        .fromTo($('.m-c', c), { scale: 0.6 }, { scale: 1, duration: 0.8, ease: 'back.out(2.5)' }, 1.6);
+        .fromTo($('.m-c', c), { scale: 0.6 }, { scale: 1, duration: 0.8, ease: 'back.out(2.5)', clearProps: 'transform' }, 1.6);
       return tl;
     }
   },
@@ -3484,8 +3547,25 @@ function setupStack() {
     return b;
   });
   let started = false, active = false;
-  ScrollTrigger.create({ trigger: pit, start: 'top 72%', once: true, onEnter: () => { Composite.add(engine.world, bodies); started = true; } });
-  ScrollTrigger.create({ trigger: pit, start: 'top bottom', end: 'bottom top', onToggle: (s) => { active = s.isActive; } });
+  // with the world running the chips are drawn there as 3D bodies; the page keeps the physics and the pointer
+  let g3 = null, pitTop = 0, pitLeft = 0;
+  attachStack = () => {                                // called again once the world is up (it loads after this runs)
+    if (g3 || !gl || !gl.stack) return;
+    const feed = (buf, rect) => {
+      for (let i = 0; i < bodies.length; i++) { const b = bodies[i]; buf[i * 3] = b.position.x; buf[i * 3 + 1] = b.position.y; buf[i * 3 + 2] = b.angle; }
+      rect[0] = pitLeft; rect[1] = pitTop - scrollY; rect[2] = W; rect[3] = H;
+    };
+    if (gl.stack.init(bodies.map((b, i) => ({ text: b.el.textContent, lv: DATA.chips[i][1], w: b.w, h: b.h, fs: parseFloat(getComputedStyle(b.el).fontSize) })), feed)) {
+      g3 = gl.stack; pit.classList.add('is-3d');
+      const where = () => { const r = pit.getBoundingClientRect(); pitTop = r.top + scrollY; pitLeft = r.left; };
+      where(); ScrollTrigger.addEventListener('refresh', where);
+      sync();
+    }
+  };
+  const sync = () => { if (g3) g3.show(active && started); };
+  attachStack();
+  ScrollTrigger.create({ trigger: pit, start: 'top 72%', once: true, onEnter: () => { Composite.add(engine.world, bodies); started = true; sync(); } });
+  ScrollTrigger.create({ trigger: pit, start: 'top bottom', end: 'bottom top', onToggle: (s) => { active = s.isActive; sync(); } });
   if (FINE) {
     const mouse = Mouse.create(pit);
     pit.removeEventListener('wheel', mouse.mousewheel);
@@ -3502,7 +3582,7 @@ function setupStack() {
     if (!active || !started) return;
     let rem = Math.min(dms, 50);
     while (rem > 0.5) { const st = Math.min(rem, 16.6); Engine.update(engine, st); rem -= st; }
-    for (const b of bodies) b.el.style.transform = `translate3d(${(b.position.x - b.w / 2).toFixed(1)}px,${(b.position.y - b.h / 2).toFixed(1)}px,0) rotate(${b.angle.toFixed(3)}rad)`;
+    if (!g3) for (const b of bodies) b.el.style.transform = `translate3d(${(b.position.x - b.w / 2).toFixed(1)}px,${(b.position.y - b.h / 2).toFixed(1)}px,0) rotate(${b.angle.toFixed(3)}rad)`;
   });
   let rt = 0;
   addEventListener('resize', () => {
