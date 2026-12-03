@@ -51,7 +51,7 @@
    "url": "https://yeongyu.me/",
    "name": "양연규 · Full-Stack Engineer",
    "inLanguage": "ko",
-   "dateModified": "2026-10-02",
+   "dateModified": "2026-12-03",
    "isPartOf": {
     "@id": "https://yeongyu.me/#website"
    },
@@ -142,6 +142,57 @@
      "position": 1,
      "item": {
       "@type": "CreativeWork",
+      "name": "Clinical Source Data Platform",
+      "description": "A platform that processes clinical source data for AI that runs virtual clinical trials. It takes source files in every shape, de-identifies personal information, arranges the data for analysis, and exports it converted to international standards such as CDISC SDTM.",
+      "creator": {
+       "@id": "https://yeongyu.me/#person"
+      },
+      "sourceOrganization": {
+       "@type": "Organization",
+       "name": "Oprimed"
+      },
+      "keywords": "CDISC SDTM, PII, Server · DB · API · UI, E2E"
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "item": {
+      "@type": "CreativeWork",
+      "name": "Medical-Term Unified Search MVP",
+      "description": "A unified search MVP for medical terms, planned for a month and finished in 11 days by drawing on earlier search work — Korean/English keyboard-typo correction included.",
+      "creator": {
+       "@id": "https://yeongyu.me/#person"
+      },
+      "sourceOrganization": {
+       "@type": "Organization",
+       "name": "Oprimed"
+      },
+      "keywords": "Search, MVP"
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "item": {
+      "@type": "CreativeWork",
+      "name": "Full PubMed Structured Parsing",
+      "description": "Parsed all of PubMed into structured data that can be used for analysis.",
+      "creator": {
+       "@id": "https://yeongyu.me/#person"
+      },
+      "sourceOrganization": {
+       "@type": "Organization",
+       "name": "Oprimed"
+      },
+      "keywords": "PubMed, Parsing"
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "item": {
+      "@type": "CreativeWork",
       "name": "DEEPOMICS FFPE Plus",
       "description": "An analysis solution that filters out false variants in FFPE tissue samples and finds the real ones. Analysis of 30–60 GB FASTQ files shipped on HDDs by courier became an online subscription / pay-as-you-go service: data is trimmed locally to under 100 MB and analyzed on the in-house AI server.",
       "creator": {
@@ -157,7 +208,7 @@
     },
     {
      "@type": "ListItem",
-     "position": 2,
+     "position": 5,
      "item": {
       "@type": "CreativeWork",
       "name": "TheraSTRAND P1",
@@ -175,7 +226,7 @@
     },
     {
      "@type": "ListItem",
-     "position": 3,
+     "position": 6,
      "item": {
       "@type": "CreativeWork",
       "name": "TheraMARINA",
@@ -193,7 +244,7 @@
     },
     {
      "@type": "ListItem",
-     "position": 4,
+     "position": 7,
      "item": {
       "@type": "CreativeWork",
       "name": "Celleb",
@@ -211,7 +262,7 @@
     },
     {
      "@type": "ListItem",
-     "position": 5,
+     "position": 8,
      "item": {
       "@type": "CreativeWork",
       "name": "Next-Gen System",
@@ -229,7 +280,7 @@
     },
     {
      "@type": "ListItem",
-     "position": 6,
+     "position": 9,
      "item": {
       "@type": "CreativeWork",
       "name": "EnergyShares JP",
@@ -256,10 +307,10 @@
      "position": 1,
      "item": {
       "@type": "SoftwareSourceCode",
-      "name": "Claude Pet",
-      "description": "A desktop pet that floats on your screen and watches your Claude token usage. Runs on macOS (native AppKit, Apple-notarized) and Windows, with a usage pill showing session, weekly and per-model usage plus reset times.",
-      "codeRepository": "https://github.com/uygnoey/claude-pet",
-      "url": "https://claude-pet.yeongyu.me/",
+      "name": "Token Pet",
+      "description": "A desktop pet that roams your screen and watches your Claude Code and Codex usage (formerly Claude Pet). Runs on macOS (native AppKit, Apple-notarized) and Windows, with a usage pill showing session, weekly and per-model usage plus reset times.",
+      "codeRepository": "https://github.com/BrilliantTiger/token-pet",
+      "url": "https://token-pet.yeongyu.me/",
       "author": {
        "@id": "https://yeongyu.me/#person"
       }
@@ -270,10 +321,10 @@
      "position": 2,
      "item": {
       "@type": "SoftwareSourceCode",
-      "name": "archify",
-      "description": "Contributed a Viewer UI translation layer to an agent skill for architecture, workflow and sequence diagrams, so new languages can be added as data without touching the renderer (merged into dev).",
-      "codeRepository": "https://github.com/tt-a1i/archify/pull/457",
-      "author": {
+      "name": "Archify",
+      "description": "Contributed the Viewer UI localization structure to Archify, an agent skill that draws architecture, workflow and sequence diagrams, so new languages can be added as data without touching the renderer. Both contributions were merged and shipped in v3.0.0 and v3.1.0.",
+      "codeRepository": "https://github.com/tt-a1i/archify",
+      "contributor": {
        "@id": "https://yeongyu.me/#person"
       }
      }
@@ -285,7 +336,7 @@
       "@type": "SoftwareSourceCode",
       "name": "llmwiki_json",
       "description": "A personal knowledge wiki maintained by AI with JSON as the source of truth. Following Karpathy’s LLM Wiki pattern, the LLM integrates knowledge once and keeps it updated instead of re-assembling sources for every question.",
-      "codeRepository": "https://github.com/uygnoey/llmwiki_json",
+      "codeRepository": "https://github.com/BrilliantTiger/llmwiki_json",
       "author": {
        "@id": "https://yeongyu.me/#person"
       }
@@ -297,8 +348,60 @@
      "item": {
       "@type": "SoftwareSourceCode",
       "name": "skills-from-claude-blog",
-      "description": "Pulls official posts from claude.com/blog and turns each one into the Claude Code spec artifacts that fit it. A batch job keeps picking up new posts.",
+      "description": "Pulls official posts from claude.com/blog and turns each one into the Claude Code spec artifacts that fit it. A batch job runs every 4 hours and picks up new posts.",
       "codeRepository": "https://github.com/uygnoey/skills-from-claude-blog",
+      "author": {
+       "@id": "https://yeongyu.me/#person"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 5,
+     "item": {
+      "@type": "SoftwareSourceCode",
+      "name": "e2e-loop",
+      "description": "An AI tester that repeats final web E2E testing in rounds until the issue count reaches zero — the method that took E2E issues from 34 to 0 at work, extracted as is.",
+      "codeRepository": "https://github.com/BrilliantTiger/e2e-loop",
+      "author": {
+       "@id": "https://yeongyu.me/#person"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 6,
+     "item": {
+      "@type": "SoftwareSourceCode",
+      "name": "ai-coworker-without-me",
+      "description": "An MCP that lets a coworker’s AI and mine ask and answer each other directly. Settled facts are answered at once with evidence; questions that need a decision go to a person with options and a recommendation.",
+      "codeRepository": "https://github.com/BrilliantTiger/ai-coworker-without-me",
+      "author": {
+       "@id": "https://yeongyu.me/#person"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 7,
+     "item": {
+      "@type": "SoftwareSourceCode",
+      "name": "erd-skill",
+      "description": "Say “draw the ERD” and the AI connects to the database, reads the real schema, and produces the ERD and schema reference as a single HTML file.",
+      "codeRepository": "https://github.com/uygnoey/erd-skill",
+      "author": {
+       "@id": "https://yeongyu.me/#person"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 8,
+     "item": {
+      "@type": "SoftwareSourceCode",
+      "name": "n2n-gaming-lan",
+      "description": "A gaming VPN built with AI as an IT officer of BMW M Club Korea, so club members can sim-race together.",
+      "codeRepository": "https://github.com/uygnoey/n2n-gaming-lan",
       "author": {
        "@id": "https://yeongyu.me/#person"
       }
@@ -673,6 +776,125 @@ html[lang="en"] .about-lead{letter-spacing:-.02em;max-width:30em}
 
 /* ============ lab ============ */
 .lab-intro{font-size:clamp(16px,1.3vw,20px);color:var(--fg-2);max-width:34em;margin-top:-30px;margin-bottom:clamp(30px,6vh,60px)}
+/* ---------- now (Oprimed) ---------- */
+.now-lead{text-wrap:balance;font-size:clamp(21px,2.7vw,44px);line-height:1.38;font-weight:700;letter-spacing:-.026em;max-width:25em}
+html[lang="en"] .now-lead{letter-spacing:-.018em;max-width:31em}
+.now-lead em{font-style:normal;color:var(--accent)}
+.now-lead .nw{white-space:nowrap}
+.now-sub{margin-top:20px;max-width:44em;color:var(--fg-2);font-size:clamp(15px,1.15vw,17.5px);line-height:1.75}
+.now-h{font-family:var(--f-mono);font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px}
+.now-h::before{content:"";width:18px;height:1px;background:var(--accent)}
+.now>.now-h{margin-top:clamp(56px,10vh,120px);margin-bottom:18px}
+.flow-wrap{position:relative;margin-top:clamp(44px,8vh,96px)}
+.flow{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.6vw,26px)}
+.flow::before,.flow::after{content:"";position:absolute;left:0;right:0;top:9px;height:1px;background:var(--line-2)}
+.flow::after{background:var(--accent);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+.flow-step{position:relative;padding-top:44px;min-width:0}
+.flow-dot{position:absolute;left:0;top:0;width:19px;height:19px;border-radius:50%;border:1px solid var(--line-2);background:var(--bg);z-index:1;transition:border-color .5s,box-shadow .5s}
+.flow-dot::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--muted);transition:background .5s}
+.flow-step.is-on .flow-dot{border-color:var(--accent);box-shadow:0 0 0 5px rgba(200,255,61,.12)}
+.flow-step.is-on .flow-dot::after{background:var(--accent)}
+.flow-k{display:block;font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;color:var(--muted)}
+.flow-step h3{font-family:var(--f-display);font-weight:800;font-variation-settings:"wght" 800,"wdth" 104;font-size:clamp(19px,1.66vw,27px);line-height:1.1;letter-spacing:-.015em;margin-top:8px;text-transform:uppercase;white-space:nowrap}
+.flow-h{margin-top:12px;font-weight:700;font-size:15px;line-height:1.45;color:var(--fg-2);transition:color .5s}
+.flow-step.is-on .flow-h{color:var(--accent)}
+.flow-d{margin-top:8px;font-size:13.5px;line-height:1.65;color:var(--fg-2)}
+.flow-dom{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.flow-dom i{font-style:normal;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.06em;padding:3px 7px;border-radius:6px;border:1px solid var(--line-2);color:var(--mint)}
+.flow-run{position:absolute;left:0;right:0;top:0;height:19px;overflow:hidden;pointer-events:none;z-index:2}
+.flow-run::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 10px 50%,var(--mint) 0 3px,color-mix(in srgb,var(--mint) 38%,transparent) 3.6px,transparent 10px) no-repeat;animation:flow-run 5.6s linear infinite}
+@keyframes flow-run{0%{transform:translateX(-10px);opacity:0}8%{opacity:1}90%{opacity:1}100%{transform:translateX(calc(100% - 10px));opacity:0}}
+.now-stats{margin-top:clamp(48px,9vh,110px)}
+.now-stats .stat-num{font-size:clamp(32px,3.7vw,68px);flex-wrap:wrap;gap:0 .14em}
+.now-stats .stat-num span{white-space:nowrap}
+.now-stats .stat-num small{font-size:.36em}
+.now-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:clamp(12px,1.8vw,26px)}
+.now-facts .fact{padding-right:0}
+.now-cards{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(14px,1.5vw,22px)}
+.now-card{grid-column:span 6;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,2.4vw,34px);display:flex;flex-direction:column;min-width:0}
+.now-card.nc-main{grid-column:1/-1}
+.nc-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;color:var(--muted)}
+.nc-idx{color:var(--accent)}
+.nc-title{font-family:var(--f-display);font-weight:800;font-variation-settings:"wght" 800,"wdth" 108;font-size:clamp(24px,3vw,48px);line-height:1.08;letter-spacing:-.02em;margin-top:14px}
+.now-card:not(.nc-main) .nc-title{font-size:clamp(22px,2.2vw,34px)}
+.nc-role{margin-top:10px;font-family:var(--f-mono);font-size:12px;letter-spacing:.04em;color:var(--mint)}
+.nc-desc{margin-top:14px;color:var(--fg-2);font-size:clamp(14.5px,1.08vw,16.5px);line-height:1.72;max-width:60em}
+.nc-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px clamp(18px,3vw,48px);margin-top:20px}
+.nc-cols h5,.nc-ai b{display:block;font-family:var(--f-mono);font-size:10.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.nc-cols ul{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.58}
+.nc-cols li{position:relative;padding-left:18px}
+.nc-cols li::before{content:"";position:absolute;left:1px;top:.75em;width:8px;height:1px;background:var(--line-2)}
+.nc-cols .res li{color:var(--fg);font-weight:600}
+.nc-cols .res li::before{background:var(--accent)}
+.nc-ai{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;line-height:1.65;color:var(--fg-2)}
+.nc-foot{margin-top:auto;padding-top:18px;display:flex;flex-wrap:wrap;gap:6px}
+.now-ai,.now-perf{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,72px);margin-top:clamp(56px,10vh,120px);padding-top:clamp(28px,4vh,44px);border-top:1px solid var(--line);align-items:start}
+.na-lead{margin-top:18px;font-size:clamp(19px,1.9vw,29px);line-height:1.45;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.loop{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.loop li{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line-2);border-radius:999px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.loop li span{font-family:var(--f-mono);font-size:10.5px;color:var(--accent);letter-spacing:.06em}
+.loop li.hu{border-color:var(--accent);color:var(--accent)}
+.na-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.4vw,34px) clamp(18px,2.6vw,40px)}
+.na-list h4{font-size:16.5px;font-weight:700;line-height:1.4;padding-top:14px;border-top:1px solid var(--line-2)}
+.na-list p{margin-top:8px;font-size:14px;line-height:1.7;color:var(--fg-2)}
+.np-big{font-family:var(--f-display);font-weight:800;font-variation-settings:"wght" 820,"wdth" 125;font-size:clamp(54px,8vw,132px);line-height:.9;letter-spacing:-.03em;margin-top:14px;color:var(--accent)}
+.np-cap{margin-top:14px;font-size:14px;line-height:1.65;color:var(--fg-2);max-width:30em}
+.np-table{width:100%;border-collapse:collapse;font-size:14px}
+.np-table th,.np-table td{text-align:left;padding:11px 0;border-bottom:1px solid var(--line);font-weight:400}
+.np-table thead th{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.np-table td,.np-table thead th:not(:first-child){text-align:right;padding-left:14px}
+.np-table td{font-family:var(--f-mono);font-size:13px;white-space:nowrap}
+.np-table td:last-child{color:var(--accent);font-weight:700}
+.np-table tbody tr:first-child th{font-weight:700}
+@media (max-width: 1099px){
+  .flow{grid-template-columns:1fr;gap:0}
+  .flow::before,.flow::after{left:9px;right:auto;top:0;bottom:0;width:1px;height:auto}
+  .flow::after{transform-origin:50% 0;transform:scaleY(var(--p,0))}
+  .flow-step{padding:0 0 30px 44px}
+  .flow-step:last-child{padding-bottom:0}
+  .flow-run{display:none}
+  .now-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .now-ai,.now-perf{grid-template-columns:1fr}
+}
+@media (max-width: 699px){
+  .now-card{grid-column:1/-1}
+  .na-list,.now-facts{grid-template-columns:1fr}
+}
+/* ---------- lab: compact cards ---------- */
+.lab-card.c-mini{grid-column:span 6;min-height:0}
+.c-mini .lab-title{font-size:clamp(21px,1.9vw,30px)}
+.c-mini .lab-desc{font-size:14.5px}
+.c-mini .lab-points{margin-bottom:18px}
+.c-mini .lab-vis{flex:none;min-height:0;height:112px;margin-top:auto}
+.mv{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 14px;font-family:var(--f-mono);font-size:10px;letter-spacing:.06em;color:var(--muted)}
+.mv *{animation-play-state:paused}
+.lab-vis.is-live .mv *{animation-play-state:running}
+.mv-cap{position:absolute;right:10px;bottom:8px;font-size:9.5px;letter-spacing:.08em;color:var(--muted)}
+.mv-e2e span{display:flex;flex-direction:column;align-items:center;gap:2px;animation:mv-step 4s linear infinite}
+.mv-e2e span:nth-of-type(2){animation-delay:.8s}.mv-e2e span:nth-of-type(3){animation-delay:1.6s}.mv-e2e span:nth-of-type(4){animation-delay:2.6s}
+.mv-e2e b{font-family:var(--f-display);font-size:22px;font-weight:800;font-variation-settings:"wght" 800,"wdth" 115;line-height:1;letter-spacing:-.02em;color:var(--fg)}
+.mv-e2e .ok b{color:var(--accent)}
+.mv-e2e i{flex:1;max-width:26px;height:1px;background:var(--line-2)}
+.mv-e2e i.dots{background:none;border-top:1px dashed var(--line-2)}
+@keyframes mv-step{0%,24%,100%{opacity:.45}6%,18%{opacity:1}}
+.mv-cw .cw-n{padding:7px 10px;border:1px solid var(--line-2);border-radius:10px;color:var(--fg-2);white-space:nowrap}
+.mv-cw .cw-w{position:relative;flex:1;max-width:120px;height:22px;border-top:1px dashed var(--line-2);border-bottom:1px dashed var(--line-2)}
+.mv-cw .cw-w i{position:absolute;left:0;right:0;top:-3px;height:5px;animation:cw-a 2.4s linear infinite}
+.mv-cw .cw-w i::after{content:"";position:absolute;left:0;top:0;width:14px;height:5px;border-radius:3px;background:var(--accent)}
+.mv-cw .cw-w i+i{top:auto;bottom:-3px;animation-name:cw-b}
+.mv-cw .cw-w i+i::after{background:var(--mint)}
+@keyframes cw-a{from{transform:translateX(0)}to{transform:translateX(calc(100% - 14px))}}
+@keyframes cw-b{from{transform:translateX(calc(100% - 14px))}to{transform:translateX(0)}}
+.mv svg{width:min(100%,250px);height:auto;fill:none;stroke:var(--line-2);stroke-width:1.2;overflow:visible}
+.mv-erd .t rect{fill:rgba(255,255,255,.03)}
+.mv-erd .l{stroke:var(--accent);stroke-dasharray:40;animation:mv-dash 3.2s ease-in-out infinite}
+.mv-n2n .hub{fill:var(--accent);stroke:none}
+.mv-n2n .peer{fill:var(--bg);stroke:var(--mint)}
+.mv-n2n .p{stroke:var(--mint);stroke-dasharray:3 5;animation:mv-flow 1.6s linear infinite}
+.mv-n2n .s{stroke-dasharray:1 4}
+@keyframes mv-dash{0%{stroke-dashoffset:40}45%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-40}}
+@keyframes mv-flow{to{stroke-dashoffset:-16}}
+@media (prefers-reduced-motion: reduce){.flow-run{display:none}.mv *{animation:none}.mv-e2e span{opacity:1}}
 .lab-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(14px,1.5vw,22px);perspective:1400px}
 .lab-card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:clamp(20px,2.3vw,32px);overflow:hidden;display:flex;flex-direction:column;min-height:520px;min-width:0;transform-style:preserve-3d}
 .lab-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(200,255,61,.10),transparent 60%);opacity:0;transition:opacity .4s}
@@ -1023,7 +1245,7 @@ html[lang="en"] .about-lead{letter-spacing:-.02em;max-width:30em}
 <p>Java와 Spring Boot를 중심으로 Kotlin, Go, Python, TypeScript로도 서비스를 만들었고, 백엔드부터 프론트엔드, AWS 인프라까지 직접 설계하고 구현해 왔습니다.</p>
 <h3>경력</h3>
 <ul>
-<li><strong>Oprimed</strong> (오프리메드) · 재직중 — 데이터 전처리 솔루션 개발</li>
+<li><strong>Oprimed</strong> (오프리메드) · 재직중 · 3인 팀의 구현 담당 — 서버 · DB · API · 화면 · 시험 — 가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 비식별하고, CDISC SDTM 국제 표준으로 바꾸는 플랫폼 개발<br>임상 원본 데이터 플랫폼, 의학 용어 통합검색 MVP, PubMed 전체 정형 파싱</li>
 <li><strong>THERAGEN BIO</strong> (테라젠바이오) · 2023.07 — 2026.03 — DNA/RNA 실험 및 분석에 대한 플랫폼 개발<br>DEEPOMICS FFPE Plus · PL, TheraSTRAND P1 · PL, TheraRADIANT, TheraMARINA, Celleb</li>
 <li><strong>KIDB자금중개</strong> · 2023.03 — 2023.06 — 증권사·은행 간 채권·자금을 중개하는 시스템 유지보수와, ProC/Delphi 레거시를 웹으로 바꾸는 차세대 시스템 POC/MVP<br>차세대 시스템 프로젝트</li>
 <li><strong>유앤아이티소프트</strong> · 2022.11 — 2023.02 · 플랫폼개발팀 — 방송통신 솔루션 개발 — LG HelloVision 이커머스 「제철장터」 개발<br>LG HelloVision 제철장터</li>
@@ -1033,6 +1255,27 @@ html[lang="en"] .about-lead{letter-spacing:-.02em;max-width:30em}
 <li><strong>Illuminarean LLC</strong> (일루미나리안) · 2019.09 — 2020.11 · Software Engineer — 신재생 에너지 펀딩 플랫폼 개발<br>EnergyShares JP · Admin PL</li>
 <li><strong>임플릿</strong> · 2017.06 — 2019.08 · 개발팀 · 연구원 — 방송 컨텐츠 솔루션 개발 — CJ 헬로비전 방송 관리·광고 청약·미디어 커머스 시스템 (CJ Hello 외주)<br>CJ 광고 종량제 UI Platform, 광고 청약 시스템 고도화, CJ Hello SmBot, CJ 8VSB Tcomm, CJ DBBP UI · P2 · Media Commerce, CJ Hello B2B 사업</li>
 <li><strong>리치온</strong> · 2016.12 — 2017.02 — 사내 ERP 연동을 고려한 홈페이지 개발<br>리치온 홈페이지</li>
+</ul>
+<h3>지금 하는 일 — Oprimed</h3>
+<p>가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 비식별하고, 국제 표준으로 바꾸는 플랫폼을 만듭니다. 3인 팀의 구현 담당으로 서버 · DB · API · 화면 · 시험까지 맡았습니다. AI로 개발하고, 다른 AI로 검증합니다.</p>
+<ol>
+<li><strong>입수</strong> — 형식이 제각각인 원본. 형식이 제각각인 임상 원본 데이터를 그대로 받습니다.</li>
+<li><strong>비식별</strong> — 탐지는 자동, 확정은 사람. 개인정보(PII)를 자동으로 탐지해 마스킹하고, 확정은 사람이 합니다. 오탐이면 데이터를 잃고 누락이면 노출되기 때문입니다.</li>
+<li><strong>정리</strong> — 환자키 · 시간키, 공통 형식. 환자키와 시간키를 정하고, 분석할 수 있는 공통 형식으로 정리합니다.</li>
+<li><strong>표준화</strong> — CDISC SDTM 국제 표준. 인구통계 · 이상사례 · 검사 · 활력징후 · 병용약 · 투여 도메인으로 바꿉니다.</li>
+<li><strong>내보내기</strong> — 분석 · 제출용 데이터. 분석과 제출에 쓰는 데이터로 내보냅니다.</li>
+</ol>
+<ul>
+<li><strong>임상 원본 데이터 플랫폼</strong> · 설계 · 구현 · 시험 — 3인 팀의 구현 담당 — 가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 처리하는 플랫폼입니다. 형식이 제각각인 원본을 받아 개인정보를 비식별하고, 분석용으로 정리하고, CDISC SDTM 같은 국제 표준으로 바꿔 내보냅니다. 서버 · DB · API · 화면 · 시험까지 구현 — 화면 57개, API 215개 · 개인정보 탐지는 자동, 확정은 사람이 하는 비식별 흐름 · DB 테이블 · API 문서는 코드에서 자동 생성 · 정답 데이터와 대조한 2,899만 행(204파일) 불일치 0 · 운영 32만 행 점검에서 식별 정보 노출 0건 · 롱폼 필터 조회 28.8초 → 0.004초 (로컬 측정) AI로 개발하고 다른 AI로 검증했습니다. 만든 AI는 스스로 완료를 선언하지 못하고, 완료는 사람이 결정합니다.</li>
+<li><strong>의학 용어 통합검색 MVP</strong> · Back-End 구현 — 한 달로 잡힌 의학 용어 통합검색 MVP를, 검색을 만들어 본 경험을 살려 11일에 끝내면서 한영 오타 변환까지 넣었습니다. 한 달 계획 → 11일 · 한영 오타 변환까지 포함</li>
+<li><strong>PubMed 전체 정형 파싱</strong> · Back-End 구현 — PubMed 전체를 분석에 쓸 수 있는 정형 데이터로 파싱했습니다. PubMed 전체 4,120만 건 · 파싱 오류 0</li>
+</ul>
+<p>AX 시대에 맞춰 회사에 없던 방식을 먼저 시도했고, 지금은 그 방식을 회사에 전파하고 있습니다.</p>
+<ul>
+<li><strong>만드는 AI와 판정하는 AI를 나눕니다</strong> — AI가 만든 결과는 만든 AI가 스스로 완료를 선언하지 못하고, 다른 AI가 시험으로만 판정합니다. Claude와 Codex가 서로 검증하고, 사용량 한도가 차면 인계서로 이어받습니다.</li>
+<li><strong>회의에서 코드까지</strong> — 회의 녹음의 전사 원문을 그대로 가져와 발언을 근거로 요구사항을 뽑고, 코드와 대조해 그날의 일감으로 만듭니다. 원문은 그대로, 모든 문장에 근거, 판단은 사람이 합니다.</li>
+<li><strong>이슈가 0이 될 때까지 도는 AI 테스터</strong> — 첫 라운드에 34건이던 E2E 이슈가 21라운드에서 0건이 됐습니다. 실패는 세 번 다시 돌려 불안정한 시험과 구분하고, 증거 영상과 수정 시트를 남깁니다.</li>
+<li><strong>같은 기억을 쓰는 위키</strong> — Claude Code와 Codex가 같은 위키를 읽고 씁니다. 문서끼리 말이 다르면 지우지 않고 양쪽을 함께 적고, 질문마다 관련 블록만 근거와 함께 넣습니다.</li>
 </ul>
 <h3>주요 프로젝트</h3>
 <ul>
@@ -1045,14 +1288,21 @@ html[lang="en"] .about-lead{letter-spacing:-.02em;max-width:30em}
 </ul>
 <h3>오픈소스 · 개인 프로젝트</h3>
 <ul>
-<li><strong><a href="https://github.com/uygnoey/claude-pet">Claude Pet</a></strong> — 화면에 떠서 Claude 토큰 사용량을 지켜보는 데스크톱 펫. macOS(AppKit 네이티브, Apple 공증)와 Windows를 지원하고, 사용량 필로 세션·주간·모델별 사용률과 리셋 시각을 보여 줍니다.</li>
-<li><strong><a href="https://github.com/tt-a1i/archify/pull/457">archify</a></strong> — 아키텍처·워크플로우·시퀀스 다이어그램을 만드는 Agent Skill에, 새 언어를 렌더러 수정 없이 데이터로 추가하는 Viewer UI 번역 구조를 기여했습니다 (dev 브랜치 머지).</li>
-<li><strong><a href="https://github.com/uygnoey/llmwiki_json">llmwiki_json</a></strong> — AI가 유지보수하는 JSON 정본 개인 지식 위키. Karpathy의 LLM Wiki 패턴을 따라, 질문할 때마다 원본을 다시 조립하는 대신 LLM이 지식을 한 번 통합해 두고 계속 갱신합니다.</li>
-<li><strong><a href="https://github.com/uygnoey/skills-from-claude-blog">skills-from-claude-blog</a></strong> — claude.com/blog 공식 글을 가져와, 글의 성격에 맞는 Claude Code 공식 스펙 산출물로 바꾸는 저장소입니다. 배치가 돌며 새 글을 반영합니다.</li>
+<li><strong><a href="https://github.com/BrilliantTiger/token-pet">Token Pet</a></strong> — 화면 위를 돌아다니며 Claude Code와 Codex 사용량을 지켜보는 데스크톱 펫 (이전 이름 Claude Pet). macOS(AppKit 네이티브, Apple 공증)와 Windows를 지원하고, 사용량 필로 세션·주간·모델별 사용률과 리셋 시각을 보여 줍니다.</li>
+<li><strong><a href="https://github.com/tt-a1i/archify">Archify</a></strong> — 아키텍처·워크플로우·시퀀스 다이어그램을 그려 주는 에이전트 스킬 Archify에, 새 언어를 렌더러 수정 없이 데이터로 추가하는 Viewer UI 다국어 구조를 기여했습니다. 기여 2건이 머지되어 v3.0.0과 v3.1.0에 들어갔습니다.</li>
+<li><strong><a href="https://github.com/BrilliantTiger/llmwiki_json">llmwiki_json</a></strong> — AI가 유지보수하는 JSON 정본 개인 지식 위키. Karpathy의 LLM Wiki 패턴을 따라, 질문할 때마다 원본을 다시 조립하는 대신 LLM이 지식을 한 번 통합해 두고 계속 갱신합니다.</li>
+<li><strong><a href="https://github.com/uygnoey/skills-from-claude-blog">skills-from-claude-blog</a></strong> — claude.com/blog 공식 글을 가져와, 글의 성격에 맞는 Claude Code 공식 스펙 산출물로 바꾸는 저장소입니다. 4시간마다 배치가 돌며 새 글을 반영합니다.</li>
+<li><strong><a href="https://github.com/BrilliantTiger/e2e-loop">e2e-loop</a></strong> — 웹 최종 E2E 시험을 이슈가 0이 될 때까지 라운드로 반복하는 AI 테스터입니다. 회사에서 E2E 이슈 34건을 0건으로 줄인 방식을 그대로 떼어 냈습니다.</li>
+<li><strong><a href="https://github.com/BrilliantTiger/ai-coworker-without-me">ai-coworker-without-me</a></strong> — 동료의 AI와 내 AI가 직접 묻고 답하게 하는 MCP입니다. 정해진 값은 근거를 붙여 바로 답하고, 결정이 필요한 질문은 선택지와 추천을 붙여 사람에게 넘깁니다.</li>
+<li><strong><a href="https://github.com/uygnoey/erd-skill">erd-skill</a></strong> — "ERD 그려줘" 한마디면 AI가 DB에 직접 붙어 실제 스키마를 읽고, ERD와 스키마 정의서를 HTML 한 파일로 만드는 스킬입니다.</li>
+<li><strong><a href="https://github.com/uygnoey/n2n-gaming-lan">n2n-gaming-lan</a></strong> — BMW M Club Korea IT 임원으로, 회원들과 시뮬레이싱을 함께 하려고 AI로 만든 게임 VPN입니다.</li>
 <li><strong>ai-social-batch-publisher</strong> — Claude 블로그 변환 저장소와 DeepLearning.AI The Batch의 AI 글을 가져와, 로컬 Codex를 작업자로 써서 카드뉴스와 숏폼 영상으로 만드는 배치 프로젝트입니다. 지금 Codex가 인스타그램 @ai.info.from.officials 에 자동으로 올리고 있습니다.</li>
 </ul>
 <h3>전체 프로젝트</h3>
 <ul>
+<li>2026 – NOW · 임상 원본 데이터 플랫폼 · 오프리메드 — 가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 처리하는 플랫폼. 형식이 제각각인 원본을 받아 개인정보를 비식별하고(탐지는 자동, 확정은 사람), 분석용으로 정리하고, CDISC SDTM 같은 국제 표준으로 바꿔 내보냅니다.</li>
+<li>2026 · 의학 용어 통합검색 MVP · 오프리메드 — 한 달로 잡힌 의학 용어 통합검색 MVP를, 검색을 만들어 본 경험을 살려 11일에 끝내면서 한영 오타 변환까지 넣었습니다.</li>
+<li>2026 · PubMed 전체 정형 파싱 · 오프리메드 — PubMed 전체를 분석에 쓸 수 있는 정형 데이터로 파싱했습니다.</li>
 <li>2025.02 – 2025.05 · DEEPOMICS FFPE Plus · 테라젠바이오 · PL — 조직 검사를 위해 FFPE 방식으로 보관한 조직의 가짜 변이를 찾아 최소화하고 진짜 변이를 찾아 주는 솔루션. 30~60GB FASTQ 파일을 HDD에 담아 택배로 받아 분석하던 방식을, 구독 또는 Pay-as-you-go로 로컬(분석 서버)에서 필요한 정보만 뽑은 100MB 이내 파일을 사내 AI 서버에서 분석해 결과를 전달하는 온라인 솔루션으로 개발.</li>
 <li>2024.08 – 2025.01 · TheraSTRAND P1 · 테라젠바이오 · PL — RNA 데이터에서 나온 Read Count CSV 파일을 분석자가 요청받아 수작업으로 분석하던 것을, 고객이 프로그램에 업로드해 원하는 분석을 할 수 있는 툴로 개발.</li>
 <li>2024.05 – 2024.08 · TheraRADIANT · 테라젠바이오 — Illumina ICA 분석 플랫폼의 API를 이용해 Mac과 Windows에서 유전체 분석 및 상태를 확인할 수 있는 툴 개발.</li>
@@ -1100,7 +1350,7 @@ html[lang="en"] .about-lead{letter-spacing:-.02em;max-width:30em}
 <p>Centered on Java and Spring Boot, I’ve also built services in Kotlin, Go, Python and TypeScript, designing and implementing everything from the back end to the front end and AWS infrastructure myself.</p>
 <h3>Experience</h3>
 <ul>
-<li><strong>Oprimed</strong> (오프리메드) · Current — Developing a data preprocessing solution</li>
+<li><strong>Oprimed</strong> (오프리메드) · Current · The builder on a team of three — server · DB · API · UI · tests — Building the platform that de-identifies clinical source data and converts it to the CDISC SDTM international standard, for AI that runs virtual clinical trials<br>Clinical Source Data Platform, Medical-Term Unified Search MVP, Full PubMed Structured Parsing</li>
 <li><strong>THERAGEN BIO</strong> (테라젠바이오) · 2023.07 — 2026.03 — Building platforms for DNA/RNA experiments and analysis<br>DEEPOMICS FFPE Plus · PL, TheraSTRAND P1 · PL, TheraRADIANT, TheraMARINA, Celleb</li>
 <li><strong>KIDB</strong> · 2023.03 — 2023.06 — Maintained the bond &amp; money brokerage system between securities firms and banks, plus a next-generation POC/MVP moving the ProC/Delphi legacy to the web<br>Next-Generation System Project</li>
 <li><strong>U&amp;IT Soft</strong> · 2022.11 — 2023.02 · Platform Development Team — Broadcasting &amp; telecom solutions — built LG HelloVision’s e-commerce service 「제철장터」<br>LG HelloVision 제철장터</li>
@@ -1110,6 +1360,27 @@ html[lang="en"] .about-lead{letter-spacing:-.02em;max-width:30em}
 <li><strong>Illuminarean LLC</strong> (일루미나리안) · 2019.09 — 2020.11 · Software Engineer — Built a renewable-energy funding platform<br>EnergyShares JP · Admin PL</li>
 <li><strong>Implit</strong> · 2017.06 — 2019.08 · Development Team · Researcher — Broadcast content solutions — broadcast management, ad booking and media-commerce systems for CJ HelloVision (outsourced)<br>CJ Usage-Based Ad UI Platform, Ad booking system upgrade, CJ Hello SmBot, CJ 8VSB Tcomm, CJ DBBP UI · P2 · Media Commerce, CJ Hello B2B project</li>
 <li><strong>Richôn</strong> · 2016.12 — 2017.02 — Built the company website with in-house ERP integration in mind<br>Company website</li>
+</ul>
+<h3>What I do now — Oprimed</h3>
+<p>I build the platform that de-identifies clinical source data and converts it to an international standard — for AI that runs virtual clinical trials. As the builder on a team of three I own server, DB, API, UI and tests. I build with AI and verify with a different AI.</p>
+<ol>
+<li><strong>Intake</strong> — Source files in every shape. Clinical source data arrives in whatever shape it was kept in.</li>
+<li><strong>De-identify</strong> — Detection is automatic, confirmation is human. PII is detected automatically and masked, and a person confirms it — a false positive loses data, a miss exposes it.</li>
+<li><strong>Arrange</strong> — Patient key · time key, one common shape. Patient and time keys are fixed and the data is arranged into one common shape for analysis.</li>
+<li><strong>Standardize</strong> — CDISC SDTM, the international standard. Converted into domains: demographics · adverse events · labs · vital signs · concomitant medications · exposure.</li>
+<li><strong>Export</strong> — Data for analysis and submission. Exported as data ready for analysis and submission.</li>
+</ol>
+<ul>
+<li><strong>Clinical Source Data Platform</strong> · Design · build · test — the builder on a team of three — A platform that processes clinical source data for AI that runs virtual clinical trials. It takes source files in every shape, de-identifies personal information, arranges the data for analysis, and exports it converted to international standards such as CDISC SDTM. Built server, DB, API, UI and tests — 57 screens, 215 APIs · A de-identification flow where detection is automatic and a person confirms · DB table and API documents generated from the code · 28.99M rows (204 files) checked against answer data — 0 mismatches · 0 identifier exposures in a 320k-row production check · Long-format filter query 28.8 s → 0.004 s (measured locally) Built with AI and verified by a different AI. The AI that builds cannot declare its own work done — a person decides.</li>
+<li><strong>Medical-Term Unified Search MVP</strong> · Back-end build — A unified search MVP for medical terms, planned for a month and finished in 11 days by drawing on earlier search work — Korean/English keyboard-typo correction included. One-month plan → 11 days · Korean/English keyboard-typo correction included</li>
+<li><strong>Full PubMed Structured Parsing</strong> · Back-end build — Parsed all of PubMed into structured data that can be used for analysis. All 41.2M PubMed records · 0 parsing errors</li>
+</ul>
+<p>For the AX era I first tried a way of working the company did not have yet, and I am now spreading it across the company.</p>
+<ul>
+<li><strong>One AI builds, another judges</strong> — The AI that builds something cannot declare it done; a different AI judges it by tests alone. Claude and Codex verify each other, and when one hits its usage limit the other picks up from a handover note.</li>
+<li><strong>From meeting to code</strong> — Meeting recordings are transcribed verbatim, requirements are drawn from the utterances as evidence, checked against the code, and turned into that day’s work items. The source stays untouched, every sentence carries evidence, and a person makes the call.</li>
+<li><strong>An AI tester that loops until zero issues</strong> — E2E issues went from 34 in the first round to 0 by round 21. A failure is rerun three times to tell it apart from a flaky test, and evidence videos and fix sheets are kept.</li>
+<li><strong>A wiki as shared memory</strong> — Claude Code and Codex read and write the same wiki. When documents disagree, both sides are kept, and each question gets only the relevant blocks, with their sources.</li>
 </ul>
 <h3>Selected work</h3>
 <ul>
@@ -1122,14 +1393,21 @@ html[lang="en"] .about-lead{letter-spacing:-.02em;max-width:30em}
 </ul>
 <h3>Open source & side projects</h3>
 <ul>
-<li><strong><a href="https://github.com/uygnoey/claude-pet">Claude Pet</a></strong> — A desktop pet that floats on your screen and watches your Claude token usage. Runs on macOS (native AppKit, Apple-notarized) and Windows, with a usage pill showing session, weekly and per-model usage plus reset times.</li>
-<li><strong><a href="https://github.com/tt-a1i/archify/pull/457">archify</a></strong> — Contributed a Viewer UI translation layer to an agent skill for architecture, workflow and sequence diagrams, so new languages can be added as data without touching the renderer (merged into dev).</li>
-<li><strong><a href="https://github.com/uygnoey/llmwiki_json">llmwiki_json</a></strong> — A personal knowledge wiki maintained by AI with JSON as the source of truth. Following Karpathy’s LLM Wiki pattern, the LLM integrates knowledge once and keeps it updated instead of re-assembling sources for every question.</li>
-<li><strong><a href="https://github.com/uygnoey/skills-from-claude-blog">skills-from-claude-blog</a></strong> — Pulls official posts from claude.com/blog and turns each one into the Claude Code spec artifacts that fit it. A batch job keeps picking up new posts.</li>
+<li><strong><a href="https://github.com/BrilliantTiger/token-pet">Token Pet</a></strong> — A desktop pet that roams your screen and watches your Claude Code and Codex usage (formerly Claude Pet). Runs on macOS (native AppKit, Apple-notarized) and Windows, with a usage pill showing session, weekly and per-model usage plus reset times.</li>
+<li><strong><a href="https://github.com/tt-a1i/archify">Archify</a></strong> — Contributed the Viewer UI localization structure to Archify, an agent skill that draws architecture, workflow and sequence diagrams, so new languages can be added as data without touching the renderer. Both contributions were merged and shipped in v3.0.0 and v3.1.0.</li>
+<li><strong><a href="https://github.com/BrilliantTiger/llmwiki_json">llmwiki_json</a></strong> — A personal knowledge wiki maintained by AI with JSON as the source of truth. Following Karpathy’s LLM Wiki pattern, the LLM integrates knowledge once and keeps it updated instead of re-assembling sources for every question.</li>
+<li><strong><a href="https://github.com/uygnoey/skills-from-claude-blog">skills-from-claude-blog</a></strong> — Pulls official posts from claude.com/blog and turns each one into the Claude Code spec artifacts that fit it. A batch job runs every 4 hours and picks up new posts.</li>
+<li><strong><a href="https://github.com/BrilliantTiger/e2e-loop">e2e-loop</a></strong> — An AI tester that repeats final web E2E testing in rounds until the issue count reaches zero — the method that took E2E issues from 34 to 0 at work, extracted as is.</li>
+<li><strong><a href="https://github.com/BrilliantTiger/ai-coworker-without-me">ai-coworker-without-me</a></strong> — An MCP that lets a coworker’s AI and mine ask and answer each other directly. Settled facts are answered at once with evidence; questions that need a decision go to a person with options and a recommendation.</li>
+<li><strong><a href="https://github.com/uygnoey/erd-skill">erd-skill</a></strong> — Say “draw the ERD” and the AI connects to the database, reads the real schema, and produces the ERD and schema reference as a single HTML file.</li>
+<li><strong><a href="https://github.com/uygnoey/n2n-gaming-lan">n2n-gaming-lan</a></strong> — A gaming VPN built with AI as an IT officer of BMW M Club Korea, so club members can sim-race together.</li>
 <li><strong>ai-social-batch-publisher</strong> — A batch pipeline that takes AI posts from the Claude blog conversion repo and DeepLearning.AI’s The Batch, and uses a local Codex as the worker to turn them into card news and short-form video. Codex now posts them automatically to Instagram @ai.info.from.officials.</li>
 </ul>
 <h3>All projects</h3>
 <ul>
+<li>2026 – NOW · Clinical Source Data Platform · Oprimed — A platform that processes clinical source data for AI that runs virtual clinical trials. It takes source files in every shape, de-identifies personal information (detection is automatic, a person confirms), arranges the data for analysis, and exports it converted to international standards such as CDISC SDTM.</li>
+<li>2026 · Medical-Term Unified Search MVP · Oprimed — A unified search MVP for medical terms, planned for a month and finished in 11 days by drawing on earlier search work — Korean/English keyboard-typo correction included.</li>
+<li>2026 · Full PubMed Structured Parsing · Oprimed — Parsed all of PubMed into structured data that can be used for analysis.</li>
 <li>2025.02 – 2025.05 · DEEPOMICS FFPE Plus · THERAGEN BIO · PL — A solution that minimizes false variants and finds the true variants in tissue preserved with FFPE for histology. Instead of receiving 30–60 GB FASTQ files on HDDs by courier, customers on a subscription or pay-as-you-go plan extract only the needed information locally (analysis server) into a file under 100 MB, which the in-house AI server analyzes before results are delivered — built as an online solution.</li>
 <li>2024.08 – 2025.01 · TheraSTRAND P1 · THERAGEN BIO · PL — Turned the manual analysis of Read Count CSV files from RNA data — done by analysts on request — into a tool where customers upload the file and run the analyses they want.</li>
 <li>2024.05 – 2024.08 · TheraRADIANT · THERAGEN BIO — A tool for running and checking genome analyses on Mac and Windows through the API of Illumina’s ICA analysis platform.</li>
@@ -1185,7 +1463,7 @@ html[lang="en"] .about-lead{letter-spacing:-.02em;max-width:30em}
   <div class="ld-half ld-bot"></div>
   <div class="ld-seam"></div>
   <div class="ld-inner">
-    <div class="ld-head"><span>YG — CAREER &amp; INTRO</span><span>BUILD 2026.10</span></div>
+    <div class="ld-head"><span>YG — CAREER &amp; INTRO</span><span>BUILD 2026.12</span></div>
     <div class="ld-term" id="ldTerm"></div>
     <div class="ld-foot">
       <div class="ld-bar"><i></i></div>
@@ -1201,6 +1479,7 @@ html[lang="en"] .about-lead{letter-spacing:-.02em;max-width:30em}
   <nav class="nav" data-i18n-aria="aria.nav" aria-label="섹션">
     <a href="/" data-to="about" data-sec="about"><span class="roll"><span>About</span><span>About</span></span></a>
     <a href="/" data-to="experience" data-sec="experience"><span class="roll"><span>Experience</span><span>Experience</span></span></a>
+    <a href="/" data-to="now" data-sec="now"><span class="roll"><span>Now</span><span>Now</span></span></a>
     <a href="/" data-to="work" data-sec="work"><span class="roll"><span>Work</span><span>Work</span></span></a>
     <a href="/" data-to="lab" data-sec="lab"><span class="roll"><span>Lab</span><span>Lab</span></span></a>
     <a href="/" data-to="archive" data-sec="archive"><span class="roll"><span>Archive</span><span>Archive</span></span></a>
@@ -1218,6 +1497,7 @@ html[lang="en"] .about-lead{letter-spacing:-.02em;max-width:30em}
   <nav data-i18n-aria="aria.menu" aria-label="모바일 메뉴">
     <a href="/" data-to="about"><span>About</span></a>
     <a href="/" data-to="experience"><span>Experience</span></a>
+    <a href="/" data-to="now"><span>Now</span></a>
     <a href="/" data-to="work"><span>Work</span></a>
     <a href="/" data-to="lab"><span>Lab</span></a>
     <a href="/" data-to="archive"><span>Archive</span></a>
@@ -1249,7 +1529,7 @@ html[lang="en"] .about-lead{letter-spacing:-.02em;max-width:30em}
       <div class="hero-bar">
         <ul class="hero-stats">
           <li><b>2016.12</b><span>Since</span></li>
-          <li><b data-total-projects>28</b><span>Projects</span></li>
+          <li><b data-total-projects>31</b><span>Projects</span></li>
           <li><b>3</b><span>Projects as PL</span></li>
           <li class="now"><b><i class="pulse" aria-hidden="true"></i>Oprimed</b><span data-i18n="hero.now">재직중</span></li>
         </ul>
@@ -1262,11 +1542,11 @@ html[lang="en"] .about-lead{letter-spacing:-.02em;max-width:30em}
   <section class="sec about" id="about" data-formation="wave" data-label="(01) ABOUT" aria-labelledby="about-t">
     <div class="sec-head"><span data-scramble>(01) About</span><span data-i18n="about.r">소개</span></div>
     <h2 class="sr-only" id="about-t">About</h2>
-    <p class="about-lead" id="aboutLead" data-i18n-html="about.lead">2016년부터 <em><span class="nw">방송 ·</span> <span class="nw">광고 ·</span> <span class="nw">이커머스 ·</span> <span class="nw">금융 ·</span> <span class="nw">바이오</span></em>.<br>지금은 <em>데이터 전처리</em>.</p>
+    <p class="about-lead" id="aboutLead" data-i18n-html="about.lead">2016년부터 <em><span class="nw">방송 ·</span> <span class="nw">광고 ·</span> <span class="nw">이커머스 ·</span> <span class="nw">금융 ·</span> <span class="nw">바이오</span></em>.<br>지금은 <em>임상 데이터</em>.</p>
     <div class="about-body">
       <div class="about-text">
         <p data-split="lines" data-i18n="about.p1">Java와 Spring Boot를 중심으로 Kotlin, Go, Python, TypeScript로도 서비스를 만들었고, 백엔드부터 프론트엔드, AWS 인프라까지 직접 설계하고 구현해 왔습니다.</p>
-        <p data-split="lines" data-i18n="about.p2">TheraSTRAND P1과 DEEPOMICS FFPE Plus에서는 PL로 기획·개발·운영 전 과정을 리딩했고, 개인 프로젝트로 Claude Pet, llmwiki 같은 AI 도구를 만들며 오픈소스에도 기여하고 있습니다.</p>
+        <p data-split="lines" data-i18n="about.p2">TheraSTRAND P1과 DEEPOMICS FFPE Plus에서는 PL로 기획·개발·운영 전 과정을 리딩했고, 지금은 Oprimed에서 임상 원본 데이터 플랫폼을 AI와 함께 만들고 있습니다. 개인 프로젝트로 Token Pet, llmwiki, e2e-loop 같은 AI 도구를 만들며 오픈소스에도 기여하고 있습니다.</p>
       </div>
       <dl class="facts">
         <div class="fact"><dt>Education</dt><dd><b data-i18n="fact.edu.v">중부대학교 컴퓨터학과</b><span data-i18n="fact.edu.d">공학사 · 2009.03 — 2015.02</span></dd></div>
@@ -1276,7 +1556,7 @@ html[lang="en"] .about-lead{letter-spacing:-.02em;max-width:30em}
       </dl>
     </div>
     <div class="stats">
-      <div class="stat"><div class="stat-num"><span data-count="28" data-total-projects>28</span></div><p class="stat-cap" data-i18n-html="stat.projects"><b>Projects</b>회사에서 진행한 프로젝트</p></div>
+      <div class="stat"><div class="stat-num"><span data-count="31" data-total-projects>31</span></div><p class="stat-cap" data-i18n-html="stat.projects"><b>Projects</b>회사에서 진행한 프로젝트</p></div>
       <div class="stat"><div class="stat-num"><span data-count="3">3</span></div><p class="stat-cap"><b>Project Lead</b>EnergyShares JP · TheraSTRAND P1 · DEEPOMICS FFPE Plus</p></div>
       <div class="stat"><div class="stat-num"><span data-count="10">10</span><small>×</small></div><p class="stat-cap" data-i18n-html="stat.tp"><b>Throughput</b>DEEPOMICS FFPE Plus 월 처리량 10배 증가</p></div>
       <div class="stat"><div class="stat-num"><span data-count="80">80</span><small>%</small></div><p class="stat-cap" data-i18n-html="stat.wl"><b>Workload</b>TheraSTRAND P1 분석자 업무 부담 감소</p></div>
@@ -1307,12 +1587,27 @@ html[lang="en"] .about-lead{letter-spacing:-.02em;max-width:30em}
     </div>
   </section>
 
+  <!-- ============ NOW · OPRIMED ============ -->
+  <section class="sec now" id="now" data-formation="rings" data-label="(03) NOW" aria-labelledby="now-t">
+    <div class="sec-head"><span data-scramble>(03) Now</span><span data-i18n="now.r">지금 하는 일 · Oprimed</span></div>
+    <h2 class="sec-title" id="now-t" data-split="chars">Now<br><span class="dim">Oprimed</span></h2>
+    <p class="now-lead" id="nowLead" data-i18n-html="now.lead">가상 임상시험을 하는 AI에게 전달할 <em>임상 원본</em> <span class="nw"><em>데이터</em>를</span> 비식별하고, <em>국제</em> <span class="nw"><em>표준</em>으로</span> 바꾸는 플랫폼을 만듭니다.</p>
+    <p class="now-sub" data-split="lines" data-i18n="now.sub">3인 팀의 구현 담당으로 서버 · DB · API · 화면 · 시험까지 맡았습니다. AI로 개발하고, 다른 AI로 검증합니다.</p>
+    <div class="flow-wrap"><i class="flow-run" aria-hidden="true"></i><ol class="flow" id="nowFlow" data-i18n-aria="now.flow" aria-label="임상 원본 데이터가 지나가는 다섯 단계"></ol></div>
+    <div class="stats now-stats" id="nowKpis"></div>
+    <dl class="now-facts" id="nowFacts"></dl>
+    <h3 class="now-h" data-i18n="now.h.proj">프로젝트</h3>
+    <div class="now-cards" id="nowCards"></div>
+    <div class="now-ai" id="nowAi"></div>
+    <div class="now-perf" id="nowPerf"></div>
+  </section>
+
   <!-- ============ SELECTED WORK ============ -->
-  <div class="work-wrap" id="work" data-formation="cube" data-label="(03) SELECTED WORK">
+  <div class="work-wrap" id="work" data-formation="cube" data-label="(04) SELECTED WORK">
     <section class="work" id="workPin" aria-labelledby="work-t">
       <div class="work-track" id="workTrack">
         <div class="work-intro">
-          <div class="sec-head"><span data-scramble>(03) Selected Work</span><span data-i18n="work.r">대표 프로젝트 6</span></div>
+          <div class="sec-head"><span data-scramble>(04) Selected Work</span><span data-i18n="work.r">대표 프로젝트 6</span></div>
           <h2 class="sec-title" id="work-t" data-split="chars">Selected<br><span class="dim">Work</span></h2>
           <p data-i18n="work.intro">성과가 기록된 프로젝트와 PL로 이끈 프로젝트를 골랐습니다. 회사에서 진행한 전체 프로젝트는 아래 Archive에 있습니다.</p>
           <span class="hint"><i></i>Scroll</span>
@@ -1323,17 +1618,17 @@ html[lang="en"] .about-lead{letter-spacing:-.02em;max-width:30em}
   </div>
 
   <!-- ============ LAB ============ -->
-  <section class="sec lab" id="lab" data-formation="nodes" data-label="(04) LAB" aria-labelledby="lab-t">
-    <div class="sec-head"><span data-scramble>(04) Lab</span><span data-i18n="lab.r">오픈소스 · 개인 프로젝트</span></div>
+  <section class="sec lab" id="lab" data-formation="nodes" data-label="(05) LAB" aria-labelledby="lab-t">
+    <div class="sec-head"><span data-scramble>(05) Lab</span><span data-i18n="lab.r">오픈소스 · 개인 프로젝트</span></div>
     <h2 class="sec-title" id="lab-t" data-split="chars">Lab &amp; <span class="dim">Open Source</span></h2>
-    <p class="lab-intro" data-split="lines" data-i18n="lab.intro">GitHub에서 직접 만들고 기여한 것들입니다. Claude 사용량을 보여 주는 데스크톱 펫부터 AI가 관리하는 지식 위키, 블로그와 AI 뉴스를 가공하는 자동화, 그리고 7만 스타 프로젝트의 i18n 기여까지.</p>
+    <p class="lab-intro" data-split="lines" data-i18n="lab.intro">GitHub에서 직접 만들고 기여한 것들입니다. AI 사용량을 보여 주는 데스크톱 펫, AI가 관리하는 지식 위키, 이슈가 0이 될 때까지 도는 AI 테스터, 동료 AI끼리 묻고 답하는 도구, 블로그 글을 가공하는 자동화, 그리고 10만 스타 프로젝트에 머지된 다국어 기여까지.</p>
     <div class="lab-grid" id="labGrid"></div>
     <a class="gh-more" href="https://github.com/uygnoey" target="_blank" rel="noopener" data-cursor="GitHub">github.com/uygnoey <span aria-hidden="true">↗</span></a>
   </section>
 
   <!-- ============ ARCHIVE ============ -->
-  <section class="sec archive" id="archive" data-formation="rings" data-label="(05) ARCHIVE" aria-labelledby="arc-t">
-    <div class="sec-head"><span data-scramble>(05) Archive</span><span><span data-total-projects>28</span> Projects</span></div>
+  <section class="sec archive" id="archive" data-formation="rings" data-label="(06) ARCHIVE" aria-labelledby="arc-t">
+    <div class="sec-head"><span data-scramble>(06) Archive</span><span><span data-total-projects>31</span> Projects</span></div>
     <h2 class="sec-title" id="arc-t" data-split="chars"><span class="nw">Arch<span class="dim">ive</span></span></h2>
     <div class="arc-filters" id="arcFilters" role="group" data-i18n-aria="aria.filter" aria-label="회사별 필터"></div>
     <ul class="arc-list" id="arcList"></ul>
@@ -1345,16 +1640,16 @@ html[lang="en"] .about-lead{letter-spacing:-.02em;max-width:30em}
   </div>
 
   <!-- ============ STACK ============ -->
-  <section class="sec stack" id="stack" data-formation="knot" data-label="(06) STACK" aria-labelledby="stack-t">
-    <div class="sec-head"><span data-scramble>(06) Stack</span><span data-i18n="stack.r">기술 스택</span></div>
+  <section class="sec stack" id="stack" data-formation="knot" data-label="(07) STACK" aria-labelledby="stack-t">
+    <div class="sec-head"><span data-scramble>(07) Stack</span><span data-i18n="stack.r">기술 스택</span></div>
     <h2 class="sec-title" id="stack-t" data-split="chars"><span class="nw">Sta<span class="dim">ck</span></span></h2>
     <div class="pit" id="pit" data-cursor="Drag"><p class="pit-hint" id="pitHint">Drag &amp; throw</p></div>
     <div class="stack-cols" id="stackCols"></div>
   </section>
 
   <!-- ============ CONTACT ============ -->
-  <section class="sec contact" id="contact" data-formation="at" data-label="(07) CONTACT" aria-labelledby="contact-t">
-    <div class="sec-head"><span data-scramble>(07) Contact</span><span data-i18n="contact.r">연락처</span></div>
+  <section class="sec contact" id="contact" data-formation="at" data-label="(08) CONTACT" aria-labelledby="contact-t">
+    <div class="sec-head"><span data-scramble>(08) Contact</span><span data-i18n="contact.r">연락처</span></div>
     <h2 class="sr-only" id="contact-t">Contact</h2>
     <p class="contact-k">Email</p>
     <a class="mail-big" id="mailBig" href="mailto:mail@yeongyu.me" data-cursor="Mail">mail@yeongyu.me</a>
@@ -1408,15 +1703,21 @@ const STR = {
     'skip': '본문으로 건너뛰기',
     'logo.name': '양연규',
     'aria.top': '맨 위로', 'aria.nav': '섹션', 'aria.menu': '모바일 메뉴', 'aria.lang': '언어 선택', 'aria.filter': '회사별 필터',
-    'aria.pet': 'Claude Pet 고양이 애니메이션', 'aria.wiki': '노드가 부딪힐 때 선이 이어지는 지식 그래프 애니메이션',
+    'aria.pet': 'Token Pet 고양이 애니메이션', 'aria.wiki': '노드가 부딪힐 때 선이 이어지는 지식 그래프 애니메이션',
     'hero.quote': 'Java와 Spring Boot를 주로 사용하지만, <b>어떠한 언어든</b> 자신있게 개발 가능한 <span class="nw">Full-Stack Engineer입니다.</span>',
     'hero.handle': 'github.com/uygnoey <b>⟲</b> 거꾸로 읽으면 yeongyu',
     'hero.handleTxt': 'github.com/uygnoey ⟲ 거꾸로 읽으면 yeongyu',
     'hero.now': '재직중',
+    'now.r': '지금 하는 일 · Oprimed',
+    'now.lead': '가상 임상시험을 하는 AI에게 전달할 <em>임상 원본</em> <span class="nw"><em>데이터</em>를</span> 비식별하고, <em>국제</em> <span class="nw"><em>표준</em>으로</span> 바꾸는 플랫폼을 만듭니다.',
+    'now.sub': '3인 팀의 구현 담당으로 서버 · DB · API · 화면 · 시험까지 맡았습니다. AI로 개발하고, 다른 AI로 검증합니다.',
+    'now.flow': '임상 원본 데이터가 지나가는 다섯 단계',
+    'now.h.proj': '프로젝트', 'now.h.did': '한 일', 'now.h.res': '성과', 'now.h.ai': 'AI와 일한 방식', 'now.h.way': 'AI와 일하는 방식', 'now.h.loop': '개발 루프', 'now.h.perf': '조회 성능',
+    'now.perf.c1': '대상', 'now.perf.c2': '이전', 'now.perf.c3': '이후', 'now.unit.s': '초',
     'about.r': '소개',
-    'about.lead': '2016년부터 <em><span class="nw">방송 ·</span> <span class="nw">광고 ·</span> <span class="nw">이커머스 ·</span> <span class="nw">금융 ·</span> <span class="nw">바이오</span></em>.<br>지금은 <em>데이터 전처리</em>.',
+    'about.lead': '2016년부터 <em><span class="nw">방송 ·</span> <span class="nw">광고 ·</span> <span class="nw">이커머스 ·</span> <span class="nw">금융 ·</span> <span class="nw">바이오</span></em>.<br>지금은 <em>임상 데이터</em>.',
     'about.p1': 'Java와 Spring Boot를 중심으로 Kotlin, Go, Python, TypeScript로도 서비스를 만들었고, 백엔드부터 프론트엔드, AWS 인프라까지 직접 설계하고 구현해 왔습니다.',
-    'about.p2': 'TheraSTRAND P1과 DEEPOMICS FFPE Plus에서는 PL로 기획·개발·운영 전 과정을 리딩했고, 개인 프로젝트로 Claude Pet, llmwiki 같은 AI 도구를 만들며 오픈소스에도 기여하고 있습니다.',
+    'about.p2': 'TheraSTRAND P1과 DEEPOMICS FFPE Plus에서는 PL로 기획·개발·운영 전 과정을 리딩했고, 지금은 Oprimed에서 임상 원본 데이터 플랫폼을 AI와 함께 만들고 있습니다. 개인 프로젝트로 Token Pet, llmwiki, e2e-loop 같은 AI 도구를 만들며 오픈소스에도 기여하고 있습니다.',
     'fact.edu.v': '중부대학교 컴퓨터학과', 'fact.edu.d': '공학사 · 2009.03 — 2015.02', 'fact.lang.v': 'New York 어학연수', 'fact.career.d': '10개 회사',
     'stat.projects': '<b>Projects</b>회사에서 진행한 프로젝트',
     'stat.tp': '<b>Throughput</b>DEEPOMICS FFPE Plus 월 처리량 10배 증가',
@@ -1425,7 +1726,7 @@ const STR = {
     'work.r': '대표 프로젝트 6',
     'work.intro': '성과가 기록된 프로젝트와 PL로 이끈 프로젝트를 골랐습니다. 회사에서 진행한 전체 프로젝트는 아래 Archive에 있습니다.',
     'lab.r': '오픈소스 · 개인 프로젝트',
-    'lab.intro': 'GitHub에서 직접 만들고 기여한 것들입니다. Claude 사용량을 보여 주는 데스크톱 펫부터 AI가 관리하는 지식 위키, 블로그와 AI 뉴스를 가공하는 자동화, 그리고 7만 스타 프로젝트의 i18n 기여까지.',
+    'lab.intro': 'GitHub에서 직접 만들고 기여한 것들입니다. AI 사용량을 보여 주는 데스크톱 펫, AI가 관리하는 지식 위키, 이슈가 0이 될 때까지 도는 AI 테스터, 동료 AI끼리 묻고 답하는 도구, 블로그 글을 가공하는 자동화, 그리고 10만 스타 프로젝트에 머지된 다국어 기여까지.',
     'arc.all': '전체', 'arc.contrib': '참여 · 기여도', 'arc.tasks': '주요 업무', 'arc.results': '성과', 'arc.tech': '사용 기술', 'arc.tools': '사용 도구',
     'stack.r': '기술 스택',
     'contact.r': '연락처', 'contact.copy': '메일 주소 복사', 'contact.copied': '복사했습니다 ✓', 'contact.notion': 'Notion 경력기술서', 'cookie.msg': '방문 통계를 위해 Google Analytics 쿠키를 써요. 원하지 않으면 거절할 수 있고, 사이트는 똑같이 동작해요.', 'cookie.ok': '확인', 'cookie.no': '거절', 'cookie.settings': '쿠키 설정',
@@ -1445,15 +1746,21 @@ const STR = {
     'skip': 'Skip to content',
     'logo.name': 'Yeongyu Yang',
     'aria.top': 'Back to top', 'aria.nav': 'Sections', 'aria.menu': 'Mobile menu', 'aria.lang': 'Language', 'aria.filter': 'Filter by company',
-    'aria.pet': 'Claude Pet cat animation', 'aria.wiki': 'Knowledge-graph animation where links appear when nodes collide',
+    'aria.pet': 'Token Pet cat animation', 'aria.wiki': 'Knowledge-graph animation where links appear when nodes collide',
     'hero.quote': 'A <span class="nw">Full-Stack Engineer</span> who mainly uses Java and Spring Boot, yet builds confidently in <b>any language</b>.',
     'hero.handle': 'github.com/uygnoey <b>⟲</b> read it backwards: yeongyu',
     'hero.handleTxt': 'github.com/uygnoey ⟲ read it backwards: yeongyu',
     'hero.now': 'Current',
+    'now.r': 'What I do now · Oprimed',
+    'now.lead': 'I build the platform that <em>de-identifies clinical source data</em> and converts it to an <em><span class="nw">international standard</span></em> — for AI that runs virtual clinical trials.',
+    'now.sub': 'As the builder on a team of three I own server, DB, API, UI and tests. I build with AI and verify with a different AI.',
+    'now.flow': 'The five stages clinical source data goes through',
+    'now.h.proj': 'Projects', 'now.h.did': 'What I did', 'now.h.res': 'Results', 'now.h.ai': 'How AI was used', 'now.h.way': 'How I work with AI', 'now.h.loop': 'Development loop', 'now.h.perf': 'Query performance',
+    'now.perf.c1': 'Target', 'now.perf.c2': 'Before', 'now.perf.c3': 'After', 'now.unit.s': ' s',
     'about.r': 'Intro',
-    'about.lead': 'Since 2016 — <em><span class="nw">broadcast ·</span> <span class="nw">ads ·</span> <span class="nw">commerce ·</span> <span class="nw">finance ·</span> <span class="nw">bio</span></em>.<br>Now — <em>data preprocessing</em>.',
+    'about.lead': 'Since 2016 — <em><span class="nw">broadcast ·</span> <span class="nw">ads ·</span> <span class="nw">commerce ·</span> <span class="nw">finance ·</span> <span class="nw">bio</span></em>.<br>Now — <em>clinical data</em>.',
     'about.p1': 'Centered on Java and Spring Boot, I’ve also built services in Kotlin, Go, Python and TypeScript, designing and implementing everything from the back end to the front end and AWS infrastructure myself.',
-    'about.p2': 'As PL on TheraSTRAND P1 and DEEPOMICS FFPE Plus I led planning, development and operations end to end. On my own I build AI tools like Claude Pet and llmwiki and contribute to open source.',
+    'about.p2': 'As PL on TheraSTRAND P1 and DEEPOMICS FFPE Plus I led planning, development and operations end to end; today at Oprimed I build a clinical source data platform together with AI. On my own I build AI tools like Token Pet, llmwiki and e2e-loop and contribute to open source.',
     'fact.edu.v': 'Joongbu University, Computer Science', 'fact.edu.d': 'B.Eng. · 2009.03 — 2015.02', 'fact.lang.v': 'Language study in New York', 'fact.career.d': '10 companies',
     'stat.projects': '<b>Projects</b>Delivered at companies',
     'stat.tp': '<b>Throughput</b>DEEPOMICS FFPE Plus monthly throughput up 10×',
@@ -1462,7 +1769,7 @@ const STR = {
     'work.r': '6 featured projects',
     'work.intro': 'Projects with recorded results and projects I led as PL. Every project from my career is in the Archive below.',
     'lab.r': 'Open source · Side projects',
-    'lab.intro': 'Things I’ve built and contributed on GitHub — from a desktop pet that shows Claude usage to an AI-maintained knowledge wiki, automations that turn blog posts and AI news into content, and an i18n contribution to a 70k-star project.',
+    'lab.intro': 'Things I’ve built and contributed on GitHub — a desktop pet that shows AI usage, an AI-maintained knowledge wiki, an AI tester that loops until zero issues, a tool that lets coworkers’ AIs ask and answer each other, automations that turn blog posts into content, and localization contributions merged into a 100k-star project.',
     'arc.all': 'All', 'arc.contrib': 'Role · Contribution', 'arc.tasks': 'Key work', 'arc.results': 'Results', 'arc.tech': 'Tech', 'arc.tools': 'Tools',
     'stack.r': 'Tech stack',
     'contact.r': 'Contact', 'contact.copy': 'Copy email', 'contact.copied': 'Copied ✓', 'contact.notion': 'Notion career doc', 'cookie.msg': 'This site uses Google Analytics cookies to count visits. You can decline, and the site works the same.', 'cookie.ok': 'OK', 'cookie.no': 'Decline', 'cookie.settings': 'Cookie settings',
@@ -1485,8 +1792,10 @@ const L = (v) => (v && typeof v === 'object' && !Array.isArray(v) && ('ko' in v 
    ========================================================= */
 const DATA = {
   experience: [
-    { name: 'Oprimed', alt: { ko: '오프리메드', en: '' }, period: 'NOW', year: 'NOW', current: true, domain: '', role: '',
-      summary: { ko: '데이터 전처리 솔루션 개발', en: 'Developing a data preprocessing solution' }, projects: [] },
+    { name: 'Oprimed', alt: { ko: '오프리메드', en: '' }, period: '2026 — NOW', year: 'NOW', current: true, domain: { ko: '임상 데이터', en: 'Clinical data' },
+      role: { ko: '3인 팀의 구현 담당 — 서버 · DB · API · 화면 · 시험', en: 'The builder on a team of three — server · DB · API · UI · tests' },
+      summary: { ko: '가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 비식별하고, CDISC SDTM 국제 표준으로 바꾸는 플랫폼 개발', en: 'Building the platform that de-identifies clinical source data and converts it to the CDISC SDTM international standard, for AI that runs virtual clinical trials' },
+      projects: { ko: ['임상 원본 데이터 플랫폼', '의학 용어 통합검색 MVP', 'PubMed 전체 정형 파싱'], en: ['Clinical Source Data Platform', 'Medical-Term Unified Search MVP', 'Full PubMed Structured Parsing'] } },
     { name: 'THERAGEN BIO', alt: { ko: '테라젠바이오', en: '' }, period: '2023.07 — 2026.03', year: '2023', domain: { ko: '바이오', en: 'Bio' }, role: '',
       summary: { ko: 'DNA/RNA 실험 및 분석에 대한 플랫폼 개발', en: 'Building platforms for DNA/RNA experiments and analysis' },
       projects: ['DEEPOMICS FFPE Plus · PL', 'TheraSTRAND P1 · PL', 'TheraRADIANT', 'TheraMARINA', 'Celleb'] },
@@ -1516,6 +1825,93 @@ const DATA = {
     { name: { ko: '리치온', en: 'Richôn' }, alt: '', period: '2016.12 — 2017.02', year: '2016', domain: '', role: '',
       summary: { ko: '사내 ERP 연동을 고려한 홈페이지 개발', en: 'Built the company website with in-house ERP integration in mind' }, projects: { ko: ['리치온 홈페이지'], en: ['Company website'] } }
   ],
+
+  now: {
+    stages: [
+      { k: 'IN', name: { ko: '입수', en: 'Intake' }, head: { ko: '형식이 제각각인 원본', en: 'Source files in every shape' },
+        desc: { ko: '형식이 제각각인 임상 원본 데이터를 그대로 받습니다.', en: 'Clinical source data arrives in whatever shape it was kept in.' } },
+      { k: 'L1', name: { ko: '비식별', en: 'De-identify' }, head: { ko: '탐지는 자동, 확정은 사람', en: 'Detection is automatic, confirmation is human' },
+        desc: { ko: '개인정보(PII)를 자동으로 탐지해 마스킹하고, 확정은 사람이 합니다. 오탐이면 데이터를 잃고 누락이면 노출되기 때문입니다.', en: 'PII is detected automatically and masked, and a person confirms it — a false positive loses data, a miss exposes it.' } },
+      { k: 'L2', name: { ko: '정리', en: 'Arrange' }, head: { ko: '환자키 · 시간키, 공통 형식', en: 'Patient key · time key, one common shape' },
+        desc: { ko: '환자키와 시간키를 정하고, 분석할 수 있는 공통 형식으로 정리합니다.', en: 'Patient and time keys are fixed and the data is arranged into one common shape for analysis.' } },
+      { k: 'L3', name: { ko: '표준화', en: 'Standardize' }, head: { ko: 'CDISC SDTM 국제 표준', en: 'CDISC SDTM, the international standard' },
+        desc: { ko: '인구통계 · 이상사례 · 검사 · 활력징후 · 병용약 · 투여 도메인으로 바꿉니다.', en: 'Converted into domains: demographics · adverse events · labs · vital signs · concomitant medications · exposure.' } },
+      { k: 'OUT', name: { ko: '내보내기', en: 'Export' }, head: { ko: '분석 · 제출용 데이터', en: 'Data for analysis and submission' },
+        desc: { ko: '분석과 제출에 쓰는 데이터로 내보냅니다.', en: 'Exported as data ready for analysis and submission.' } }
+    ],
+    domains: ['DM', 'AE', 'LB', 'VS', 'CM', 'EX'],
+    kpis: [
+      { n: { ko: '2,899', en: '28.99M' }, u: { ko: '만 행', en: 'rows' }, k: 'Answer-data check',
+        cap: { ko: '정답 데이터와 대조 · 204파일 · 불일치 0', en: 'Checked against answer data · 204 files · 0 mismatches' } },
+      { n: '0', u: { ko: '건', en: '' }, k: 'PII exposure',
+        cap: { ko: '운영 32만 행 점검 · 식별 정보 노출 0건', en: 'Identifier exposures found in a 320k-row production check' } },
+      { n: '215', u: 'API', k: 'Screens · APIs',
+        cap: { ko: '화면 57개 · API 215개 — 서버 · DB · API · 화면 · 시험까지 구현', en: '57 screens · 215 APIs — built from server and DB to UI and tests' } },
+      { n: '34 → 0', u: '', k: 'E2E issues',
+        cap: { ko: 'AI 테스터로 21라운드에서 0건', en: 'Down to zero by round 21 with an AI tester' } }
+    ],
+    facts: [
+      { k: 'E2E', v: { ko: '13라운드 · 6,289건 시험', en: '13 rounds · 6,289 test cases' }, d: { ko: '결함 83건 중 70건 수정', en: '70 of 83 defects fixed' } },
+      { k: 'Query speed', v: { ko: '28.8초 → 0.004초', en: '28.8 s → 0.004 s' }, d: { ko: '롱폼 필터 조회 7,200배 (로컬 측정)', en: 'Long-format filter query, 7,200× (measured locally)' } },
+      { k: 'Search MVP', v: { ko: '한 달 계획 → 11일', en: 'One-month plan → 11 days' }, d: { ko: '의학 용어 통합검색 · 한영 오타 변환까지', en: 'Medical-term unified search, with Korean/English keyboard-typo correction' } },
+      { k: 'PubMed', v: { ko: '4,120만 건 정형 파싱', en: '41.2M records parsed' }, d: { ko: 'PubMed 전체 · 파싱 오류 0', en: 'All of PubMed · 0 parsing errors' } }
+    ],
+    projects: [
+      { title: { ko: '임상 원본 데이터 플랫폼', en: 'Clinical Source Data Platform' }, tag: { ko: '비식별 · CDISC 표준화', en: 'De-identification · CDISC' },
+        role: { ko: '설계 · 구현 · 시험 — 3인 팀의 구현 담당', en: 'Design · build · test — the builder on a team of three' },
+        desc: { ko: '가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 처리하는 플랫폼입니다. 형식이 제각각인 원본을 받아 개인정보를 비식별하고, 분석용으로 정리하고, CDISC SDTM 같은 국제 표준으로 바꿔 내보냅니다.',
+                en: 'A platform that processes clinical source data for AI that runs virtual clinical trials. It takes source files in every shape, de-identifies personal information, arranges the data for analysis, and exports it converted to international standards such as CDISC SDTM.' },
+        did: { ko: ['서버 · DB · API · 화면 · 시험까지 구현 — 화면 57개, API 215개', '개인정보 탐지는 자동, 확정은 사람이 하는 비식별 흐름', 'DB 테이블 · API 문서는 코드에서 자동 생성'],
+               en: ['Built server, DB, API, UI and tests — 57 screens, 215 APIs', 'A de-identification flow where detection is automatic and a person confirms', 'DB table and API documents generated from the code'] },
+        results: { ko: ['정답 데이터와 대조한 2,899만 행(204파일) 불일치 0', '운영 32만 행 점검에서 식별 정보 노출 0건', '롱폼 필터 조회 28.8초 → 0.004초 (로컬 측정)'],
+                   en: ['28.99M rows (204 files) checked against answer data — 0 mismatches', '0 identifier exposures in a 320k-row production check', 'Long-format filter query 28.8 s → 0.004 s (measured locally)'] },
+        ai: { ko: 'AI로 개발하고 다른 AI로 검증했습니다. 만든 AI는 스스로 완료를 선언하지 못하고, 완료는 사람이 결정합니다.', en: 'Built with AI and verified by a different AI. The AI that builds cannot declare its own work done — a person decides.' },
+        tags: ['CDISC SDTM', 'PII', 'Server · DB · API · UI', 'E2E'] },
+      { title: { ko: '의학 용어 통합검색 MVP', en: 'Medical-Term Unified Search MVP' }, tag: { ko: '검색', en: 'Search' },
+        role: { ko: 'Back-End 구현', en: 'Back-end build' },
+        desc: { ko: '한 달로 잡힌 의학 용어 통합검색 MVP를, 검색을 만들어 본 경험을 살려 11일에 끝내면서 한영 오타 변환까지 넣었습니다.',
+                en: 'A unified search MVP for medical terms, planned for a month and finished in 11 days by drawing on earlier search work — Korean/English keyboard-typo correction included.' },
+        results: { ko: ['한 달 계획 → 11일', '한영 오타 변환까지 포함'], en: ['One-month plan → 11 days', 'Korean/English keyboard-typo correction included'] },
+        tags: ['Search', 'MVP'] },
+      { title: { ko: 'PubMed 전체 정형 파싱', en: 'Full PubMed Structured Parsing' }, tag: { ko: '수집 · 파싱', en: 'Collection · parsing' },
+        role: { ko: 'Back-End 구현', en: 'Back-end build' },
+        desc: { ko: 'PubMed 전체를 분석에 쓸 수 있는 정형 데이터로 파싱했습니다.', en: 'Parsed all of PubMed into structured data that can be used for analysis.' },
+        results: { ko: ['PubMed 전체 4,120만 건', '파싱 오류 0'], en: ['All 41.2M PubMed records', '0 parsing errors'] },
+        tags: ['PubMed', 'Parsing'] }
+    ],
+    ai: {
+      lead: { ko: 'AX 시대에 맞춰 회사에 없던 방식을 먼저 시도했고, 지금은 그 방식을 회사에 전파하고 있습니다.', en: 'For the AX era I first tried a way of working the company did not have yet, and I am now spreading it across the company.' },
+      loop: [{ ko: '지시서', en: 'Brief' }, { ko: '구현', en: 'Build' }, { ko: '독립 검증', en: 'Independent check' }, { ko: 'E2E', en: 'E2E' }],
+      human: { ko: '완료는 사람이 결정', en: 'A person decides “done”' },
+      items: [
+        { h: { ko: '만드는 AI와 판정하는 AI를 나눕니다', en: 'One AI builds, another judges' },
+          p: { ko: 'AI가 만든 결과는 만든 AI가 스스로 완료를 선언하지 못하고, 다른 AI가 시험으로만 판정합니다. Claude와 Codex가 서로 검증하고, 사용량 한도가 차면 인계서로 이어받습니다.',
+               en: 'The AI that builds something cannot declare it done; a different AI judges it by tests alone. Claude and Codex verify each other, and when one hits its usage limit the other picks up from a handover note.' } },
+        { h: { ko: '회의에서 코드까지', en: 'From meeting to code' },
+          p: { ko: '회의 녹음의 전사 원문을 그대로 가져와 발언을 근거로 요구사항을 뽑고, 코드와 대조해 그날의 일감으로 만듭니다. 원문은 그대로, 모든 문장에 근거, 판단은 사람이 합니다.',
+               en: 'Meeting recordings are transcribed verbatim, requirements are drawn from the utterances as evidence, checked against the code, and turned into that day’s work items. The source stays untouched, every sentence carries evidence, and a person makes the call.' } },
+        { h: { ko: '이슈가 0이 될 때까지 도는 AI 테스터', en: 'An AI tester that loops until zero issues' },
+          p: { ko: '첫 라운드에 34건이던 E2E 이슈가 21라운드에서 0건이 됐습니다. 실패는 세 번 다시 돌려 불안정한 시험과 구분하고, 증거 영상과 수정 시트를 남깁니다.',
+               en: 'E2E issues went from 34 in the first round to 0 by round 21. A failure is rerun three times to tell it apart from a flaky test, and evidence videos and fix sheets are kept.' } },
+        { h: { ko: '같은 기억을 쓰는 위키', en: 'A wiki as shared memory' },
+          p: { ko: 'Claude Code와 Codex가 같은 위키를 읽고 씁니다. 문서끼리 말이 다르면 지우지 않고 양쪽을 함께 적고, 질문마다 관련 블록만 근거와 함께 넣습니다.',
+               en: 'Claude Code and Codex read and write the same wiki. When documents disagree, both sides are kept, and each question gets only the relevant blocks, with their sources.' } }
+      ]
+    },
+    perf: {
+      big: '7,200×',
+      cap: { ko: '롱폼 필터 조회 28.8초 → 0.004초. 느린 조회를 찾아 하나씩 줄였습니다 (로컬 측정).', en: 'Long-format filter query: 28.8 s → 0.004 s. Slow queries were found and cut one by one (measured locally).' },
+      rows: [
+        [{ ko: '롱폼 필터 조회', en: 'Long-format filter query' }, 28.8, 0.004],
+        [{ ko: '대용량 후보 계산', en: 'Large-volume candidate calculation' }, 54, 0.04],
+        [{ ko: '데이터셋 목록 API', en: 'Dataset list API' }, 2.5, 0.007],
+        [{ ko: '값 검색', en: 'Value search' }, 21.5, 0.06],
+        [{ ko: '키 32회 확정', en: 'Confirming keys 32 times' }, 120.8, 2.7],
+        [{ ko: '900만 번째 행 조회', en: 'Reading the 9-millionth row' }, 19.4, 0.9],
+        [{ ko: '환자키 조회', en: 'Patient-key lookup' }, 4.4, 0.35]
+      ]
+    }
+  },
 
   featured: [
     { title: 'DEEPOMICS FFPE Plus', company: { ko: '테라젠바이오', en: 'THERAGEN BIO' }, period: '2025.02 — 2025.05', badges: ['Project Lead', 'AI Bio Analysis · CLI & Web'],
@@ -1557,30 +1953,54 @@ const DATA = {
   ],
 
   lab: [
-    { id: 'pet', cls: 'c-pet', title: 'Claude Pet', kind: 'Open Source · Desktop App', url: 'https://github.com/uygnoey/claude-pet', meta: ['claude-pet.yeongyu.me ↗', 'v1.0.1', '29 releases'], metaUrl: 'https://claude-pet.yeongyu.me/', gh: { repo: 'uygnoey/claude-pet', keys: [null, 'version', 'releases'] },
-      desc: { ko: '화면에 떠서 Claude 토큰 사용량을 지켜보는 데스크톱 펫. macOS(AppKit 네이티브, Apple 공증)와 Windows를 지원하고, 사용량 필로 세션·주간·모델별 사용률과 리셋 시각을 보여 줍니다.',
-              en: 'A desktop pet that floats on your screen and watches your Claude token usage. Runs on macOS (native AppKit, Apple-notarized) and Windows, with a usage pill showing session, weekly and per-model usage plus reset times.' },
+    { id: 'pet', cls: 'c-pet', title: 'Token Pet', kind: 'Open Source · Desktop App', url: 'https://github.com/BrilliantTiger/token-pet', meta: ['token-pet.yeongyu.me ↗', 'v1.2.2', '35 releases'], metaUrl: 'https://token-pet.yeongyu.me/', gh: { repo: 'BrilliantTiger/token-pet', alt: 'uygnoey/claude-pet', keys: [null, 'version', 'releases'] },
+      desc: { ko: '화면 위를 돌아다니며 Claude Code와 Codex 사용량을 지켜보는 데스크톱 펫 (이전 이름 Claude Pet). macOS(AppKit 네이티브, Apple 공증)와 Windows를 지원하고, 사용량 필로 세션·주간·모델별 사용률과 리셋 시각을 보여 줍니다.',
+              en: 'A desktop pet that roams your screen and watches your Claude Code and Codex usage (formerly Claude Pet). Runs on macOS (native AppKit, Apple-notarized) and Windows, with a usage pill showing session, weekly and per-model usage plus reset times.' },
       points: { ko: ['마우스가 다가가면 손을 흔들고, 스스로 돌아다니며 멀티 모니터를 건너다님', '토큰 소비가 급증하면 경고색 펄스, 세션 리셋을 감지하면 점프', 'pet.json + spritesheet로 내 펫 추가, 앱 안에서 자동 업데이트', 'README와 랜딩 페이지 4개 언어 (KO · EN · JA · ES)'],
                 en: ['Waves when your mouse comes near, roams on its own and hops across monitors', 'Warning pulse when token use spikes; jumps when a session resets', 'Add your own pet with pet.json + a spritesheet; updates itself in-app', 'README and landing page in 4 languages (KO · EN · JA · ES)'] },
       tags: ['Python', 'AppKit · PyObjC', 'py2app', 'Windows'] },
-    { id: 'archify', cls: 'c-archify', title: 'archify', kind: 'Contribution · tt-a1i/archify', url: 'https://github.com/tt-a1i/archify/pull/457', meta: ['★ 75k', 'PR #457 merged'],
-      desc: { ko: '아키텍처·워크플로우·시퀀스 다이어그램을 만드는 Agent Skill에, 새 언어를 렌더러 수정 없이 데이터로 추가하는 Viewer UI 번역 구조를 기여했습니다 (dev 브랜치 머지).',
-              en: 'Contributed a Viewer UI translation layer to an agent skill for architecture, workflow and sequence diagrams, so new languages can be added as data without touching the renderer (merged into dev).' },
-      points: { ko: ['meta.locale · meta.translations로 UI 번역을 데이터로 공급', '누락·불일치 항목은 영어로 대체하고 커버리지를 보고', '한국어 437개 키 + 예시 카탈로그 (ja · de · fr · it · pt · ru)', '실제 Chrome 로컬라이제이션 테스트 33개 통과 · +5,271 −45'],
-                en: ['UI translations supplied as data via meta.locale · meta.translations', 'Missing or mismatched entries fall back to English with coverage reporting', 'Korean catalog with 437 keys + example catalogs (ja · de · fr · it · pt · ru)', '33 real-Chrome localization tests passing · +5,271 −45'] },
+    { id: 'archify', cls: 'c-archify', title: 'Archify', kind: 'Contribution · tt-a1i/archify', url: 'https://github.com/tt-a1i/archify', meta: ['★ 102k', { ko: '기여 2건 · 머지', en: '2 contributions · merged' }, 'v3.0.0 · v3.1.0'],
+      desc: { ko: '아키텍처·워크플로우·시퀀스 다이어그램을 그려 주는 에이전트 스킬 Archify에, 새 언어를 렌더러 수정 없이 데이터로 추가하는 Viewer UI 다국어 구조를 기여했습니다. 기여 2건이 머지되어 v3.0.0과 v3.1.0에 들어갔습니다.',
+              en: 'Contributed the Viewer UI localization structure to Archify, an agent skill that draws architecture, workflow and sequence diagrams, so new languages can be added as data without touching the renderer. Both contributions were merged and shipped in v3.0.0 and v3.1.0.' },
+      points: { ko: ['meta.locale · meta.translations로 UI 번역을 데이터로 공급', '로케일로 번들 카탈로그를 고르고 키 단위로 덮어쓰는 구조', '누락·불일치 항목은 영어로 대체하고 커버리지를 보고', '한국어 437개 키 + 예시 카탈로그 (ja · de · fr · it · pt · ru)'],
+                en: ['UI translations supplied as data via meta.locale · meta.translations', 'Bundled catalogs selected by locale, with per-key overrides', 'Missing or mismatched entries fall back to English with coverage reporting', 'Korean catalog with 437 keys + example catalogs (ja · de · fr · it · pt · ru)'] },
       tags: ['JavaScript', 'i18n', 'JSON Schema'] },
-    { id: 'wiki', cls: 'c-wiki', title: 'llmwiki_json', kind: 'Open Source · Knowledge Wiki', url: 'https://github.com/uygnoey/llmwiki_json', meta: [],
+    { id: 'wiki', cls: 'c-wiki', title: 'llmwiki_json', kind: 'Open Source · Knowledge Wiki', url: 'https://github.com/BrilliantTiger/llmwiki_json', meta: [],
       desc: { ko: 'AI가 유지보수하는 JSON 정본 개인 지식 위키. Karpathy의 LLM Wiki 패턴을 따라, 질문할 때마다 원본을 다시 조립하는 대신 LLM이 지식을 한 번 통합해 두고 계속 갱신합니다.',
               en: 'A personal knowledge wiki maintained by AI with JSON as the source of truth. Following Karpathy’s LLM Wiki pattern, the LLM integrates knowledge once and keeps it updated instead of re-assembling sources for every question.' },
       points: { ko: ['JSON 정본에서 index · SQLite 검색 · graph를 결정적으로 재생성 (증분 build)', 'Codex · Claude Code 훅으로 질문마다 관련 block을 자동 주입', '노드가 실제로 부딪혀야 선이 이어지는 2D/3D Graph View'],
                 en: ['Deterministically rebuilds index · SQLite search · graph from canonical JSON (incremental builds)', 'Codex · Claude Code hooks inject the relevant blocks into every prompt', '2D/3D Graph View where links appear only after nodes actually collide'] },
       tags: ['Python', 'SQLite', 'Bun', 'Docker'] },
-    { id: 'blog', cls: 'c-blog', title: 'skills-from-claude-blog', kind: 'Open Source · Automation', url: 'https://github.com/uygnoey/skills-from-claude-blog', meta: ['234 posts'],
-      desc: { ko: 'claude.com/blog 공식 글을 가져와, 글의 성격에 맞는 Claude Code 공식 스펙 산출물로 바꾸는 저장소입니다. 배치가 돌며 새 글을 반영합니다.',
-              en: 'Pulls official posts from claude.com/blog and turns each one into the Claude Code spec artifacts that fit it. A batch job keeps picking up new posts.' },
+    { id: 'blog', cls: 'c-blog', title: 'skills-from-claude-blog', kind: 'Open Source · Automation', url: 'https://github.com/uygnoey/skills-from-claude-blog', meta: ['280 posts'],
+      desc: { ko: 'claude.com/blog 공식 글을 가져와, 글의 성격에 맞는 Claude Code 공식 스펙 산출물로 바꾸는 저장소입니다. 4시간마다 배치가 돌며 새 글을 반영합니다.',
+              en: 'Pulls official posts from claude.com/blog and turns each one into the Claude Code spec artifacts that fit it. A batch job runs every 4 hours and picks up new posts.' },
       points: { ko: ['글마다 Skill · Subagent · Guide · Hook · Output Style · Plugin 중 맞는 스펙을 판정', '요약은 4개 언어 (EN · KO · ES · JA)', '원문에 없는 역할·패턴·스크립트는 만들지 않는 규칙'],
                 en: ['Decides per post: Skill · Subagent · Guide · Hook · Output Style · Plugin', 'Summaries in 4 languages (EN · KO · ES · JA)', 'Rule: never invent roles, patterns or scripts that aren’t in the source'] },
       tags: ['Python', 'Claude Code', 'Agent Skills'] },
+    { id: 'e2e', cls: 'c-mini', title: 'e2e-loop', kind: 'Open Source · AI Tester', url: 'https://github.com/BrilliantTiger/e2e-loop', meta: ['MCP + Skill'],
+      desc: { ko: '웹 최종 E2E 시험을 이슈가 0이 될 때까지 라운드로 반복하는 AI 테스터입니다. 회사에서 E2E 이슈 34건을 0건으로 줄인 방식을 그대로 떼어 냈습니다.',
+              en: 'An AI tester that repeats final web E2E testing in rounds until the issue count reaches zero — the method that took E2E issues from 34 to 0 at work, extracted as is.' },
+      points: { ko: ['실패는 세 번 다시 돌려 불안정한 시험과 구분', '증거 영상과 AI용 수정 시트를 남김', '테스터는 코드를 고치지 않음'],
+                en: ['A failure is rerun three times to tell it from a flaky test', 'Keeps evidence videos and a fix sheet written for AI', 'The tester never edits code'] },
+      tags: ['MCP', 'Agent Skill', 'E2E'] },
+    { id: 'coworker', cls: 'c-mini', title: 'ai-coworker-without-me', kind: 'Open Source · MCP', url: 'https://github.com/BrilliantTiger/ai-coworker-without-me', meta: ['MCP'],
+      desc: { ko: '동료의 AI와 내 AI가 직접 묻고 답하게 하는 MCP입니다. 정해진 값은 근거를 붙여 바로 답하고, 결정이 필요한 질문은 선택지와 추천을 붙여 사람에게 넘깁니다.',
+              en: 'An MCP that lets a coworker’s AI and mine ask and answer each other directly. Settled facts are answered at once with evidence; questions that need a decision go to a person with options and a recommendation.' },
+      points: { ko: ['Claude Code ↔ Codex · Mac ↔ Windows 연결', '중앙 서버 없이 직접 연결 · 종단 암호화', '끝나면 합의문에 사실 · 추측 · 갈린 의견 · 사람이 정할 것을 기록'],
+                en: ['Claude Code ↔ Codex · Mac ↔ Windows', 'Direct connection with no central server · end-to-end encrypted', 'Ends with an agreement note: facts · guesses · split opinions · decisions for people'] },
+      tags: ['MCP', 'Claude Code', 'Codex'] },
+    { id: 'erd', cls: 'c-mini', title: 'erd-skill', kind: 'Open Source · Claude Code Skill', url: 'https://github.com/uygnoey/erd-skill', meta: ['PostgreSQL 9.4 – 17'],
+      desc: { ko: '"ERD 그려줘" 한마디면 AI가 DB에 직접 붙어 실제 스키마를 읽고, ERD와 스키마 정의서를 HTML 한 파일로 만드는 스킬입니다.',
+              en: 'Say “draw the ERD” and the AI connects to the database, reads the real schema, and produces the ERD and schema reference as a single HTML file.' },
+      points: { ko: ['라벨과 선이 겹치는 개수가 0이어야 통과', '그림이 스키마보다 오래되면 문서 생성을 거부', '4개 언어 (EN · KO · JA · ES)'],
+                en: ['Passes only when label and line overlaps count zero', 'Refuses to build the document when the diagram is older than the schema', '4 languages (EN · KO · JA · ES)'] },
+      tags: ['Python', 'PostgreSQL', 'Agent Skill'] },
+    { id: 'n2n', cls: 'c-mini', title: 'n2n-gaming-lan', kind: 'Open Source · Game VPN', url: 'https://github.com/uygnoey/n2n-gaming-lan', meta: ['GameLink'],
+      desc: { ko: 'BMW M Club Korea IT 임원으로, 회원들과 시뮬레이싱을 함께 하려고 AI로 만든 게임 VPN입니다.',
+              en: 'A gaming VPN built with AI as an IT officer of BMW M Club Korea, so club members can sim-race together.' },
+      points: { ko: ['n2n P2P VPN으로 게이밍 LAN을 자동 구축', '설치 스크립트 하나로 VPN 연결부터 시스템 트레이 앱까지'],
+                en: ['Sets up a gaming LAN automatically over an n2n P2P VPN', 'One install script, from VPN connection to a system-tray app'] },
+      tags: ['PowerShell', 'n2n', 'P2P VPN'] },
     { id: 'social', cls: 'c-social', title: 'ai-social-batch-publisher', kind: 'Private · Content Pipeline', url: '', meta: ['Live · @ai.info.from.officials', 'Private repo'], metaUrl: 'https://www.instagram.com/ai.info.from.officials/',
       desc: { ko: 'Claude 블로그 변환 저장소와 DeepLearning.AI The Batch의 AI 글을 가져와, 로컬 Codex를 작업자로 써서 카드뉴스와 숏폼 영상으로 만드는 배치 프로젝트입니다. 지금 Codex가 인스타그램 @ai.info.from.officials 에 자동으로 올리고 있습니다.',
               en: 'A batch pipeline that takes AI posts from the Claude blog conversion repo and DeepLearning.AI’s The Batch, and uses a local Codex as the worker to turn them into card news and short-form video. Codex now posts them automatically to Instagram @ai.info.from.officials.' },
@@ -1590,11 +2010,29 @@ const DATA = {
   ],
 
   companies: {
-    theragen: { ko: '테라젠바이오', en: 'THERAGEN BIO' }, kidb: { ko: 'KIDB자금중개', en: 'KIDB' }, unit: { ko: '유앤아이티소프트', en: 'U&IT Soft' }, mbi: { ko: 'MBI솔루션', en: 'MBI Solution' },
+    oprimed: { ko: '오프리메드', en: 'Oprimed' }, theragen: { ko: '테라젠바이오', en: 'THERAGEN BIO' }, kidb: { ko: 'KIDB자금중개', en: 'KIDB' }, unit: { ko: '유앤아이티소프트', en: 'U&IT Soft' }, mbi: { ko: 'MBI솔루션', en: 'MBI Solution' },
     aiconic: { ko: '에이코닉', en: 'Aconic' }, dbase: 'CJ DBASE&', illuminarean: 'Illuminarean', implit: { ko: '임플릿', en: 'Implit' }, richon: { ko: '리치온', en: 'Richôn' }
   },
 
   projects: [
+    { title: { ko: '임상 원본 데이터 플랫폼', en: 'Clinical Source Data Platform' }, co: 'oprimed', period: '2026 – NOW', tag: { ko: '비식별 · CDISC 표준화', en: 'De-identification · CDISC' },
+      desc: { ko: '가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 처리하는 플랫폼. 형식이 제각각인 원본을 받아 개인정보를 비식별하고(탐지는 자동, 확정은 사람), 분석용으로 정리하고, CDISC SDTM 같은 국제 표준으로 바꿔 내보냅니다.',
+              en: 'A platform that processes clinical source data for AI that runs virtual clinical trials. It takes source files in every shape, de-identifies personal information (detection is automatic, a person confirms), arranges the data for analysis, and exports it converted to international standards such as CDISC SDTM.' },
+      contrib: { ko: '3인 팀의 구현 담당 — 설계 · 구현 · 시험', en: 'The builder on a team of three — design · build · test' },
+      tasks: { ko: ['서버 · DB · API · 화면 · 시험까지 구현 (화면 57개 · API 215개)', '개인정보 탐지는 자동, 확정은 사람이 하는 비식별 흐름', 'AI로 개발하고 다른 AI로 검증 — 지시서 → 구현 → 독립 검증 → E2E'],
+               en: ['Built server, DB, API, UI and tests (57 screens · 215 APIs)', 'A de-identification flow where detection is automatic and a person confirms', 'Built with AI and verified by a different AI — brief → build → independent check → E2E'] },
+      results: { ko: ['정답 데이터와 대조한 2,899만 행(204파일) 불일치 0', '운영 32만 행 점검에서 식별 정보 노출 0건', 'E2E 13라운드 6,289건 시험 · 결함 83건 중 70건 수정, 이슈 34건 → 0건', '롱폼 필터 조회 28.8초 → 0.004초 (로컬 측정)'],
+                 en: ['28.99M rows (204 files) checked against answer data — 0 mismatches', '0 identifier exposures in a 320k-row production check', '6,289 E2E test cases over 13 rounds · 70 of 83 defects fixed, issues 34 → 0', 'Long-format filter query 28.8 s → 0.004 s (measured locally)'] },
+      tools: ['Claude Code', 'Codex', 'MCP'] },
+    { title: { ko: '의학 용어 통합검색 MVP', en: 'Medical-Term Unified Search MVP' }, co: 'oprimed', period: '2026', tag: { ko: '검색', en: 'Search' },
+      desc: { ko: '한 달로 잡힌 의학 용어 통합검색 MVP를, 검색을 만들어 본 경험을 살려 11일에 끝내면서 한영 오타 변환까지 넣었습니다.',
+              en: 'A unified search MVP for medical terms, planned for a month and finished in 11 days by drawing on earlier search work — Korean/English keyboard-typo correction included.' },
+      results: { ko: ['한 달 계획 → 11일'], en: ['One-month plan → 11 days'] },
+      tools: ['Claude Code', 'Codex'] },
+    { title: { ko: 'PubMed 전체 정형 파싱', en: 'Full PubMed Structured Parsing' }, co: 'oprimed', period: '2026', tag: { ko: '수집 · 파싱', en: 'Collection · parsing' },
+      desc: { ko: 'PubMed 전체를 분석에 쓸 수 있는 정형 데이터로 파싱했습니다.', en: 'Parsed all of PubMed into structured data that can be used for analysis.' },
+      results: { ko: ['PubMed 전체 4,120만 건 · 파싱 오류 0'], en: ['All 41.2M PubMed records · 0 parsing errors'] },
+      tools: ['Claude Code', 'Codex'] },
     { title: 'DEEPOMICS FFPE Plus', co: 'theragen', period: '2025.02 – 2025.05', tag: 'AI Bio Analysis CLI Tool & Web', pl: true,
       desc: { ko: '조직 검사를 위해 FFPE 방식으로 보관한 조직의 가짜 변이를 찾아 최소화하고 진짜 변이를 찾아 주는 솔루션. 30~60GB FASTQ 파일을 HDD에 담아 택배로 받아 분석하던 방식을, 구독 또는 Pay-as-you-go로 로컬(분석 서버)에서 필요한 정보만 뽑은 100MB 이내 파일을 사내 AI 서버에서 분석해 결과를 전달하는 온라인 솔루션으로 개발.',
               en: 'A solution that minimizes false variants and finds the true variants in tissue preserved with FFPE for histology. Instead of receiving 30–60 GB FASTQ files on HDDs by courier, customers on a subscription or pay-as-you-go plan extract only the needed information locally (analysis server) into a file under 100 MB, which the in-house AI server analyzes before results are delivered — built as an online solution.' },
@@ -1799,7 +2237,7 @@ async function loadGhStats() {
     if (!res.ok) return;
     const repos = (await res.json()).repos || {};
     $$('[data-gh]').forEach((el) => {
-      const [repo, key] = el.dataset.gh.split('|'), r = repos[repo];
+      const [repo, key, alt] = el.dataset.gh.split('|'), r = repos[repo] || repos[alt];
       if (!r) return;
       if (key === 'version' && r.version) el.textContent = r.version;
       if (key === 'releases' && r.releases) el.textContent = `${r.releases} releases`;
@@ -1813,6 +2251,45 @@ function renderAll() {
   $$('[data-total-projects]').forEach((el) => { el.textContent = totalProjects; if (el.dataset.count) el.dataset.count = totalProjects; });
 
   $('#expTotal').textContent = String(DATA.experience.length).padStart(2, '0');
+
+  const N = DATA.now, pad2 = (n) => String(n).padStart(2, '0');
+  $('#nowFlow').innerHTML = N.stages.map((s, i) => `
+    <li class="flow-step" data-i="${i}">
+      <span class="flow-dot" aria-hidden="true"></span>
+      <span class="flow-k">${pad2(i + 1)} · ${esc(s.k)}</span>
+      <h3>${esc(L(s.name))}</h3>
+      <p class="flow-h">${esc(L(s.head))}</p>
+      <p class="flow-d">${esc(L(s.desc))}</p>
+      ${s.k === 'L3' ? `<p class="flow-dom" aria-hidden="true">${N.domains.map((x) => `<i>${esc(x)}</i>`).join('')}</p>` : ''}
+    </li>`).join('');
+  $('#nowKpis').innerHTML = N.kpis.map((k) => `<div class="stat"><div class="stat-num"><span>${esc(L(k.n))}</span>${L(k.u) ? `<small>${esc(L(k.u))}</small>` : ''}</div><p class="stat-cap"><b>${esc(k.k)}</b>${esc(L(k.cap))}</p></div>`).join('');
+  $('#nowFacts').innerHTML = N.facts.map((f) => `<div class="fact"><dt>${esc(f.k)}</dt><dd><b>${esc(L(f.v))}</b><span>${esc(L(f.d))}</span></dd></div>`).join('');
+  $('#nowCards').innerHTML = N.projects.map((p, i) => `
+    <article class="now-card${i === 0 ? ' nc-main' : ''}">
+      <div class="nc-top"><span class="nc-idx">${pad2(i + 1)} / ${pad2(N.projects.length)}</span><span class="tag acc">${esc(L(p.tag))}</span></div>
+      <h4 class="nc-title">${esc(L(p.title))}</h4>
+      <p class="nc-role">${esc(L(p.role))}</p>
+      <p class="nc-desc">${esc(L(p.desc))}</p>
+      <div class="nc-cols">
+        ${p.did ? `<div><h5>${esc(t('now.h.did'))}</h5><ul>${L(p.did).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+        <div><h5>${esc(t('now.h.res'))}</h5><ul class="res">${L(p.results).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+      </div>
+      ${p.ai ? `<p class="nc-ai"><b>${esc(t('now.h.ai'))}</b>${esc(L(p.ai))}</p>` : ''}
+      <div class="nc-foot">${p.tags.map((x) => `<span class="chip-s">${esc(x)}</span>`).join('')}</div>
+    </article>`).join('');
+  const A = N.ai, PF = N.perf, unit = t('now.unit.s');
+  $('#nowAi').innerHTML = `
+    <div class="na-head">
+      <h3 class="now-h">${esc(t('now.h.way'))}</h3>
+      <p class="na-lead">${esc(L(A.lead))}</p>
+      <ol class="loop" aria-label="${esc(t('now.h.loop'))}">${A.loop.map((x, i) => `<li><span>${pad2(i + 1)}</span>${esc(L(x))}</li>`).join('')}<li class="hu"><span>✓</span>${esc(L(A.human))}</li></ol>
+    </div>
+    <ul class="na-list">${A.items.map((x) => `<li><h4>${esc(L(x.h))}</h4><p>${esc(L(x.p))}</p></li>`).join('')}</ul>`;
+  $('#nowPerf').innerHTML = `
+    <div class="np-head"><h3 class="now-h">${esc(t('now.h.perf'))}</h3><p class="np-big">${esc(PF.big)}</p><p class="np-cap">${esc(L(PF.cap))}</p></div>
+    <table class="np-table"><thead><tr><th scope="col">${esc(t('now.perf.c1'))}</th><th scope="col">${esc(t('now.perf.c2'))}</th><th scope="col">${esc(t('now.perf.c3'))}</th></tr></thead>
+      <tbody>${PF.rows.map(([n, a, b]) => `<tr><th scope="row">${esc(L(n))}</th><td>${a}${esc(unit)}</td><td>${b}${esc(unit)}</td></tr>`).join('')}</tbody></table>`;
+
   $('#expList').innerHTML = DATA.experience.map((e, i) => {
     const alt = L(e.alt), domain = L(e.domain), role = L(e.role), projects = L(e.projects) || [];
     return `
@@ -1847,7 +2324,7 @@ function renderAll() {
 
   $('#labGrid').innerHTML = DATA.lab.map((l) => `
     <article class="lab-card ${l.cls}" data-lab="${l.id}">
-      <div class="lab-top"><span class="lab-kind">${esc(l.kind)}</span><span class="lab-meta">${l.meta.map((m, k) => k === 0 && l.metaUrl ? `<a class="tag acc" href="${l.metaUrl}" target="_blank" rel="noopener" data-cursor="Open">${esc(m)}</a>` : `<span class="tag${k === 0 ? ' acc' : ''}"${l.gh && l.gh.keys[k] ? ` data-gh="${l.gh.repo}|${l.gh.keys[k]}"` : ''}>${esc(m)}</span>`).join('')}</span></div>
+      <div class="lab-top"><span class="lab-kind">${esc(l.kind)}</span><span class="lab-meta">${l.meta.map((m, k) => k === 0 && l.metaUrl ? `<a class="tag acc" href="${l.metaUrl}" target="_blank" rel="noopener" data-cursor="Open">${esc(m)}</a>` : `<span class="tag${k === 0 ? ' acc' : ''}"${l.gh && l.gh.keys[k] ? ` data-gh="${l.gh.repo}|${l.gh.keys[k]}|${l.gh.alt || ''}"` : ''}>${esc(L(m))}</span>`).join('')}</span></div>
       <h3 class="lab-title">${l.url ? `<a href="${l.url}" target="_blank" rel="noopener" data-cursor="Open">${esc(l.title)}<span class="arrow" aria-hidden="true">↗</span></a>` : esc(l.title)}</h3>
       <p class="lab-desc">${esc(L(l.desc))}</p>
       <ul class="lab-points">${L(l.points).map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
@@ -1987,11 +2464,15 @@ const LAB_VIS = {
     <div class="wiki-legend"><span><i style="background:var(--accent)"></i>sources</span><span><i style="background:#9ecbff"></i>entities</span><span><i style="background:var(--mint)"></i>concepts</span></div>`,
   blog: () => `
     <div class="bp">
-      <div class="bp-col bp-src"><span class="bp-h">claude.com/blog</span><div class="bp-post"><small class="bp-date">2026-08-21</small><span class="bp-title">The AI-Native SDLC playbook</span></div><div class="bp-count"><b>234</b>posts converted</div></div>
+      <div class="bp-col bp-src"><span class="bp-h">claude.com/blog</span><div class="bp-post"><small class="bp-date">2026-08-21</small><span class="bp-title">The AI-Native SDLC playbook</span></div><div class="bp-count"><b>280</b>posts converted</div></div>
       <div class="bp-col"><span class="bp-h">spec matrix</span><div class="bp-matrix"><i data-v="A"><b>A</b>Skill</i><i data-v="B"><b>B</b>Agent</i><i data-v="C"><b>C</b>Guide</i><i data-v="D"><b>D</b>Hook</i><i data-v="E"><b>E</b>Style</i><i data-v="G"><b>G</b>Plugin</i></div></div>
       <div class="bp-col"><span class="bp-h">artifacts</span><ul class="bp-files"><li data-v="A">skills/*/SKILL.md</li><li data-v="B">agents/*.md</li><li data-v="C">guides/*.{en,ko,es,ja}.md</li><li data-v="D">hooks/*.json</li><li data-v="E">output-styles/*.md</li><li data-v="G">plugin/</li></ul></div>
     </div>
     <i class="bp-token"></i>`,
+  e2e: () => `<div class="mv mv-e2e"><span>R1<b>34</b></span><i></i><span>R2<b>16</b></span><i></i><span>R3<b>12</b></span><i class="dots"></i><span class="ok">R21<b>0</b></span></div>`,
+  coworker: () => `<div class="mv mv-cw"><span class="cw-n">AI · A</span><span class="cw-w"><i></i><i></i></span><span class="cw-n">AI · B</span></div>`,
+  erd: () => `<div class="mv mv-erd"><svg viewBox="0 0 260 92" aria-hidden="true"><g class="t"><rect x="4" y="12" width="70" height="50" rx="6"/><path d="M4 28h70"/></g><g class="t"><rect x="95" y="34" width="70" height="50" rx="6"/><path d="M95 50h70"/></g><g class="t"><rect x="186" y="6" width="70" height="50" rx="6"/><path d="M186 22h70"/></g><path class="l" d="M74 42h10v18h11"/><path class="l" d="M165 60h10V32h11"/></svg><span class="mv-cap">overlap 0 ✓</span></div>`,
+  n2n: () => `<div class="mv mv-n2n"><svg viewBox="0 0 260 92" aria-hidden="true"><path class="p" d="M40 20 220 22M46 74 214 72M40 20 214 72M46 74 220 22"/><path class="s" d="M130 46 40 20M130 46 46 74M130 46 220 22M130 46 214 72"/><circle class="hub" cx="130" cy="46" r="6"/><circle class="peer" cx="40" cy="20" r="7"/><circle class="peer" cx="46" cy="74" r="7"/><circle class="peer" cx="220" cy="22" r="7"/><circle class="peer" cx="214" cy="72" r="7"/></svg><span class="mv-cap">UDP P2P</span></div>`,
   social: () => `
     <div class="sv">
       <div class="sv-src"><div class="sv-chip" data-src="batch">The Batch<small>DeepLearning.AI</small></div><div class="sv-chip" data-src="claude">Claude Blog<small>skills-from-claude-blog</small></div></div>
@@ -2071,6 +2552,7 @@ function buildAll() {
   safe('reveals', setupReveals);
   safe('about', setupAbout);
   safe('experience', setupExperience);
+  safe('now', setupNow);
   safe('lab', setupLab);
   safe('archive', setupArchive);
   safe('marquee', setupMarquee);
@@ -2489,7 +2971,7 @@ function runLoader(fast) {
       { t: t('ld.profile') },
       { t: 'career ........ 2016.12 → NOW · 10 companies' },
       { t: `projects ...... ${DATA.projects.length} indexed` },
-      { t: 'open source ... claude-pet · llmwiki · archify' },
+      { t: 'open source ... token-pet · llmwiki · e2e-loop' },
       { t: `particles ..... ${N_PARTICLES.toLocaleString('en-US')} spawned` },
       { t: 'ready.' }
     ];
@@ -2718,6 +3200,34 @@ function setupExperience() {
 }
 
 /* =========================================================
+   now — Oprimed
+   ========================================================= */
+function setupNow() {
+  const flow = $('#nowFlow');
+  if (!flow) return;
+  const steps = $$('.flow-step', flow);
+  gsap.utils.toArray('.flow-step, .now-card, .na-list li').forEach((el, i) => {
+    gsap.from(el, { clearProps: 'transform,opacity,visibility', y: 36, autoAlpha: 0, duration: 1.05, ease: 'expo.out', delay: (i % 5) * 0.05, scrollTrigger: { trigger: el, start: 'top 92%' } });
+  });
+  // the rail fills and the stages light up one by one as the pipeline scrolls through the viewport
+  ScrollTrigger.create({
+    trigger: flow, start: 'top 78%', end: 'bottom 46%',
+    onUpdate: (s) => {
+      flow.style.setProperty('--p', s.progress.toFixed(3));
+      const on = Math.min(steps.length, Math.floor(s.progress * steps.length + 0.35));
+      steps.forEach((el, k) => el.classList.toggle('is-on', k < on));
+    }
+  });
+  const lead = $('#nowLead');
+  if (window.SplitText && lead) {
+    window.SplitText.create(lead, {
+      type: 'words', autoSplit: true,
+      onSplit: (self) => gsap.fromTo(self.words, { opacity: 0.13 }, { opacity: 1, ease: 'none', stagger: 0.1, scrollTrigger: { trigger: lead, start: 'top 84%', end: 'bottom 52%', scrub: true } })
+    });
+  }
+}
+
+/* =========================================================
    selected work — horizontal scroll + per-card viz
    ========================================================= */
 const VIZ = {
@@ -2868,6 +3378,7 @@ function setupLab() {
   safe('lab-wiki', () => labWiki($('[data-vis="wiki"]')));
   safe('lab-blog', () => labBlog($('[data-vis="blog"]')));
   safe('lab-social', () => labSocial($('[data-vis="social"]')));
+  $$('.c-mini .lab-vis').forEach((v) => whenVisible(v, () => v.classList.add('is-live'), () => v.classList.remove('is-live')));
 }
 
 function labPet(vis) {

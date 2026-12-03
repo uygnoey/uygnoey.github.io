@@ -21,7 +21,7 @@ jobs:
       - name: Fetch repo stats
         env:
           GH_TOKEN: ${{ github.token }}
-          REPOS: uygnoey/claude-pet
+          REPOS: BrilliantTiger/token-pet
         run: |
           set -euo pipefail
           mkdir -p data

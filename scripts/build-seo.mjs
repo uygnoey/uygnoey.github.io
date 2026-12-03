@@ -54,7 +54,15 @@ const person = {
   worksFor: { '@type': 'Organization', name: 'Oprimed' },
   knowsAbout: skills,
 };
-const works = DATA.featured.map((f) => ({
+const nowWorks = DATA.now.projects.map((p) => ({
+  '@type': 'CreativeWork',
+  name: L(p.title, 'en'),
+  description: L(p.desc, 'en'),
+  creator: { '@id': SITE + '#person' },
+  sourceOrganization: { '@type': 'Organization', name: 'Oprimed' },
+  keywords: (p.tags || []).join(', '),
+}));
+const works = nowWorks.concat(DATA.featured.map((f) => ({
   '@type': 'CreativeWork',
   name: L(f.title, 'en'),
   description: L(f.desc, 'en'),
@@ -62,14 +70,14 @@ const works = DATA.featured.map((f) => ({
   sourceOrganization: { '@type': 'Organization', name: L(f.company, 'en') },
   temporalCoverage: f.period.replace(/\s*[—–]\s*/, '/').replace(/\./g, '-'),
   keywords: (f.tech || []).join(', '),
-}));
+})));
 const code = DATA.lab.filter((l) => l.url).map((l) => ({
   '@type': 'SoftwareSourceCode',
   name: l.title,
   description: L(l.desc, 'en'),
   codeRepository: l.url,
   ...(l.metaUrl && l.metaUrl.startsWith('https://') && !l.metaUrl.includes('instagram') ? { url: l.metaUrl } : {}),
-  author: { '@id': SITE + '#person' },
+  ...(/^Contribution/.test(l.kind) ? { contributor: { '@id': SITE + '#person' } } : { author: { '@id': SITE + '#person' } }),
 }));
 const graph = {
   '@context': 'https://schema.org',
@@ -92,12 +100,20 @@ const section = (lang) => {
     const projects = projList(e, lang);
     return `<li><strong>${esc(name)}</strong>${alt ? ` (${esc(alt)})` : ''} · ${esc(period)}${role ? ` · ${esc(role)}` : ''} — ${esc(L(e.summary, lang))}${projects.length ? `<br>${esc(projects.join(', '))}` : ''}</li>`;
   }).join('\n');
+  const N = DATA.now;
+  const now = [
+    `<p>${esc(t('now.lead', lang))} ${esc(t('now.sub', lang))}</p>`,
+    `<ol>\n${N.stages.map((s) => `<li><strong>${esc(L(s.name, lang))}</strong> — ${esc(L(s.head, lang))}. ${esc(L(s.desc, lang))}</li>`).join('\n')}\n</ol>`,
+    `<ul>\n${N.projects.map((p) => `<li><strong>${esc(L(p.title, lang))}</strong> · ${esc(L(p.role, lang))} — ${esc(L(p.desc, lang))} ${esc([...(L(p.did, lang) || []), ...L(p.results, lang)].join(' · '))}${p.ai ? ` ${esc(L(p.ai, lang))}` : ''}</li>`).join('\n')}\n</ul>`,
+    `<p>${esc(L(N.ai.lead, lang))}</p>`,
+    `<ul>\n${N.ai.items.map((x) => `<li><strong>${esc(L(x.h, lang))}</strong> — ${esc(L(x.p, lang))}</li>`).join('\n')}\n</ul>`,
+  ].join('\n');
   const feat = DATA.featured.map((f) => `<li><strong>${esc(L(f.title, lang))}</strong> · ${esc(L(f.company, lang))} · ${esc(f.period)} — ${esc(L(f.desc, lang))} (${esc((f.tech || []).join(', '))})</li>`).join('\n');
   const lab = DATA.lab.map((l) => `<li><strong>${l.url ? `<a href="${l.url}">${esc(l.title)}</a>` : esc(l.title)}</strong> — ${esc(L(l.desc, lang))}</li>`).join('\n');
   const arc = DATA.projects.map((p) => `<li>${esc(p.period)} · ${esc(L(p.title, lang))} · ${esc(co(p.co, lang))}${p.pl ? ' · PL' : ''} — ${esc(L(p.desc, lang))}</li>`).join('\n');
   const h = lang === 'ko'
-    ? { exp: '경력', feat: '주요 프로젝트', lab: '오픈소스 · 개인 프로젝트', arc: '전체 프로젝트', stack: '기술 스택', contact: '연락처' }
-    : { exp: 'Experience', feat: 'Selected work', lab: 'Open source & side projects', arc: 'All projects', stack: 'Stack', contact: 'Contact' };
+    ? { exp: '경력', now: '지금 하는 일 — Oprimed', feat: '주요 프로젝트', lab: '오픈소스 · 개인 프로젝트', arc: '전체 프로젝트', stack: '기술 스택', contact: '연락처' }
+    : { exp: 'Experience', now: 'What I do now — Oprimed', feat: 'Selected work', lab: 'Open source & side projects', arc: 'All projects', stack: 'Stack', contact: 'Contact' };
   return `<section lang="${lang}">
 <h2>${lang === 'ko' ? '양연규 · Full-Stack Engineer' : 'Yeongyu Yang · Full-Stack Engineer'}</h2>
 <p>${esc(t('hero.quote', lang))}</p>
@@ -106,6 +122,8 @@ const section = (lang) => {
 <ul>
 ${exp}
 </ul>
+<h3>${h.now}</h3>
+${now}
 <h3>${h.feat}</h3>
 <ul>
 ${feat}
@@ -139,6 +157,11 @@ const md = (lang) => {
     const projects = projList(e, lang);
     lines.push(`- **${strip(L(e.name, lang))}** (${period}${role ? `, ${strip(role)}` : ''}): ${strip(L(e.summary, lang))}${projects.length ? `. ${T('프로젝트', 'Projects')}: ${projects.map(strip).join(', ')}` : ''}`);
   }
+  const N = DATA.now;
+  lines.push('', `## ${T('지금 하는 일 — Oprimed', 'What I do now — Oprimed')}`, `${t('now.lead', lang)} ${t('now.sub', lang)}`, '');
+  lines.push(`${T('파이프라인', 'Pipeline')}: ${N.stages.map((s) => `${strip(L(s.name, lang))} (${strip(L(s.head, lang))})`).join(' → ')}`);
+  for (const p of N.projects) lines.push(`- **${strip(L(p.title, lang))}** (${strip(L(p.role, lang))}): ${strip(L(p.desc, lang))} ${T('성과', 'Results')}: ${L(p.results, lang).map(strip).join('; ')}`);
+  lines.push(`- ${T('AI와 일하는 방식', 'How I work with AI')}: ${strip(L(N.ai.lead, lang))} ${N.ai.items.map((x) => strip(L(x.h, lang))).join(' · ')}`);
   lines.push('', `## ${T('주요 프로젝트', 'Selected work')}`);
   for (const f of DATA.featured) lines.push(`- **${strip(L(f.title, lang))}** (${strip(L(f.company, lang))}, ${f.period}; ${(f.badges || []).map((b) => strip(L(b, lang))).join(', ')}): ${strip(L(f.desc, lang))} ${T('기술', 'Tech')}: ${(f.tech || []).join(', ')}`);
   lines.push('', `## ${T('오픈소스 · 개인 프로젝트', 'Open source & side projects')}`);
@@ -147,7 +170,7 @@ const md = (lang) => {
 };
 const llms = `# Yeongyu Yang (양연규) — Full-Stack Engineer
 
-> ${t('hero.quote', 'en')} Korean software engineer working since 2016 across broadcasting, advertising, e-commerce, finance and bio; currently at Oprimed building a data preprocessing solution.
+> ${t('hero.quote', 'en')} Korean software engineer working since 2016 across broadcasting, advertising, e-commerce, finance and bio; currently at Oprimed building a platform that de-identifies clinical source data and converts it to the CDISC SDTM standard.
 
 - Website: ${SITE}
 - GitHub: https://github.com/uygnoey
@@ -157,7 +180,7 @@ const llms = `# Yeongyu Yang (양연규) — Full-Stack Engineer
 
 ## Quick facts
 - Role: Full-Stack Engineer (Java · Spring Boot first; also Kotlin, Go, Python, TypeScript)
-- Current: Oprimed — data preprocessing solution (current employer)
+- Current: Oprimed — clinical source data platform: de-identification and CDISC SDTM standardization (current employer)
 - Led as PL: DEEPOMICS FFPE Plus, TheraSTRAND P1 (THERAGEN BIO), EnergyShares JP Admin (Illuminarean)
 - Projects on record: ${DATA.projects.length}
 - Stack: ${stackText.join(' | ')}
