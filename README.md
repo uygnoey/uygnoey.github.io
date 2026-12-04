@@ -8,5 +8,5 @@
 - 내용 수정: `index.html` 안의 `DATA`(경력·프로젝트)와 `STR`(문구, KO/EN) 블록.
 - 내용을 고친 뒤 `node scripts/build-seo.mjs`를 실행하면 검색엔진·AI용 사본(JSON-LD, `<noscript>` 이력, `llms.txt`, 사이트맵 날짜)이 함께 갱신됩니다. 이 사본은 어느 날 읽어도 맞도록 기간으로만 적습니다. "재직중" 같은 말은 날짜를 아는 화면만 씁니다.
 - 화면은 한국 날짜를 기준으로 지금 다니는 회사를 표시합니다. 로컬에서는 `?at=YYYY-MM-DD`로 다른 날의 화면을 볼 수 있습니다(운영 주소에서는 무시합니다).
-- `tests/line-audit/`의 검사는 push마다 GitHub Actions가 WebKit과 Chromium에서 돌립니다: 줄 나눔, 쿠키 안내, 날짜별 문구와 경력 장면, 화면 밖 글.
+- `tests/line-audit/`의 검사는 push마다 GitHub Actions가 WebKit과 Chromium에서 돌립니다: 줄 나눔, 잘린 글, 휴대폰과 넓은 화면의 글이 같은지, 쿠키 안내, 날짜별 문구와 경력 장면, 화면 밖 글.
 - Claude Pet 릴리즈 정보(`data/github.json`)는 GitHub Actions가 3시간마다 갱신합니다.

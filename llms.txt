@@ -11,22 +11,22 @@
 ## Quick facts
 - Engineering: full-stack — Java · Spring Boot first; also Kotlin, Go, Python, TypeScript
 - Newest employer: BioNexus — FDE · AX (2027.01 —) — FDE (Forward Deployed Engineer) · AX (AI Transformation)
-- Before that: Oprimed (2026.06 — 2026.12) — Built the platform that de-identifies clinical source data and converts it to the CDISC SDTM international standard, for AI that runs virtual clinical trials
+- Before that: Oprimed (2026.06 — 2026.12) — Built the platform that de-identifies clinical source data and converts it to CDISC SDTM for virtual-trial AI
 - Led as PL: DEEPOMICS FFPE Plus, TheraSTRAND P1 (THERAGEN BIO), EnergyShares JP Admin (Illuminarean)
 - Projects on record: 31
 - Stack: Back-End: Java · Kotlin · Python · Go · Node · Spring Boot · JPA · MyBatis · Echo · GORM · FastAPI · Bun | Front-End: TypeScript · JavaScript · HTML · CSS3 · React · Svelte · SvelteKit · TailwindCSS · Thymeleaf · Handlebars · jQuery · Electron | Data: MySQL · Oracle · PostgreSQL · MariaDB · MongoDB · FerretDB · Elasticsearch · SQLite | Infra & Pipeline: AWS (S3 · RDS · ECR · ECS) · Nginx · RabbitMQ · Airflow · SMTP · Docker | Collaboration: Git · SVN · Jira · Confluence · Slack | AI: Claude Code · Cursor AI · Codex · MCP · Agent Skills · ChatGPT · Claude · Perplexity · ElevenLabs
 
 ## Experience
 - **BioNexus** (2027.01 —, FDE · AX): FDE (Forward Deployed Engineer) · AX (AI Transformation)
-- **Oprimed** (2026.06 — 2026.12, Team of three · Builder): Built the platform that de-identifies clinical source data and converts it to the CDISC SDTM international standard, for AI that runs virtual clinical trials. Projects: Clinical Source Data Platform, Medical-Term Unified Search MVP, Full PubMed Structured Parsing
+- **Oprimed** (2026.06 — 2026.12, Team of three · Builder): Built the platform that de-identifies clinical source data and converts it to CDISC SDTM for virtual-trial AI. Projects: Clinical Source Data Platform, Medical-Term Unified Search MVP, Full PubMed Structured Parsing
 - **THERAGEN BIO** (2023.07 — 2026.03): Built platforms for DNA/RNA experiments and analysis. Projects: DEEPOMICS FFPE Plus · PL, TheraSTRAND P1 · PL, TheraRADIANT, TheraMARINA, Celleb
-- **KIDB** (2023.03 — 2023.06): Maintained the bond & money brokerage system between securities firms and banks, plus a next-generation POC/MVP moving the ProC/Delphi legacy to the web. Projects: Next-Generation System Project
+- **KIDB** (2023.03 — 2023.06): Maintained the bond & money brokerage system between securities firms and banks; built its next-gen web POC/MVP. Projects: Next-Generation System Project
 - **U&IT Soft** (2022.11 — 2023.02, Platform Development Team): Broadcasting & telecom solutions — built LG HelloVision’s e-commerce service “Jecheol Jangteo”. Projects: LG HelloVision Jecheol Jangteo
 - **MBI Solution** (2022.05 — 2022.10, Strategy & Planning Dev Team): Chat-support solution R&D — core development and upgrades of HappyTalk/HappyBot. Projects: HappyTalk/HappyBot core
 - **Aconic** (2022.02 — 2022.04, CONIA · Assistant Manager): E-commerce — built v2 of the closed-mall platform “CONIA Platform”. Projects: CONIA Platform v2
 - **CJ DBASE&** (2020.12 — 2022.01, Tech Team · Assistant Manager (G4) · Systems Development Sr. Analyst): Marketing-report solutions and internal platforms at a search-ad marketing agency. Projects: OAuth2 internal SSO, Report Data Mail Sender, SMS delivery solution, TikTok · GA data fetchers, eBase, PRBase_COMMON, Internal common modules (React), AWS infrastructure management
 - **Illuminarean LLC** (2019.09 — 2020.11, Software Engineer): Built a renewable-energy funding platform. Projects: EnergyShares JP · Admin PL
-- **Implit** (2017.06 — 2019.08, Development Team · Researcher): Broadcast content solutions — broadcast management, ad booking and media-commerce systems for CJ HelloVision (outsourced). Projects: CJ Usage-Based Ad UI Platform, Ad booking system upgrade, CJ Hello SmBot, CJ 8VSB Tcomm, CJ DBBP UI · P2 · Media Commerce, CJ Hello B2B project
+- **Implit** (2017.06 — 2019.08, Development Team · Researcher): Broadcast solutions — management, ad booking and media commerce for CJ HelloVision (outsourced). Projects: CJ Usage-Based Ad UI Platform, Ad booking system upgrade, CJ Hello SmBot, CJ 8VSB Tcomm, CJ DBBP UI · P2 · Media Commerce, CJ Hello B2B project
 - **Richôn** (2016.12 — 2017.05): Built the company website with in-house ERP integration in mind. Projects: Company website
 
 ## Most recent work — Oprimed

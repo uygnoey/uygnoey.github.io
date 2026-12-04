@@ -11,7 +11,12 @@
 //   over      a line goes past the edge of the screen;  spill: past the edge of its block
 //   dotend    a dot between two items shows at the end of a line;  dotlost: it is hidden inside a line
 //   rowstart, rowend   the same marks at the two ends of a line of a row that folds
+//   clip      a block hides what does not fit in it (a line clamp, a hidden overflow): words are lost without a sign
+//   long      a text takes more lines than its place has room for (--lines, set in the style sheet where a place is tight)
+//   touch     the texts of two cells of one row of a table are less than 4px apart
+//   under, below   on the stage, the words of a scene start under the bar at the top, or end past the bottom of the screen
 // A line that the text ends on purpose (<br>) is not counted. A colon may end a line.
+// With it, __texts gives the words that show, scene by scene: the driver holds a phone against a wide screen with it.
 (() => {
   const END = /(?:[·—–\/→←(\[{+]|\s&)$/, START = /^[·—–\/)\]},.;:!?%×→]/;
   // Every line of text under root, as the browser set it: one entry for a block, with its lines.
@@ -54,9 +59,11 @@
   const path = (el, root) => { const a = []; let e = el; while (e && e !== root && a.length < 2) { a.unshift(tag(e)); e = e.parentElement; } return a.join('>'); };
   const scroller = (el, root) => { for (let a = el; a && a !== root.parentElement; a = a.parentElement) { const ox = getComputedStyle(a).overflowX; if (ox === 'auto' || ox === 'scroll') return a; } return null; };
   // What is wrong in the lines under root.
+  // The lines a place has room for: --lines on the element itself (a value that only comes down from a parent is not its own).
+  const roomOf = (el) => { const v = getComputedStyle(el).getPropertyValue('--lines').trim(), p = el.parentElement ? getComputedStyle(el.parentElement).getPropertyValue('--lines').trim() : ''; return v && v !== p ? +v || 0 : 0; };
   window.__audit = (root, name) => {
-    const flags = [], W = root.getBoundingClientRect(), rg = document.createRange();
-    for (const { el, lines } of read(root)) {
+    const flags = [], W = root.getBoundingClientRect(), rg = document.createRange(), blocks = read(root);
+    for (const { el, lines } of blocks) {
       const who = path(el, root), cs = getComputedStyle(el), edge = el.getBoundingClientRect().right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth), sc = scroller(el, root);
       lines.forEach((ln, i) => {
         if (!sc && ln.r > innerWidth + 0.5) flags.push(`over ${who}: "${ln.text.slice(-14)}" +${Math.round(ln.r - innerWidth)}px`);
@@ -72,6 +79,25 @@
       if (lines.length > 1 && !lines[lines.length - 1].br) {
         const lastLn = lines[lines.length - 1].text, bare = lastLn.replace(/[\s.,·:;!?"'“”‘’()\[\]—–-]/g, '');
         if (bare.length > 0 && bare.length <= 3) flags.push(`orphan ${who}: "${lines[lines.length - 2].text.slice(-16)} ⏎ ${lastLn}"`);
+      }
+      const room = roomOf(el);
+      if (room && lines.length > room) flags.push(`long ${who}: ${lines.length} lines, the place has room for ${room} — "${lines[0].text.slice(0, 24)}"`);
+    }
+    // a block that hides what does not fit in it: the words past its edge are lost without a sign
+    for (const e of [root, ...root.querySelectorAll('*')]) {
+      if (!e.getClientRects().length || !e.textContent.trim()) continue;
+      const cs = getComputedStyle(e), clamp = cs.webkitLineClamp && cs.webkitLineClamp !== 'none';
+      if (!clamp && cs.overflowY !== 'hidden' && cs.overflowY !== 'clip') continue;
+      if (cs.position === 'absolute' && parseFloat(cs.width) <= 1.5) continue; // a text for screen readers only
+      const lost = e.scrollHeight - e.clientHeight;
+      if (lost > 1) flags.push(`clip ${path(e, root)}: ${lost}px of "${e.textContent.trim().slice(0, 20)}" is not shown${clamp ? ' (line clamp ' + cs.webkitLineClamp + ')' : ''}`);
+    }
+    // two cells of one row of a table: their texts do not touch
+    for (const tr of root.querySelectorAll('tr')) {
+      const cells = [...tr.children].map((c) => { rg.selectNodeContents(c); return { c, b: rg.getBoundingClientRect() }; }).filter((x) => x.b.width);
+      for (let i = 1; i < cells.length; i++) {
+        const a = cells[i - 1], z = cells[i], gap = z.b.left - a.b.right;
+        if (gap < 4 && z.b.top < a.b.bottom && a.b.top < z.b.bottom) flags.push(`touch ${path(tr, root)}: "${a.c.textContent.trim().slice(-12)}" and "${z.c.textContent.trim().slice(0, 12)}" are ${Math.round(gap)}px apart`);
       }
     }
     // a dot between two items: shown at the end of a line, or hidden in the middle of one, is wrong either way
@@ -122,6 +148,39 @@
     }
     return flags;
   };
+  // The words of a scene against the bar at the top and the bottom of the screen. The stage only: the flat page scrolls.
+  window.__fits = (copy) => {
+    const flags = []; if (document.documentElement.classList.contains('flat')) return flags;
+    const bar = Q('.bar'), top = bar ? bar.getBoundingClientRect().bottom : 0;
+    let a = Infinity, b = -Infinity;
+    for (const e of copy.querySelectorAll('*')) {
+      if (!e.getClientRects().length || e.closest('[aria-hidden="true"]')) continue;
+      if (!/^(BUTTON|A|TABLE|IMG)$/.test(e.tagName) && ![...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim())) continue;
+      const cs = getComputedStyle(e), r = e.getBoundingClientRect();
+      if (!r.height || (cs.position === 'absolute' && parseFloat(cs.width) <= 1.5)) continue; // a text for screen readers only
+      a = Math.min(a, r.top); b = Math.max(b, r.bottom);
+    }
+    if (a === Infinity) return flags;
+    if (top - a > 1) flags.push(`under: the words start ${Math.round(top - a)}px under the bar (${innerWidth}x${innerHeight})`);
+    if (b - innerHeight > 1) flags.push(`below: the words end ${Math.round(b - innerHeight)}px past the bottom of the screen (${innerWidth}x${innerHeight})`);
+    return flags;
+  };
+  // The words that show, scene by scene. What a screen may draw another way is layout, not content, and is left out: the name by
+  // the mark, the rail, the pager, the buttons of the bar. A lone dot between two items may be hidden where its line ends.
+  const CONTROLS = 'script,style,template,noscript,dialog,.mark,.rail,.pager,.idx-btn,.tilt-btn,.prog';
+  window.__texts = () => {
+    const out = {}, w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) {
+      const t = n.nodeValue.replace(/\s+/g, ' ').trim(), p = n.parentElement;
+      if (!t || /^[·/|—–-]$/.test(t) || p.closest(CONTROLS)) continue;
+      let shows = true;
+      for (let e = p; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || (cs.position === 'absolute' && parseFloat(cs.width) <= 1.5)) { shows = false; break; } }
+      if (!shows) continue;
+      const s = p.closest('.step'), scene = s ? s.id.replace(/^s-/, '') : 'page';
+      (out[scene] ||= []).push(t);
+    }
+    return out;
+  };
   // One part of the page at a time: 'scenes', 'sheets', 'list' (the sheet with every project, closed and unfolded), 'index'.
   window.__collect = async (part) => {
     still(); await settle();
@@ -148,8 +207,9 @@
       out.push(r); sheet.close(); await S(30);
     };
     if (part === 'scenes') {
-      for (const c of QA('.copy')) out.push(window.__audit(c, c.dataset.id));
-      for (let k = 0; k < nLab; k++) { dot(k).click(); await S(40); await settle(); out.push(window.__audit(Q(lab), 'lab:' + k)); }
+      const scene = (c, name) => { const r = window.__audit(c, name); r.flags.push(...window.__fits(c)); out.push(r); };
+      for (const c of QA('.copy')) scene(c, c.dataset.id);
+      for (let k = 0; k < nLab; k++) { dot(k).click(); await S(40); await settle(); scene(Q(lab), 'lab:' + k); }
       if (nLab) dot(0).click();
     } else if (part === 'sheets') {
       for (const k of ['about', 'now', 'ai']) await open(`[data-open="${k}"]`, 'sheet:' + k);

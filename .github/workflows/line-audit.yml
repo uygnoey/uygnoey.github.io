@@ -2,6 +2,8 @@ name: Line audit
 
 # Reads every line of text of the page in WebKit and in Chromium, and fails when a line breaks where it must not:
 # a date cut in two, a mark left at the end or at the start of a line, a word cut, a last line of one short word.
+# It fails too when a block cuts its words, when a text takes more lines than its place has room for, when the words of a scene
+# lie under the bar or past the bottom of the screen, and when a phone and a wide screen do not say the same words.
 # With it: the cookie notice, what the page says about the employers on a given day, and the text that no script writes.
 on:
   push:

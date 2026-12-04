@@ -1,7 +1,8 @@
 // Runs the line audit (audit.js) in WebKit and in Chromium: seven widths, two languages, and the flat page;
 // and, at three widths, the page as it will be on the day the next employer is joined.
-// It ends with an error when one line breaks where it must not, when the page throws, or when the page under test
-// is not the one that was meant (the stage did not start, the web fonts did not come).
+// Then it holds every width against the wide screen: the words that show in a scene are the same at every width.
+// It ends with an error when one line breaks where it must not, when words are cut or differ, when the page throws,
+// or when the page under test is not the one that was meant (the stage did not start, the web fonts did not come).
 // Usage: node run.mjs [base url] [engine ...]   (no engine named: both)
 import { readFileSync } from 'node:fs';
 import { chromium, webkit } from 'playwright';
@@ -15,6 +16,7 @@ const PARTS = ['scenes', 'sheets', 'list', 'index'];
 // On this day the employer of the day changes, and with it the words of the first screen, of two scenes and of two sheets.
 const LATER = '2027-01-04', LATER_SIZES = [[320, 568], [367, 608], [1440, 900]], LATER_PARTS = ['scenes', 'sheets'];
 const FONTS = ['Pretendard', 'DM Mono', 'Unbounded'];
+const WIDE = '1440x900'; // the screen every other width is held against
 // Chromium without a GPU draws WebGL in software only when it is told to. The plain start is tried first.
 const ENGINES = [
   ['webkit', webkit, [[]]],
@@ -55,6 +57,7 @@ for (const [name, type, tries] of ENGINES.filter((e) => !only.length || only.inc
   if (!browser) { say(`${name}: the stage did not start (no WebGL here). The 3D page was not read.`); fatal++; continue; }
   say(`== ${name} ${browser.version()}`);
   const jobs = [...SIZES.flatMap((s) => LANGS.map((l) => [s, l, false, ''])), ...FLAT.flatMap((s) => LANGS.map((l) => [s, l, true, ''])), ...LATER_SIZES.flatMap((s) => LANGS.map((l) => [s, l, false, LATER]))];
+  const texts = {}; // language → size → scene → the words that show
   for (const [size, lang, flat, at] of jobs) {
     const id = `${name} ${size[0]}x${size[1]} ${lang}${flat ? ' flat' : ''}${at ? ' on ' + at : ''}`;
     let t = null;
@@ -74,10 +77,30 @@ for (const [name, type, tries] of ENGINES.filter((e) => !only.length || only.inc
           if (r.flags.length > 40) lines.push(`     … +${r.flags.length - 40}`);
         }
       }
+      if (!flat && !at) (texts[lang] ||= {})[size.join('x')] = await t.page.evaluate(() => window.__texts());
       for (const e of t.errs) { n++; lines.push('  page error: ' + e); }
       total += n; say(`${id}: ${n}`); if (lines.length) say(lines.join('\n'));
     } catch (e) { say(`${id}: FAILED TO RUN — ${String((e && e.message) || e).split('\n')[0]}`); fatal++; }
     finally { if (t) await t.ctx.close().catch(() => {}); }
+  }
+  // The same words at every width: what a scene says on the wide screen, it says on a phone, and nothing more.
+  for (const [lang, by] of Object.entries(texts)) {
+    const wide = by[WIDE];
+    if (!wide) { say(`${name} ${lang}: the words of ${WIDE} were not read, so no width was held against it`); fatal++; continue; }
+    for (const [size, got] of Object.entries(by)) {
+      if (size === WIDE) continue;
+      const diff = [], bare = (a) => a.join('').replace(/\s+/g, '');
+      for (const scene of new Set([...Object.keys(wide), ...Object.keys(got)])) {
+        const a = got[scene] || [], b = wide[scene] || [];
+        if (bare(a) === bare(b)) continue;
+        const here = diff.length;
+        for (const s of b) if (!a.includes(s)) diff.push(`same ${scene}: "${s.slice(0, 60)}" shows at ${WIDE}, not at ${size}`);
+        for (const s of a) if (!b.includes(s)) diff.push(`same ${scene}: "${s.slice(0, 60)}" shows at ${size}, not at ${WIDE}`);
+        if (diff.length === here) diff.push(`same ${scene}: the words differ between ${size} and ${WIDE}`);
+      }
+      total += diff.length; say(`${name} ${lang} the same words at ${size} and ${WIDE}: ${diff.length}`);
+      if (diff.length) say(diff.slice(0, 40).map((d) => '     ' + d).join('\n') + (diff.length > 40 ? `\n     … +${diff.length - 40}` : ''));
+    }
   }
   await browser.close();
 }
