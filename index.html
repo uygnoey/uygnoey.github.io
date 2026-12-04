@@ -876,8 +876,8 @@ html.flat .lede,html.flat .step .lede{display:block}
 html.flat .copy[data-id]{width:auto!important}
 html.flat .step[data-ch="exp"] .copy,html.flat .step[data-ch="arc"] .copy{display:flex}
 html.flat .side{display:contents}
-html.flat .stages{grid-template-columns:1fr}
-html.flat .stages li{grid-template-columns:40px 6em 1fr;align-items:baseline}
+html.flat .stages{grid-template-columns:40px max-content 1fr}
+html.flat .stages li{grid-column:1/-1;grid-template-columns:subgrid;align-items:baseline}
 html.flat .facts{display:flex}
 html.flat .note{display:block}
 
@@ -2162,7 +2162,7 @@ async function drawLabels() {
   if (world) world.setLabels(m);
 }
 // The shape of a stop takes the part of the screen its words leave free. The words are measured: a long text gets a smaller shape, never a shape behind it.
-let labH = { key: '', h: 0 };
+let labH = { key: '', h: 0 }, fontGen = 0;
 function frameStage() {
   const H = innerHeight, m = mobileQ.matches, SAME = ['exp', 'work'];
   // On a phone the scenes of one chapter take the height of their tallest text: a title stays where it was from one scene to the next, and so does the shape.
@@ -2173,7 +2173,7 @@ function frameStage() {
   {
     const c = copies[SECTIONS.findIndex((s) => s.id === 'lab')];
     if (c) {
-      const key = [innerWidth, lang, document.fonts ? document.fonts.status : '', GH ? 1 : 0].join('|');
+      const key = [innerWidth, lang, fontGen, GH ? 1 : 0].join('|');
       if (labH.key !== key) {
         const probe = c.cloneNode(false), keep = labSel; let hi = 0;
         probe.style.minHeight = '0'; probe.style.visibility = 'hidden'; probe.style.pointerEvents = 'none'; c.after(probe);
@@ -2584,6 +2584,12 @@ function setup() {
 
 /* ---------- start ---------- */
 render(); chrome(); setup(); measure();
+// A font that comes late changes the width of words. A part of the Korean font is fetched only when its letters are first shown,
+// in a sheet for one, and on the page without the stage nothing else waits for the fonts. The lines are set again each time fonts have come.
+if (document.fonts && document.fonts.addEventListener) {
+  let fq = 0;
+  document.fonts.addEventListener('loadingdone', () => { cancelAnimationFrame(fq); fq = requestAnimationFrame(() => { fontGen++; if (sheet.open) kvw(); fit(); if (world) alignCols(); eol(); }); });
+}
 window.__booted = true; clearTimeout(window.__failsafe);
 loadGh();
 if (matchMedia('(prefers-reduced-motion: reduce)').matches || PROBE === 'nogl' || !canGL()) flat();

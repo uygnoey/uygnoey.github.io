@@ -1,0 +1,49 @@
+name: Line audit
+
+# Reads every line of text of the page in WebKit and in Chromium, and fails when a line breaks where it must not:
+# a date cut in two, a mark left at the end or at the start of a line, a word cut, a last line of one short word.
+on:
+  push:
+    branches: [feat/3d-site, main]
+    paths:
+      - index.html
+      - assets/**
+      - data/**
+      - tests/line-audit/**
+      - .github/workflows/line-audit.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: line-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    # macOS: its WebKit sets text the way Safari does
+    runs-on: macos-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit, chromium]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install the browsers
+        working-directory: tests/line-audit
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.65.2
+          npx playwright install ${{ matrix.engine }}
+
+      - name: Serve the page
+        run: |
+          nohup python3 -m http.server 4173 --bind 127.0.0.1 >/dev/null 2>&1 &
+          for i in $(seq 1 40); do curl -sf http://127.0.0.1:4173/ >/dev/null && break; sleep 0.5; done
+          curl -sf http://127.0.0.1:4173/ >/dev/null
+
+      - name: Audit every line
+        working-directory: tests/line-audit
+        run: node run.mjs http://127.0.0.1:4173/ ${{ matrix.engine }}
