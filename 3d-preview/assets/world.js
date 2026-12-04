@@ -866,6 +866,27 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
     let p = solve(s, s.hide);
     s.loose = !!(s.cols && s.hide && !p.lined);
     if (s.loose) p = solve(s, '');
+    return keep(s, p);
+  }
+  // The outline of a shape is flat: it does not know that a bead near the eye is drawn lower than a far one. Here the beads are seen from where the eye stands.
+  // A shape that would go past the bottom or the top of what is seen of the canvas is moved back, 6px inside. A street is longer than the screen: its part between the two sides counts.
+  function keep(s, p) {
+    const F = s.form, ce = Math.cos(p.el), se = Math.sin(p.el), sa = Math.sin(p.az), ca = Math.cos(p.az), k = 1 / (2 * tanF), ex = p.tx + p.d * ce * sa, ey = p.ty + p.d * se, ez = p.tz + p.d * ce * ca;
+    let y0 = 1e9, y1 = -1e9;
+    const eat = (x, y, z, r) => {
+      const ax = x - ex, ay = y - ey, az = z - ez, dep = -(ax * ce * sa + ay * se + az * ce * ca);
+      if (dep < 0.1) return;
+      const X = p.cx + ((ax * ca - az * sa) * k) / (aspect * dep);
+      if (X < 0 || X > 1) return;
+      const Y = p.cy - ((-ax * sa * se + ay * ce - az * ca * se) * k) / dep, rr = (r * k) / dep;
+      if (Y - rr < y0) y0 = Y - rr; if (Y + rr > y1) y1 = Y + rr;
+    };
+    if (F.extent) { const P = F.pos; for (let i = 0; i < N; i++) if (F.scl[i] > 0.05) eat(P[i * 3], P[i * 3 + 1], P[i * 3 + 2], 0.5 * F.scl[i]); }
+    else outline(F, s, eat);
+    if (y0 > y1) return p;
+    const top = 6 / VH, bot = seen - 6 / VH;
+    if (y1 > bot && y0 > top) p.cy -= Math.min(y1 - bot, y0 - top);
+    else if (y0 < top && y1 < bot) p.cy += Math.min(top - y0, bot - y1);
     return p;
   }
   function resize() {
@@ -885,11 +906,12 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
   const f3 = () => new Float32Array(N * 3), f1 = () => new Float32Array(N);
   const NOWP = f3(), FROM = f3(), OFF = f3(), OFV = f3(), COL = f3(), SZ = f1(), DL = f1(), ARC = f1(), SWAY = f1(), PH = f1(), RN = f1(), TG = new Uint8Array(N);
   { const R = mulberry(20161201); for (let i = 0; i < N; i++) { DL[i] = (i / N) * 0.26 + R() * 0.14; SWAY[i] = (R() - 0.5) * 5; PH[i] = R() * TAU; RN[i] = R(); } }
-  let cur = 0, frac = 0, retAt = -9, flyT = 1.2, time = 0, last = performance.now(), running = true, raf = 0, frames = 0, emaMs = 16, slow = 0, lastHoverKey = '', lastHoverGrp = -1, started = false, moving = 1, arrived = false, first = true;
+  let cur = 0, frac = 0, retAt = -9, flyT = 1.2, time = 0, last = performance.now(), running = true, raf = 0, frames = 0, emaMs = 16, slow = 0, lastHoverKey = '', lastHoverGrp = -1, started = false, moving = 1, arrived = false, first = true, snapNow = false;
   const mot = { x: 0, y: 0, z: 0, s: 0, r: 0, at: -9 }, shk = { x: 0, y: 0, z: 0, s: 0, r: 0, px: 0, py: 0, pz: 0, ps: 0, pr: 0, hit: -9 };
   const ptr = { x: 0, y: 0, on: false, pick: false }, par = { x: 0, y: 0 }, parV = { x: 0, y: 0 }, tilt = { x: 0, y: 0, on: false, sx: 0, sy: 0 }, tiltV = { sx: 0, sy: 0 };
   const cam = { tx: 0, ty: 0, tz: 0, ld: 5, az: 0, el: 0.2, cx: 0.5, cy: 0.5, r: 60 }, camV = { tx: 0, ty: 0, tz: 0, ld: 0, az: 0, el: 0, cx: 0, cy: 0, r: 0 };
-  const VP = new Float32Array(16), api = { bg: '#0d3b32', theme: 'pine' }, T3 = [0, 0, 0];
+  // BAS: the right and the up of the camera, and the lean of the body, as in the last frame
+  const VP = new Float32Array(16), BAS = new Float32Array(7), api = { bg: '#0d3b32', theme: 'pine' }, T3 = [0, 0, 0];
   // where a bead belongs in a shape at this moment: its place, opened or closed, turned with the shape, and adrift if it is loose
   function home(F, i, t, out) {
     let x = F.pos[i * 3], y = F.pos[i * 3 + 1], z = F.pos[i * 3 + 2];
@@ -958,6 +980,7 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
     raf = requestAnimationFrame(frame);
     if (!running && !force) { last = now; return; }
     force = false;
+    const snapped = snapNow; snapNow = false;
     const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
     last = now; time += dt; frames++;
     emaMs += (dt * 1000 - emaMs) * 0.05;
@@ -1008,11 +1031,12 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
     if (F.altFn) F.altNow = F.altFn(Math.max(0, time - retAt - flyT));
     // the whole body leans with the device, more the higher a bead is
     const sx = tilt.sx * 0.2, sy = tilt.sy * 0.15, lx = rx * sx + bx * sy, lz = rz * sx + bz * sy;
+    BAS[0] = rx; BAS[1] = rz; BAS[2] = ux; BAS[3] = uy; BAS[4] = uz; BAS[5] = lx; BAS[6] = lz;
     // the pointer: a line from the eye into the scene. The beads near it step aside; the nearest one on it is the one that is meant.
     const pdx = fx + rx * (ptr.x - offX) * tanF * aspect + ux * (-ptr.y - offY) * tanF, pdy = fy + uy * (-ptr.y - offY) * tanF, pdz = fz + rz * (ptr.x - offX) * tanF * aspect + uz * (-ptr.y - offY) * tanF, pl = Math.hypot(pdx, pdy, pdz), dx0 = pdx / pl, dy0 = pdy / pl, dz0 = pdz / pl;
     const pushOn = ptr.on && arrived && F.push > 0, PR = F.reach, pick = ptr.on && ptr.pick && arrived && F.pick;
     let hitT = 1e9, hit = -1, speed = 0;
-    const kc = 1 - Math.exp(-dt * 9), kz = 1 - Math.exp(-dt * 7), altK = F.alt ? Math.abs(1 - 2 * F.altNow) : 1, aoAll = arrived ? Math.min(1, (time - retAt - flyT) / 0.5) : 0;
+    const kc = 1 - Math.exp(-dt * 9), kz = snapped ? 1 : 1 - Math.exp(-dt * 7), altK = F.alt ? Math.abs(1 - 2 * F.altNow) : 1, aoAll = arrived ? Math.min(1, (time - retAt - flyT) / 0.5) : 0;
     const occ = F.alt && F.altNow > 0.5 ? F.occ2 : F.occ, sclAlt = F.altScl ? F.altNow : 0, turnsY = F.axis === 'y';
     for (let i = 0; i < N; i++) {
       const i3 = i * 3, o = i * 12;
@@ -1088,7 +1112,7 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
       gl.bindVertexArray(vaBig); gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     // labels: they come when the beads are in place, and go at once when the stop changes
-    const kl = 1 - Math.exp(-dt * 8);
+    const kl = snapped ? 1 : 1 - Math.exp(-dt * 8);
     let tagOn = false;
     const drawSlots = (kind) => {
       for (const s of slots.values()) {
@@ -1096,7 +1120,10 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
         let target = s.form === F && (arrived || m > 0.78) ? 1 : 0;
         if (target && St.hide && !St.loose && s.id.startsWith(St.hide)) target = 0;
         if (target && F.labelOn && !F.labelOn(s.id, F)) target = 0;
+        // a shape that reaches under the words of its scene has no names on it: a name would stand on a line of text
+        if (target && St.bare && kind === 'sprite') target = 0;
         if (target && s.grp >= 0) { const on = s.grp === St.focus || s.grp === F.hover || (F.sel && F.sel.has(s.grp)); target = on ? 1 : F.solo ? 0 : F.sel && F.sel.size ? 0.62 : 0.9; }
+        s.goal = target;
         s.op += (target - s.op) * (s.op > target ? Math.min(1, kl * 2.4) : kl);
         if (s.op <= 0.015 && !warm) continue;
         if (!tagOn) { tagOn = true; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.useProgram(tag.p); gl.bindVertexArray(vaUnit); gl.uniformMatrix4fv(tag.u.uVP, false, VP); gl.uniform1i(tag.u.uT, 0); }
@@ -1160,7 +1187,40 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
     // the page tells where the first and the last column of text stand, in CSS pixels; left: the text starts at the left of its column
     align(id, x0, x1, left) { const k = S.findIndex((s) => s.id === id); if (k < 0) return; S[k].ax = x1 > x0 ? [x0, x1, !!left] : null; poses[k] = pose(S[k]); },
     // the page tells which part of the screen the words of a stop leave to its shape, as fractions of the viewport
-    frame(id, box) { const k = S.findIndex((s) => s.id === id); if (k < 0) return; S[k].box = box || null; poses[k] = pose(S[k]); },
+    frame(id, box) { const k = S.findIndex((s) => s.id === id); if (k < 0) return; S[k].box = box || null; S[k].bare = !!(box && box.bare); poses[k] = pose(S[k]); },
+    // For the tests: the stop on stage is shown as it stands at the end of its flight, with no flight. The next frame draws it so.
+    snap() {
+      const p = poses[cur], F = S[cur].form;
+      for (const j of ['tx', 'ty', 'tz', 'az', 'el', 'cx', 'cy', 'r']) { cam[j] = p[j]; camV[j] = 0; }
+      cam.ld = Math.log(p.d); camV.ld = 0;
+      OFF.fill(0); OFV.fill(0);
+      retAt = time - flyT - 1; arrived = true; F.easeIn = 1; snapNow = true; force = true;
+    },
+    // For the tests: where the beads and the names of the stop on stage stand on the screen as they were last drawn, in CSS pixels from the top left of the canvas.
+    // tags: the names that can show at the stop; on: the ones that are shown now. beads: all of them. mid: the ones that stand between the left and the right edge of the canvas (a street is longer than the screen). rest: the camera has come to the stop.
+    bounds() {
+      const k = VH / (2 * tanF), p = [0, 0, 0], b = [1e9, 1e9, -1e9, -1e9], c = [1e9, 1e9, -1e9, -1e9], tags = [], St = S[cur], F = St.form, rx = BAS[0], rz = BAS[1], ux = BAS[2], uy = BAS[3], uz = BAS[4], lx = BAS[5], lz = BAS[6];
+      const at = (x, y, z) => { const w = VP[3] * x + VP[7] * y + VP[11] * z + VP[15]; p[0] = ((VP[0] * x + VP[4] * y + VP[8] * z + VP[12]) / w + 1) * 0.5 * VW; p[1] = (1 - (VP[1] * x + VP[5] * y + VP[9] * z + VP[13]) / w) * 0.5 * VH; p[2] = w; };
+      const r1 = (v) => Math.round(v * 10) / 10;
+      for (let i = 0; i < N; i++) {
+        const o = i * 12, r0 = INST[o + 3];
+        if (r0 < 0.03) continue;
+        at(INST[o], INST[o + 1], INST[o + 2]);
+        if (p[2] <= 0) continue;
+        const r = (r0 * k) / p[2];
+        if (p[0] - r < b[0]) b[0] = p[0] - r; if (p[1] - r < b[1]) b[1] = p[1] - r; if (p[0] + r > b[2]) b[2] = p[0] + r; if (p[1] + r > b[3]) b[3] = p[1] + r;
+        if (p[0] < 0 || p[0] > VW) continue;
+        if (p[0] - r < c[0]) c[0] = p[0] - r; if (p[1] - r < c[1]) c[1] = p[1] - r; if (p[0] + r > c[2]) c[2] = p[0] + r; if (p[1] + r > c[3]) c[3] = p[1] + r;
+      }
+      for (const s of slots.values()) {
+        if (s.kind !== 'sprite' || s.form !== F || St.bare || (St.hide && !St.loose && s.id.startsWith(St.hide)) || (F.labelOn && !F.labelOn(s.id, F))) continue;
+        const a = s.an, hl = Math.max(0, a.p[1] - 0.5), cx = a.p[0] + lx * hl, cy = a.p[1], cz = a.p[2] + lz * hl, q = [1e9, 1e9, -1e9, -1e9];
+        for (const qx of [-s.ox, 1 - s.ox]) for (const qy of [-s.oy, 1 - s.oy]) { at(cx + rx * s.w * qx + ux * s.h * qy, cy + uy * s.h * qy, cz + rz * s.w * qx + uz * s.h * qy); if (p[0] < q[0]) q[0] = p[0]; if (p[1] < q[1]) q[1] = p[1]; if (p[0] > q[2]) q[2] = p[0]; if (p[1] > q[3]) q[3] = p[1]; }
+        tags.push({ id: s.id, box: q.map(r1), on: (s.goal || 0) >= 0.5 });
+      }
+      const rest = Math.abs(camV.tx) + Math.abs(camV.ty) + Math.abs(camV.tz) < 0.05 && Math.abs(camV.ld) < 0.002 && Math.abs(camV.cx) + Math.abs(camV.cy) < 0.001 && Math.abs(camV.az) + Math.abs(camV.el) < 0.002;
+      return { stop: S[cur].id, form: F.key, beads: b.map(r1), mid: c.map(r1), tags, w: VW, h: VH, seen, rest };
+    },
     relayout(m, perRow = 0) { if (m === mobile && perRow === per) return false; mobile = m; per = perRow; buildForms(); resize(); launch(1); return true; },
     resize,
     setActive(v) { api.active = v; onVis(); },

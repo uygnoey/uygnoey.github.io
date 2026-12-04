@@ -438,7 +438,7 @@ window.track = function (name, params) { if (window.gtag) window.gtag('event', n
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){const l=document.createElement('link');l.rel='modulepreload';l.href='./assets/world.js?v=8e51dd1031';document.head.appendChild(l)}</script>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){const l=document.createElement('link');l.rel='modulepreload';l.href='./assets/world.js?v=596ca8f61e';document.head.appendChild(l)}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Unbounded:wght@500..800&display=swap">
 <script>
@@ -515,7 +515,8 @@ html:not(.js) .boot,html.flat .boot{display:none}
 
 /* frame */
 .prog{position:fixed;z-index:9;left:0;top:0;width:100%;height:2px;background:var(--acc);transform-origin:0 50%;transform:scaleX(0);transition:transform .28s ease-out}
-.bar{position:fixed;z-index:7;left:0;right:0;top:0;height:68px;padding:0 var(--gx);display:flex;align-items:center;justify-content:space-between;gap:16px;pointer-events:none}
+/* The bar lies along the top edge. A browser that tints its own bar from what lies along an edge reads the colour of the page here, too thin to see. */
+.bar{position:fixed;z-index:7;left:0;right:0;top:0;height:68px;padding:0 var(--gx);display:flex;align-items:center;justify-content:space-between;gap:16px;pointer-events:none;background-color:color-mix(in srgb,var(--page,var(--bg)) 2%,transparent)}
 .bar>*{pointer-events:auto}
 .mark{display:flex;align-items:center;gap:10px;min-height:44px;font:600 11.5px/1 var(--f-disp);letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
 .mark svg{width:22px;height:22px;flex:none}
@@ -539,7 +540,13 @@ html:not(.js) .boot,html.flat .boot{display:none}
 .rail button{position:relative;display:flex;align-items:center;justify-content:flex-end;width:44px;height:26px;padding:0 8px;border:0;background:none;color:var(--ink-3);cursor:pointer}
 .rail button span{position:absolute;right:46px;top:50%;padding:6px 10px;border-radius:999px;background:var(--ink);color:var(--bg);font:500 10.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(6px,-50%);transition:opacity .2s,transform .2s}
 .rail button::after{content:"";width:12px;height:2px;border-radius:2px;background:currentColor;transition:width .35s,background .35s}
-.rail button:hover span,.rail button:focus-visible span{opacity:1;transform:translate(0,-50%)}
+.rail button:focus-visible span{opacity:1;transform:translate(0,-50%)}
+/* a finger leaves the hover on: the name of a step is shown under a pointer only */
+@media (hover:hover){.rail button:hover span{opacity:1;transform:translate(0,-50%)}}
+/* a finger that starts on a step can still move the page; a press shows on the mark at once; under a finger the marks are thicker */
+.rail button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.rail button:active::after{background:var(--acc)}
+@media (pointer:coarse){.rail button::after{height:3px}}
 .rail button[aria-current="true"]{color:var(--ink)}
 .rail button[aria-current="true"]::after{width:28px;background:var(--acc)}
 .pager{position:fixed;z-index:6;right:var(--gx);bottom:24px;display:flex;align-items:center;gap:8px;font:500 11.5px/1 var(--f-mono);letter-spacing:.12em;color:var(--ink-2)}
@@ -568,9 +575,12 @@ html:not(.js) .boot,html.flat .boot{display:none}
   html.stage-on .snap{scroll-snap-align:center;scroll-snap-stop:always}
 }
 .copy{position:fixed;z-index:2;left:var(--gx);top:0;bottom:0;height:fit-content;margin-block:auto;width:min(41vw,640px);display:flex;flex-direction:column;align-items:flex-start;gap:18px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s linear,visibility 0s .15s}
+/* The words stand in the middle of what is seen of the page. Words that are higher than the room under the bar would go under it:
+   they start 4px under the bar, which is 68px high. */
+@supports (height:1dvh){.copy{translate:0 max(0px,calc(50% - 50dvh + 72px))}}
 .copy.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s .17s linear,visibility 0s .17s}
 .step[data-lay="L"] .copy{left:auto;right:calc(var(--gx) + 40px)}
-.step[data-lay="T"] .copy{top:clamp(88px,12.5vh,140px);bottom:auto;margin-block:0;width:min(54vw,820px)}
+.step[data-lay="T"] .copy{top:clamp(88px,12.5vh,140px);bottom:auto;margin-block:0;translate:none;width:min(54vw,820px)}
 .copy[data-id="stack"]{width:min(88vw,1240px)!important}
 .copy[data-id="flow"]{left:7vw;width:86vw!important}
 html.pick,html.pick body{cursor:pointer}
@@ -803,13 +813,13 @@ dialog[data-leaving]::backdrop{opacity:0}
   .bar{height:58px}
   .kick{letter-spacing:.1em}
   .bar{gap:10px}
-  /* which chapter is on stage: the steps of the page, small, under the menu button. They are shown here, not pressed: the menu is for that.
-     A hidden element is out of the order of the Tab key and out of what a screen reader reads; the mark of each step is drawn all the same. */
-  .rail{right:max(3px,env(safe-area-inset-right));top:74px;transform:none;pointer-events:none;visibility:hidden}
-  .rail button{width:16px;height:12px;padding:0}
+  /* The steps of the page stand at the right edge, under the menu button. A step is pressed to go to its chapter: it takes 24px by 24px.
+     The words of a scene keep 20px free at this edge. The marks are drawn inside that, so no line of text lies under them. */
+  .rail{right:env(safe-area-inset-right);top:74px;transform:none}
+  .rail button{width:24px;height:24px;padding:0 3px 0 0}
   .rail button span{display:none}
-  .rail button::after{width:6px;visibility:visible}
-  .rail button[aria-current="true"]::after{width:14px}
+  .rail button::after{width:10px;height:3px}
+  .rail button[aria-current="true"]::after,.rail button:active::after{width:16px}
   .mark span{display:none}
   .bar-mid{position:static;transform:none;margin-right:auto;gap:7px;font-size:10.5px;letter-spacing:.1em;white-space:nowrap}
   .lang button{height:34px}
@@ -817,7 +827,7 @@ dialog[data-leaving]::backdrop{opacity:0}
   .idx-btn span,.tilt-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .tilt-btn{padding:0 13px}
   .pager{display:none}
-  .step .copy,.step[data-lay] .copy{left:0;right:0;top:auto;bottom:0;height:auto;margin-block:0;width:auto;gap:12px;padding:0 20px calc(22px + env(safe-area-inset-bottom));background-color:color-mix(in srgb,var(--page,var(--bg)) 2%,transparent)}
+  .step .copy,.step[data-lay] .copy{left:0;right:0;top:auto;bottom:0;height:auto;margin-block:0;translate:none;width:auto;gap:12px;padding:0 20px calc(22px + env(safe-area-inset-bottom));background-color:color-mix(in srgb,var(--page,var(--bg)) 2%,transparent)}
   .copy::before{inset:-9vh 0 0 0;background:linear-gradient(to bottom,transparent 0,var(--bg) 9vh,var(--bg) 100%);opacity:.95}
   .h-xl{font-size:clamp(64px,23vw,120px)}
   html.en .h-xl{font-size:clamp(46px,14.5vw,84px)}
@@ -888,8 +898,9 @@ dialog[data-leaving]::backdrop{opacity:0}
   /* the ticks are the buttons left to move with here: each takes 24px, and they stand in the middle of what is under the bar */
   .rail{right:max(8px,env(safe-area-inset-right));top:calc(50% + 24px)}
   .rail button{height:24px}
+  .rail button::after{height:3px}
   .flash{top:54px}
-  .copy{left:var(--lx);top:48px;bottom:max(6px,env(safe-area-inset-bottom));width:min(50vw,540px);gap:clamp(6px,calc(var(--u)*2.3),10px)}
+  .copy{left:var(--lx);top:48px;bottom:max(6px,env(safe-area-inset-bottom));translate:none;width:min(50vw,540px);gap:clamp(6px,calc(var(--u)*2.3),10px)}
   .step[data-lay="L"] .copy{left:auto;right:var(--rx)}
   .step[data-lay="T"] .copy{top:54px;bottom:auto;width:min(62vw,820px)}
   .step[data-ch="exp"] .copy,.step[data-ch="arc"] .copy{right:var(--rx);width:auto;grid-template-columns:minmax(0,6fr) minmax(0,8fr);column-gap:20px;row-gap:clamp(4px,calc(var(--u)*1.6),7px)}
@@ -984,7 +995,7 @@ html.flat{--bg:#f1ebdd}
 html.flat body{background:#f1ebdd}
 html.flat .step,html.flat .step[data-ch="exp"],html.flat .step.s2{min-height:0;padding:clamp(40px,7vh,84px) 0;border-top:1px solid var(--line)}
 html.flat .step:first-child{padding-top:120px;border-top:0}
-html.flat .step .copy,html.flat .step[data-lay] .copy{position:static;height:auto;width:auto;max-width:820px;margin:0 auto;padding:0 24px;transform:none;opacity:1;visibility:visible;pointer-events:auto}
+html.flat .step .copy,html.flat .step[data-lay] .copy{position:static;height:auto;width:auto;max-width:820px;margin:0 auto;padding:0 24px;transform:none;translate:none;opacity:1;visibility:visible;pointer-events:auto}
 html.flat .copy::before{display:none!important}
 html.flat .copy>*{opacity:1;transform:none}
 html.flat .rail,html.flat .pager,html.flat .prog,html.flat .bar-mid,html.flat .day,html.flat .cue,html.flat .place,html.flat .only3d,html.flat .one,html.flat .step[data-ch="lab"] .kick em{display:none}
@@ -1017,7 +1028,7 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <script>
 /* Preview only. A copy that the browser has kept is replaced by the newest one, once. */
 (function () {
-  var mine = '817114c';
+  var mine = 'cd68483';
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
       if (!v || !v.sha || v.sha === mine || sessionStorage.getItem('yy-preview') === v.sha) return;
@@ -1274,7 +1285,7 @@ const root = document.documentElement, clamp = (v, a, b) => Math.min(b, Math.max
 const ESC = new Map([['&', '&amp;'], ['<', '&lt;'], ['>', '&gt;'], ['"', '&quot;'], ["'", '&#39;']]);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ESC.get(c));
 const track = (n, p) => { try { if (window.track) window.track(n, p); } catch (e) { /* stats never break the page */ } };
-const MAIL = 'mail@yeongyu.me', WORLD_URL = './assets/world.js?v=8e51dd1031';
+const MAIL = 'mail@yeongyu.me', WORLD_URL = './assets/world.js?v=596ca8f61e';
 
 // ?probe= turns parts of the stage off or on, to find what a device does with them: nogl (no stage at all), noshadow, low | mid | high (force a quality tier), tilt (a slow tilt without a sensor)
 const QS = new URLSearchParams(location.search), PROBE = QS.get('probe') || '';
@@ -2176,7 +2187,7 @@ const SHEET = {
 };
 
 /* ---------- elements ---------- */
-const main = $('#main'), sheet = $('#sheet'), sheetIn = $('#sheetIn'), indexDlg = $('#index'), tip = $('#tip'), prog = $('#prog'), themeMeta = $('meta[name="theme-color"]'), tiltBtn = $('#tiltBtn');
+const main = $('#main'), sheet = $('#sheet'), sheetIn = $('#sheetIn'), indexDlg = $('#index'), tip = $('#tip'), prog = $('#prog'), themeMeta = $('meta[name="theme-color"]'), schemeMeta = $('meta[name="color-scheme"]'), tiltBtn = $('#tiltBtn');
 let secEls = [], copies = [], snapEls = [], railBtns = [], idxBtns = [], anchors = [], vh = innerHeight, active = -1, chap = -1, world = null, GH = null, tick = false;
 const isFlat = () => root.classList.contains('flat');
 
@@ -2201,7 +2212,8 @@ function chrome() {
   $('#idxBtn span').textContent = t('x.index');
   $('span', tiltBtn).textContent = t('x.tilt');
   $('#rail').setAttribute('aria-label', t('aria.nav'));
-  $('#rail').innerHTML = CHAPTERS.map((c, i) => `<button type="button" data-go="${STOPS.findIndex((s) => s.ch === c)}" aria-current="false"><span>${pad2(i + 1)} ${esc(t('ch.' + c))}</span></button>`).join('');
+  // a step has its name on it for a screen reader: on a phone its words are not shown
+  $('#rail').innerHTML = CHAPTERS.map((c, i) => `<button type="button" data-go="${STOPS.findIndex((s) => s.ch === c)}" aria-current="false" aria-label="${pad2(i + 1)} ${esc(t('ch.' + c))}"><span aria-hidden="true">${pad2(i + 1)} ${esc(t('ch.' + c))}</span></button>`).join('');
   railBtns = $$('#rail button');
   $('#indexList').innerHTML = CHAPTERS.map((c, i) => `<li><button type="button" data-go="${STOPS.findIndex((s) => s.ch === c)}"><i>${pad2(i + 1)}</i>${esc(t('ch.' + c))}</button></li>`).join('');
   idxBtns = $$('#indexList button');
@@ -2353,7 +2365,8 @@ function frameStage() {
   STOPS.forEach((st) => {
     const r = rects[st.sec];
     let box = null;
-    if (m) { const y0 = 64, y1 = Math.max(y0 + 140, r.top - H * 0.03); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, w: 0.9, h: ((y1 - y0) / H) * 0.94 }; }
+    // A shape is 140px high at the least. Where the words leave less than that, the shape reaches under the words: there it has no names on it.
+    if (m) { const y0 = 64, y1 = Math.max(y0 + 140, r.top - H * 0.03); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, w: 0.9, h: ((y1 - y0) / H) * 0.94, bare: y1 > r.top + 0.5 }; }
     // on a low screen the shape takes the side its words leave free, from under the bar to the bottom
     else if (low && (st.lay !== 'T' || st.id === 'stack')) { const x0 = st.lay === 'L' ? 12 : r.right + 12, x1 = st.lay === 'L' ? r.left - 12 : W - 44, y0 = barH + 4, y1 = H - 6; box = { cx: (x0 + x1) / 2 / W, cy: (y0 + y1) / 2 / H, w: ((x1 - x0) / W) * 0.94, h: ((y1 - y0) / H) * 0.9 }; }
     else if (st.lay === 'T') { const y0 = (st.ch === 'exp' ? expBot : r.bottom) + (low ? 8 : 26), y1 = low ? Math.max(y0 + 72, H - 8) : Math.max(y0 + 160, H - 56); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, h: ((y1 - y0) / H) * 0.9 }; }
@@ -2413,11 +2426,13 @@ function act(h) {
 // from its background colour or, if it has none, from a sample of its pixels, taken once and kept. That sample fell in the middle of a turn of colour.
 // So the words have a background colour: the colour of the page, too thin to see. Safari reads it again only when a fixed element comes or goes; #edge does, at each new colour.
 const edgeEl = $('#edge');
+// a browser may dim its own bar over a page that says it is dark: the page says what its scene is
+const lightOf = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 255000 > 0.45; };
 let pageBg = '', metaT = 0;
 function onTheme(bg, theme, end) {
   root.style.setProperty('--bg', bg);
   if (root.dataset.theme !== theme) root.dataset.theme = theme;
-  if (end && end !== pageBg) { pageBg = end; root.style.setProperty('--page', end); if (edgeEl) edgeEl.classList.toggle('f'); clearTimeout(metaT); metaT = setTimeout(() => { if (themeMeta) themeMeta.content = pageBg; }, 160); }
+  if (end && end !== pageBg) { pageBg = end; root.style.setProperty('--page', end); if (edgeEl) edgeEl.classList.toggle('f'); clearTimeout(metaT); metaT = setTimeout(() => { if (themeMeta) themeMeta.content = pageBg; if (schemeMeta) schemeMeta.content = lightOf(pageBg) ? 'light' : 'dark'; }, 160); }
 }
 function flat() {
   root.classList.remove('stage-on'); root.classList.add('flat', 'ready');
@@ -2425,6 +2440,7 @@ function flat() {
   copies.forEach((c) => { c.style.minHeight = ''; });
   clearTimeout(metaT); pageBg = ''; root.style.removeProperty('--page'); root.style.removeProperty('--bg'); root.dataset.theme = 'ivory';
   if (themeMeta) themeMeta.content = '#f1ebdd';
+  if (schemeMeta) schemeMeta.content = 'light';
   copies.forEach((c) => { c.inert = false; });
   hideTip();
 }
@@ -2692,6 +2708,8 @@ function setup() {
   let rzW = innerWidth, rzLow = lowQ.matches;
   // the lines are made again when the width changes, and when a screen becomes low or stops being low: its sizes follow the height then
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const wide = innerWidth !== rzW || lowQ.matches !== rzLow; rzW = innerWidth; rzLow = lowQ.matches; if (world) { if (world.relayout(mobileQ.matches, stkPer())) { drawLabels(); applySel(); } else world.resize(); } if (wide) fit(); measure(); alignCols(); sync(); if (wide) eol(); }, 120); });
+  // A phone tells of its bars on the visual viewport, and not always on the window. A zoom with two fingers is not a new size.
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (Math.abs(visualViewport.scale - 1) < 0.01) dispatchEvent(new Event('resize')); });
   addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; }, { passive: true });
   // The pointer always turns the view a little, also over the words. It picks a part of the stage only where nothing of the page is under it.
   addEventListener('pointermove', (e) => {
