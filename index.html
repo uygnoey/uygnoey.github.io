@@ -536,7 +536,8 @@ html:not(.js) .boot,html.flat .boot{display:none}
 .tilt-btn[aria-pressed="true"] i{transform:rotate(16deg)}
 .tilt-btn:not(.used):not([aria-pressed="true"]) i{animation:rock 1.8s ease-in-out infinite}
 @keyframes rock{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}
-.rail{position:fixed;z-index:6;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column}
+/* On a phone the steps stand at the right edge. A browser that tints its own bar from what lies along an edge reads the colour of the page here too. */
+.rail{position:fixed;z-index:6;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;background-color:color-mix(in srgb,var(--page,var(--bg)) 2%,transparent)}
 .rail button{position:relative;display:flex;align-items:center;justify-content:flex-end;width:44px;height:26px;padding:0 8px;border:0;background:none;color:var(--ink-3);cursor:pointer}
 .rail button span{position:absolute;right:46px;top:50%;padding:6px 10px;border-radius:999px;background:var(--ink);color:var(--bg);font:500 10.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(6px,-50%);transition:opacity .2s,transform .2s}
 .rail button::after{content:"";width:12px;height:2px;border-radius:2px;background:currentColor;transition:width .35s,background .35s}
@@ -816,6 +817,10 @@ dialog[data-leaving]::backdrop{opacity:0}
   /* The steps of the page stand at the right edge, under the menu button. A step is pressed to go to its chapter: it takes 24px by 24px.
      The words of a scene keep 20px free at this edge. The marks are drawn inside that, so no line of text lies under them. */
   .rail{right:env(safe-area-inset-right);top:74px;transform:none}
+  /* A browser on a desk draws its scrollbar over the right edge of the page and takes a press there: the press moved the page by one screen,
+     and the step was not pressed. In this layout the steps and the line at the top say where the page is, and the scrollbar is not drawn. */
+  html.stage-on{scrollbar-width:none}
+  html.stage-on::-webkit-scrollbar{display:none}
   .rail button{width:24px;height:24px;padding:0 3px 0 0}
   .rail button span{display:none}
   .rail button::after{width:10px;height:3px}
@@ -2626,12 +2631,18 @@ function focusScene() { const c = isFlat() || active < 0 ? main : copies[STOPS[a
 // It has two screens. The first says what is used, and has two buttons: allow all, or go to the settings. The second has a switch
 // for each kind of cookie, and two buttons: allow all, or allow what the switches say.
 // Visit statistics are always on (the head of the page starts them): their switch cannot be turned off. The advertising signals
-// start as denied on every visit; an answer says them, as allowed or as denied. No answer is stored: the next visit asks again.
+// start as denied on every visit; an answer says them, as allowed or as denied.
+// An answer holds for the visit and no longer: a page that the visitor loads again asks again, and so does a new visit.
+// A visit goes on when the visitor comes back to the page. The browser may have dropped the page while the visitor was in another app
+// or another tab; it then loads the page again without a word. Such a page does not ask: it says the answer again as it was.
+// The same holds for the Back button. For this the answer is kept with the tab (session storage) and nowhere else.
 function setupConsent() {
   const box = $('#consent'), sw = $('#consentAds');
   let must = true; // no answer yet in this visit
   let adsOn = false; // what the page last said about advertising
   let y0 = null; // where the page stands while the notice is up
+  // what the tab keeps. Where the browser gives no storage, nothing is kept, and every load asks.
+  const tab = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* no storage */ } return null; };
   const ads = (v) => { adsOn = v === 'granted'; if (window.gtag) window.gtag('consent', 'update', { ad_storage: v, ad_user_data: v, ad_personalization: v }); };
   // the focus goes to the title of the screen, not to a button: one press of Enter does not answer
   const toTitle = () => { const f = $(`[data-on="${box.dataset.screen}"] .consent-k`, box); if (f && document.activeElement !== f) f.focus({ preventScroll: true }); };
@@ -2654,7 +2665,7 @@ function setupConsent() {
     box.showModal();
     toTitle();
   };
-  const answer = (v) => { must = false; ads(v); box.close(); };
+  const answer = (v) => { must = false; ads(v); tab('yy-ads', v); box.close(); };
   box.addEventListener('click', (e) => {
     const b = e.target.closest ? e.target.closest('button') : null;
     if (!b || !box.contains(b)) return;
@@ -2685,7 +2696,16 @@ function setupConsent() {
     box.addEventListener('pointerdown', (e) => { down = out(e); });
     box.addEventListener('pointerup', (e) => { if (!must && down && out(e)) box.close(); down = false; });
   }
-  open();
+  // What ends a visit is said by the browser: the page is left for another page, or loaded again by the visitor (pagehide).
+  // The page that comes next in this tab finds that mark and asks. A page that was dropped left no mark: the visit goes on.
+  // A page that comes back from the memory of the browser as it was (pageshow) was not left after all.
+  const nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null, was = tab('yy-ads');
+  if ((was === 'granted' || was === 'denied') && (tab('yy-left') !== '1' || (nav && nav.type === 'back_forward'))) { must = false; ads(was); }
+  else tab('yy-ads', null);
+  tab('yy-left', null);
+  addEventListener('pagehide', () => tab('yy-left', '1'));
+  addEventListener('pageshow', (e) => { if (e.persisted) tab('yy-left', null); });
+  if (must) open();
   return open;
 }
 function setup() {

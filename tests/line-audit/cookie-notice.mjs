@@ -5,7 +5,10 @@
 //   each kind of cookie and two buttons, "allow all" and "allow selected". On a narrow screen the buttons and the switches stand one
 //   under the other; on a wide one, side by side. Every part stays inside the card, and the last button can be reached on a low screen;
 //   the switches are switches to a screen reader and turn by key and by a press; the one of the visit statistics cannot be turned off;
-//   no answer is stored, so the next visit asks again;
+//   an answer holds for the visit only: a page that the visitor loads again asks again, and so does a new visit;
+//   a page that the visitor comes back to does not ask, and says the answer again as it was: back in sight from another app or tab,
+//   loaded again after the browser dropped it while it was out of sight, and with the Back button;
+//   the answer is kept with the tab and nowhere else;
 //   visit statistics are on from the start; the advertising signals are denied until an answer allows them, and every answer says them;
 //   the setting on the last scene opens the switches as they stand;
 //   on a phone, the motion sensors are asked for by a button that answers, and by nothing else in the notice.
@@ -166,11 +169,11 @@ async function notice(browser, name, [w, h, lang, flat], again) {
         if (!(await state(page)).open) wrong.push('a switch closes the notice');
       }
 
-      // an answer closes it, is not stored, and gives the page back
+      // an answer closes it and gives the page back; it is kept with the tab, and nowhere that lasts longer
       await page.click('#consentPick');
       await page.waitForFunction(() => !document.getElementById('consent').open, null, { timeout: 5000 }).catch(() => wrong.push('the notice stays after an answer'));
-      const stored = await page.evaluate(() => { try { return localStorage.getItem('yy-consent'); } catch (e) { return null; } });
-      if (stored !== null) wrong.push(`the answer is stored (${stored})`);
+      const stored = await page.evaluate(() => { const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/consent|cookie|ads|left/i.test(k)) out.push(k); } } catch (e) { /* no storage */ } if (/consent|ads/i.test(document.cookie)) out.push('a cookie'); return out; });
+      if (stored.length) wrong.push(`the answer is kept longer than the tab (${stored.join(', ')})`);
       const free = await reach(page);
       if (!free.moves) wrong.push('the page is still held after an answer');
       if (free.control === false) wrong.push('the controls of the page cannot be reached after an answer');
@@ -334,6 +337,77 @@ async function sensors(browser, name, again) {
   finally { await ctx.close().catch(() => {}); }
   return wrong.length;
 }
+// 3. Which loads ask. An answer holds for the visit: a page that the visitor loads again asks again, and so does a new visit.
+// A page that the visitor comes back to does not ask, and it says the answer again as it was.
+// A page that the browser drops while the visitor is away hears nothing of its end. The probe makes the page deaf in that way, and then
+// the page is loaded again. That is as near as a test comes to a tab that a phone took out of its memory.
+const WAYS = ['out of sight and back', 'dropped out of sight', 'dropped out of sight, advertising off', 'dropped before an answer', 'the Back button', 'a new visit in the same tab'];
+async function visits(browser, name, way, again) {
+  const id = `${name} visits, ${way}`, wrong = [], asked = [], HOME = 'https://yeongyu.me/?lang=ko';
+  const ctx = await context(browser, 367, 608, 'ko', false);
+  try {
+    await ctx.addInitScript({ content: PROBE });
+    await asSite(ctx, asked);
+    const page = await ctx.newPage();
+    const load = async (how) => { await how(); await booted(page); await page.waitForTimeout(300); };
+    await load(() => page.goto(HOME, { waitUntil: 'load', timeout: 60000 }));
+    const said = () => page.evaluate(() => window.__signals());
+    const updates = async () => (await said()).consent.filter((c) => c[0] === 'update');
+    const is = (u, v) => !!u && AD.every((k) => u[k] === v);
+    const open = async () => (await state(page)).open;
+    const off = /advertising off/.test(way), want = off ? 'denied' : 'granted';
+    const again2 = () => page.reload({ waitUntil: 'load', timeout: 60000 });
+    // a page that goes on with its visit: no notice, and the answer said once more, as it was
+    const goesOn = async (what) => {
+      if (await open()) { wrong.push(`${what}, the notice asks again`); return; }
+      const u = await updates();
+      if (!u.length || !is(u[u.length - 1][1], want)) wrong.push(`${what}, the answer is not said again as ${want}`);
+      if (off && (await said()).consent.some((c) => AD.some((k) => c[1][k] === 'granted'))) wrong.push(`${what}, an advertising signal is allowed without consent`);
+    };
+    const asks = async (what) => {
+      if (!(await open())) wrong.push(`${what}, the notice does not ask`);
+      else if ((await screen(page)).screen !== 'first') wrong.push(`${what}, the notice does not start on its first screen`);
+      if ((await updates()).length) wrong.push(`${what}, something is said about consent before an answer`);
+    };
+    if (!(await open())) wrong.push('the first visit does not ask');
+    if (way === 'dropped before an answer') {
+      await page.evaluate(() => { window.__sight(false); window.__drop(); });
+      await load(again2);
+      await asks('loaded again after a drop, with no answer given');
+    } else {
+      if (off) { await page.click('#consentManage'); await page.waitForTimeout(200); await page.click('#consentPick'); } else await page.click('#consentAll');
+      await page.waitForTimeout(300);
+      if (await open()) wrong.push('the notice stays after an answer');
+      if (way === 'out of sight and back') {
+        const n = (await updates()).length;
+        await page.evaluate(() => window.__sight(false)); await page.waitForTimeout(400);
+        await page.evaluate(() => window.__sight(true)); await page.waitForTimeout(400);
+        if (await open()) wrong.push('back in sight, the notice asks again');
+        if ((await updates()).length !== n) wrong.push('back in sight, something is said about consent though nothing changed');
+      } else if (/^dropped/.test(way)) {
+        await page.evaluate(() => { window.__sight(false); window.__drop(); });
+        await load(again2);
+        await goesOn('loaded again after a drop');
+        // then the visitor loads the page again: that asks
+        await load(again2);
+        await asks('loaded again by the visitor');
+      } else if (way === 'the Back button') {
+        await page.goto('https://yeongyu.me/robots.txt', { waitUntil: 'load', timeout: 60000 });
+        await load(() => page.goBack({ waitUntil: 'load', timeout: 60000 }));
+        await goesOn('back with the Back button');
+      } else {
+        await load(() => page.goto(HOME + '&again=1', { waitUntil: 'load', timeout: 60000 }));
+        await asks('on a new visit in the same tab');
+      }
+    }
+    say(`${id}: ${wrong.length ? 'WRONG — ' + [...new Set(wrong)].join('; ') : 'ok'}`);
+  } catch (e) {
+    if (again && slow(e)) { say(`${id}: a load did not end in time; the run is made once more`); return SLOW; }
+    wrong.push('x'); say(`${id}: FAILED TO RUN — ${first(e)}`);
+  }
+  finally { await ctx.close().catch(() => {}); }
+  return wrong.length;
+}
 // a start of the engine in which the stage runs
 const staged = async (type, tries) => {
   for (const args of tries) {
@@ -357,6 +431,7 @@ for (const [name, type, tries] of ENGINES) {
   say(`== ${name} ${browser.version()}`);
   for (const c of CASES) bad += await twice(notice, browser, name, c);
   for (const path of PATHS) bad += await twice(signals, browser, name, path);
+  for (const way of WAYS) bad += await twice(visits, browser, name, way);
   await browser.close();
   const withStage = await staged(type, tries);
   if (!withStage) { say(`${name} sensors: the stage did not start (no WebGL here). The presses were not counted.`); bad++; continue; }

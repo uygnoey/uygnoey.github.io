@@ -7,7 +7,9 @@
 //   a step has a name for a screen reader, it shows, and the Tab key comes to it;
 //   the mark of a step is as large as was set for the screen: 10px by 3px on a phone held upright (16px for the step on stage),
 //   12px by 3px on a phone on its side (28px for the step on stage), 12px by 2px on a wide screen (28px);
-//   a finger that starts on a step can still move the page (the step does not take the touch away from the browser).
+//   a finger that starts on a step can still move the page (the step does not take the touch away from the browser);
+//   on a phone held upright the steps stand at the right edge, and the browser draws no scrollbar there: a browser on a desk draws
+//   it over the page and takes the press (the page then moves by one screen, and the step is not pressed).
 // It ends with an error when one of these is not so.
 // Usage: node rail.mjs [base url] [engine ...]   (no engine named: both)
 import { readFileSync } from 'node:fs';
@@ -80,15 +82,22 @@ async function steps(browser, engine, [w, h, lang, kind, finger], retry) {
       if (s.mark[0] < (s.current ? mc : mw) - 0.01 || s.mark[1] < mh - 0.01) wrong.push(`${n}: its mark is ${+s.mark[0].toFixed(1)}px by ${+s.mark[1].toFixed(1)}px, less than ${s.current ? mc : mw}px by ${mh}px`);
       for (const z of all) if (z.i > s.i && laps(s.box, z.box)) wrong.push(`${n} and step ${z.i + 1} are pressed in the same place`);
     }
+    if (kind === 'upright') { const sb = await page.evaluate(() => window.__scrollbar()); if (sb !== 'none') wrong.push(`the browser draws its scrollbar (${sb}) at the edge where the steps are pressed`); }
     const others = async (where) => { for (const o of await page.evaluate(() => window.__others())) for (const s of all) if (laps(s.box, o.box)) wrong.push(`on ${where}, "${o.who}" lies where step ${s.i + 1} is pressed`); };
     await others('the first scene');
 
     // each step is pressed in turn, the first one last: every press has to move the page
     for (const s of [...all.slice(1), all[0]]) {
       if (!s.to || !s.shown) continue;
+      const was = await page.evaluate(() => ({ y: Math.round(scrollY), hits: window.__hits() }));
       await press(s.x, s.y);
       const came = await page.waitForFunction((to) => window.__scene().id === to, s.to, { timeout: 4000 }).then(() => true, () => false);
-      if (!came) { wrong.push(`a press on step ${s.i + 1} ("${s.name}") did not go to ${s.to}: the scene is ${(await page.evaluate(() => window.__scene())).id || 'none'}`); continue; }
+      if (!came) {
+        // what the press did instead: whether the page heard it on a step, and where the document went
+        const is = await page.evaluate(() => ({ id: window.__scene().id, y: Math.round(scrollY), hits: window.__hits() }));
+        wrong.push(`a press on step ${s.i + 1} ("${s.name}") did not go to ${s.to}: the scene is ${is.id || 'none'} (${is.hits - was.hits} press came to a step; the document went from ${was.y} to ${is.y})`);
+        continue;
+      }
       await page.waitForTimeout(700);
       const now = await page.evaluate(() => window.__scene());
       if (now.id !== s.to) wrong.push(`after a press on step ${s.i + 1} the page did not stay on ${s.to}: it went on to ${now.id || 'none'}`);

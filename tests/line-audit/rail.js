@@ -30,4 +30,10 @@
     .map((e) => ({ who: (e.id ? '#' + e.id : '') || (e.getAttribute('aria-label') || e.textContent || e.tagName).replace(/\s+/g, ' ').trim().slice(0, 24), box: box(e) }));
   window.__scene = () => { const c = Q('.copy.on'); return { id: c ? c.dataset.id : '', y: Math.round(scrollY), cur: QA('#rail button').findIndex((b) => b.getAttribute('aria-current') === 'true'), focus: document.activeElement && document.activeElement.closest('#rail') ? QA('#rail button').indexOf(document.activeElement) : -1 }; };
   window.__asked = () => { const d = Q('#consent'); return !!(d && d.open); };
+  // how many presses came to a step, as the page hears them: a press that the browser keeps for itself is not one of them
+  let hits = 0;
+  document.addEventListener('click', (e) => { if (e.target && e.target.closest && e.target.closest('#rail button')) hits++; }, true);
+  window.__hits = () => hits;
+  // whether the browser draws its scrollbar on the page
+  window.__scrollbar = () => getComputedStyle(document.documentElement).scrollbarWidth || 'auto';
 })();

@@ -4,6 +4,7 @@
 //   seen  the first frame in which the notice is open, and what the page looked like then.
 // __state gives what a press must not change while the notice is up; __signals gives what was said to the statistics.
 // __screen gives the screen of the notice that is up, part by part; __reach says whether one of its buttons can be brought on screen.
+// __sight and __drop make the page one that the visitor has left out of sight, and one that the browser has dropped.
 (() => {
   const N = { frames: 0, boot: null, seen: null };
   window.__notice = N;
@@ -68,6 +69,18 @@
     c.scrollTop = was;
     return ok;
   };
+  // A page that the browser drops while the visitor is away hears nothing of its end. After __drop() the page is deaf in that way:
+  // it is not told that it is left. __sight(false) puts the page out of sight and tells it so, as a browser does for another app
+  // or another tab; __sight(true) brings it back. __kind says how the browser came to load this page.
+  let deaf = false;
+  for (const [to, name] of [[window, 'pagehide'], [document, 'visibilitychange']]) to.addEventListener(name, (e) => { if (deaf) e.stopImmediatePropagation(); }, true);
+  window.__drop = () => { deaf = true; };
+  window.__sight = (seen) => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (seen ? 'visible' : 'hidden') });
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => !seen });
+    document.dispatchEvent(new Event('visibilitychange', { bubbles: true }));
+  };
+  window.__kind = () => { const n = performance.getEntriesByType('navigation')[0]; return n ? n.type : ''; };
   // every word on consent that the page has said, in order, and how often it has started the statistics
   window.__signals = () => {
     const all = [...(window.dataLayer || [])].map((a) => [...a]);

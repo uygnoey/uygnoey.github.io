@@ -271,6 +271,9 @@
       if (!tc || tc.content !== end) flags.push(`tint: the theme colour is ${tc ? tc.content : 'not there'}, the scene turns to ${end}`);
       if (!sc || sc.content !== (light ? 'light' : 'dark')) flags.push(`tint: the page says it is "${sc ? sc.content : ''}", the scene is ${light ? 'light' : 'dark'}`);
       if (nums(bc).length < 3 || nums(bc).some((v, i) => Math.abs(v - e3[i]) > 1)) flags.push(`tint: the bar has the colour ${bc || 'none'}, the scene turns to ${end}`);
+      // the steps stand at the right edge on a phone: the same holds for their strip
+      const rail = Q('.rail'), rc = rail ? getComputedStyle(rail).backgroundColor : '';
+      if (rail && (nums(rc).length < 3 || nums(rc).some((v, i) => Math.abs(v - e3[i]) > 1))) flags.push(`tint: the strip of the steps has the colour ${rc || 'none'}, the scene turns to ${end}`);
       out.push({ name: 'stage:' + st.stops[k].id, lines: 1, flags, box: body, tags: b.tags });
     }
     if (to == null) { st.goTo(0); W.snap(); await frames(2); }
