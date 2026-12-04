@@ -438,7 +438,7 @@ window.track = function (name, params) { if (window.gtag) window.gtag('event', n
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){const l=document.createElement('link');l.rel='modulepreload';l.href='./assets/world.js?v=00800408db';document.head.appendChild(l)}</script>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){const l=document.createElement('link');l.rel='modulepreload';l.href='./assets/world.js?v=76f8c3f5c5';document.head.appendChild(l)}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Unbounded:wght@500..800&display=swap">
 <script>
@@ -1003,7 +1003,7 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <script>
 /* Preview only. A copy that the browser has kept is replaced by the newest one, once. */
 (function () {
-  var mine = '7fab17d';
+  var mine = 'b43de22';
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
       if (!v || !v.sha || v.sha === mine || sessionStorage.getItem('yy-preview') === v.sha) return;
@@ -1260,7 +1260,7 @@ const root = document.documentElement, clamp = (v, a, b) => Math.min(b, Math.max
 const ESC = new Map([['&', '&amp;'], ['<', '&lt;'], ['>', '&gt;'], ['"', '&quot;'], ["'", '&#39;']]);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ESC.get(c));
 const track = (n, p) => { try { if (window.track) window.track(n, p); } catch (e) { /* stats never break the page */ } };
-const MAIL = 'mail@yeongyu.me', WORLD_URL = './assets/world.js?v=00800408db';
+const MAIL = 'mail@yeongyu.me', WORLD_URL = './assets/world.js?v=76f8c3f5c5';
 
 // ?probe= turns parts of the stage off or on, to find what a device does with them: nogl (no stage at all), noshadow, low | mid | high (force a quality tier), tilt (a slow tilt without a sensor)
 const QS = new URLSearchParams(location.search), PROBE = QS.get('probe') || '';
@@ -2314,7 +2314,7 @@ async function drawLabels() {
 // The shape of a stop takes the part of the screen its words leave free. The words are measured: a long text gets a smaller shape, never a shape behind it.
 let labH = { key: '', h: 0 }, fontGen = 0, fq = 0, fw = 0, fontsArmed = false;
 function frameStage() {
-  const H = innerHeight, W = innerWidth, m = mobileQ.matches, low = !m && lowQ.matches, barH = low ? $('.bar').offsetHeight : 0, SAME = ['exp', 'work'];
+  const H = innerHeight, W = innerWidth, m = mobileQ.matches, low = !m && lowQ.matches, SAME = ['exp', 'work'];
   // On a phone the scenes of one chapter take the height of their tallest text: a title stays where it was from one scene to the next, and so does the shape.
   copies.forEach((c) => { if (c.style.minHeight) c.style.minHeight = ''; });
   // The open-source scene shows its projects one at a time in one block. The block takes the height of its tallest project:
@@ -2341,13 +2341,44 @@ function frameStage() {
   // on a wide screen the employers share one frame, so the line of time does not move up and down between them
   let expBot = 0;
   SECTIONS.forEach((s, i) => { if (s.ch === 'exp') expBot = Math.max(expBot, rects[i].bottom); });
+  // What stands on the screen besides the words: the bar, the steps and the pager. A shape keeps 8px away from each of them,
+  // and on a wide screen a little more from the bar and from the bottom: a 50th of the height.
+  const KEEP = 8, AIR = m ? KEEP : Math.max(KEEP, Math.round(H * 0.02));
+  const things = [['.bar', AIR], ['.rail', KEEP], ['.pager', KEEP]].map(([q, k]) => [$(q), k]).filter(([e]) => e && e.getClientRects().length && getComputedStyle(e).visibility === 'visible').map(([e, k]) => { const q = e.getBoundingClientRect(); return { l: q.left - k, t: q.top - k, r: q.right + k, b: q.bottom + k }; });
+  // The largest place of a given width to height in a part of the screen, among those things:
+  // every pair of left and right edges, and every gap from top to bottom between the things that stand in that strip.
+  const place = (x0, y0, x1, y1, ratio) => {
+    const O = things.filter((o) => o.r > x0 && o.l < x1 && o.b > y0 && o.t < y1), xs = [...new Set([x0, x1, ...O.flatMap((o) => [Math.min(x1, Math.max(x0, o.l)), Math.min(x1, Math.max(x0, o.r))])])].sort((a, b) => a - b);
+    let best = null;
+    for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) {
+      const a = xs[i], b = xs[j], cut = O.filter((o) => o.r > a + 0.5 && o.l < b - 0.5).sort((p, q) => p.t - q.t);
+      let y = y0;
+      for (const o of [...cut, { t: y1, b: y1 }]) {
+        const gap = Math.min(o.t, y1) - y, w = Math.min(b - a, gap * ratio);
+        if (gap > 1 && (!best || w > best.w + 0.5)) best = { w, h: w / ratio, cx: (a + b) / 2, cy: y + gap / 2 };
+        y = Math.max(y, o.b);
+      }
+    }
+    return best;
+  };
+  // the edge of the screen and the words keep a shape away a little more on a wide screen
+  const EDGE = Math.max(12, Math.round(W * 0.025)), GAP = Math.max(16, Math.round(W * 0.02)), UNDER = Math.min(26, Math.max(8, Math.round(H * 0.025)));
   STOPS.forEach((st) => {
-    const r = rects[st.sec];
+    const r = rects[st.sec], form = world.aspect(st.id);
     let box = null;
-    // A shape is 140px high at the least. Where the words leave less than that, the shape reaches under the words: there it has no names on it.
-    if (m) { const y0 = 64, y1 = Math.max(y0 + 140, r.top - H * 0.03); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, w: 0.9, h: ((y1 - y0) / H) * 0.94, bare: y1 > r.top + 0.5 }; }
-    // on a low screen the shape takes the side its words leave free, from under the bar to the bottom
-    else if (low && st.lay !== 'T') { const x0 = st.lay === 'L' ? 12 : r.right + 12, x1 = st.lay === 'L' ? r.left - 12 : W - 44, y0 = barH + 4, y1 = H - 6; box = { cx: (x0 + x1) / 2 / W, cy: (y0 + y1) / 2 / H, w: ((x1 - x0) / W) * 0.94, h: ((y1 - y0) / H) * 0.9 }; }
+    if (form) {
+      // The shape takes the largest place its words leave free on its side: over them on a phone, beside them or under them on a wide screen.
+      // On a phone a shape is 140px high at the least. Where the words leave less than that, the shape reaches under the words: there it has no names on it.
+      let x0 = EDGE, x1 = W - EDGE, y0 = 0, y1 = H - AIR, bare = false;
+      if (m) { const top = things.length ? Math.min(...things.map((o) => (o.t <= 0 ? o.b : H))) : 64; y1 = Math.max(top + 140, r.top - Math.min(H * 0.03, Math.max(6, (r.top - top) * 0.05))); bare = y1 > r.top + 0.5; }
+      else if (st.lay === 'L') x1 = r.left - GAP;
+      else if (st.lay === 'T') y0 = r.bottom + UNDER;
+      else x0 = r.right + GAP;
+      const q = x1 - x0 > 40 && y1 - y0 > 40 ? place(x0, y0, x1, y1, (bare && world.aspect(st.id, true)) || form) : null;
+      if (q) box = { cx: q.cx / W, cy: q.cy / H, w: q.w / W, h: q.h / H, fit: true, bare };
+    }
+    // A shape with no form of its own (a street, columns of beads under the columns of their text) takes a band: over the words on a phone, under them on a wide screen.
+    else if (m) { const y0 = 64, y1 = Math.max(y0 + 140, r.top - H * 0.03); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, w: 0.9, h: ((y1 - y0) / H) * 0.94, bare: y1 > r.top + 0.5 }; }
     else if (st.lay === 'T') { const y0 = (st.ch === 'exp' ? expBot : r.bottom) + (low ? 8 : 26), y1 = low ? Math.max(y0 + 72, H - 8) : Math.max(y0 + 160, H - 56); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, h: ((y1 - y0) / H) * 0.9 }; }
     world.frame(st.id, box);
   });
