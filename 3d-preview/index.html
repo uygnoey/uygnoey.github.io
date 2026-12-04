@@ -704,7 +704,7 @@ dialog[data-leaving]::backdrop{opacity:0}
 .sheet .kv dd small{display:block;margin-top:1px;font:500 12px/1.6 var(--f-mono);color:rgba(11,42,36,.66)}
 .sheet .kv dt.n{font:700 21px/1 var(--f-disp);letter-spacing:-.03em;text-transform:none;color:#0b2a24;white-space:nowrap}
 .sheet .kv dt.n small{margin-left:.3em;font:600 .6em/1 var(--f-sans);letter-spacing:0}
-.sheet .kv dt{font:500 11px/1.9 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(11,42,36,.56)}
+.sheet .kv dt{font:500 11px/1.9 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(11,42,36,.56);white-space:nowrap}
 .sheet .btn{border-color:#0b2a24;color:#0b2a24;margin:14px 8px 0 0}
 .sheet .btn:hover{background:#0b2a24;color:#f6f1e6}
 .sheet table{width:100%;margin-top:6px;border-collapse:collapse;font:500 13px/1.3 var(--f-mono)}
@@ -931,7 +931,7 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <script>
 /* Preview only. A copy that the browser has kept is replaced by the newest one, once. */
 (function () {
-  var mine = '66d2ac9';
+  var mine = '248fc92';
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
       if (!v || !v.sha || v.sha === mine || sessionStorage.getItem('yy-preview') === v.sha) return;
