@@ -15,6 +15,7 @@
 //   long      a text takes more lines than its place has room for (--lines, set in the style sheet where a place is tight)
 //   touch     the texts of two cells of one row of a table are less than 4px apart
 //   under, below   on the stage, the words of a scene start under the bar at the top, or end past the bottom of the screen
+//   lap       a line of one block stands on a line of another block: their letters overlap
 // A line that the text ends on purpose (<br>) is not counted. A colon may end a line.
 // With it, __texts gives the words that show, scene by scene: the driver holds a phone against a wide screen with it.
 (() => {
@@ -29,6 +30,8 @@
     while ((n = w.nextNode())) {
       if (n.nodeType === 1) { if (n.tagName === 'BR') { gap = true; br = true; } continue; }
       const p = n.parentElement; if (!p || !p.getClientRects().length) continue;
+      // what a closed row keeps folded is not drawn; one engine still gives it a place when it is asked
+      if (p.checkVisibility && !p.checkVisibility()) continue;
       // a dot that the page hides where its line ends is not on the line; other marks for the eye only are not read
       if (p.closest('.sr-only,script,style,noscript,svg,.sp.eol')) continue;
       const hid = p.closest('[aria-hidden="true"]'); if (hid && !hid.classList.contains('sp')) continue;
@@ -82,6 +85,16 @@
       }
       const room = roomOf(el);
       if (room && lines.length > room) flags.push(`long ${who}: ${lines.length} lines, the place has room for ${room} — "${lines[0].text.slice(0, 24)}"`);
+    }
+    // two lines of two blocks: the letters of one do not stand on the letters of the other (the middle of each line is held against the other)
+    {
+      const all = [];
+      for (const { el, lines } of blocks) for (const ln of lines) { const h = ln.b - ln.t; all.push({ el, ln, t: ln.t + h * 0.15, b: ln.b - h * 0.15 }); }
+      for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+        const a = all[i], z = all[j]; if (a.el === z.el) continue;
+        const y = Math.min(a.b, z.b) - Math.max(a.t, z.t), x = Math.min(a.ln.r, z.ln.r) - Math.max(a.ln.l, z.ln.l);
+        if (y > 1 && x > 1) flags.push(`lap ${path(a.el, root)} on ${path(z.el, root)}: "${a.ln.text.slice(0, 16)}" and "${z.ln.text.slice(0, 16)}" stand on each other by ${Math.round(y)}px`);
+      }
     }
     // a block that hides what does not fit in it: the words past its edge are lost without a sign
     for (const e of [root, ...root.querySelectorAll('*')]) {

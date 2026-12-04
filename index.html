@@ -799,7 +799,7 @@ dialog[data-leaving]::backdrop{opacity:0}
 
 @media (max-width:1100px){.stk{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* phones and narrow windows: the sculpture takes the top, the words the bottom */
-@media (max-width:760px),(max-aspect-ratio:3/4){
+@media (max-width:760px) and (max-aspect-ratio:1499/1000),(max-aspect-ratio:3/4){
   .bar{height:58px}
   .kick{letter-spacing:.1em}
   .bar{gap:10px}
@@ -869,6 +869,112 @@ dialog[data-leaving]::backdrop{opacity:0}
   .sheet.drag .sheet-bar{cursor:grabbing}
   .plist summary{grid-template-columns:1fr auto}
   .plist summary time{grid-column:1/-1}
+}
+
+/* A low, wide screen (a phone on its side). The words stand beside the shape as on a wide screen, between the bar and the bottom.
+   Their sizes follow the height: --u is one hundredth of the small height of the screen, the height that is left when the browser shows its bars.
+   Nothing is hidden here: a scene says the same words as on every other screen. */
+@media (max-height:500px) and (min-aspect-ratio:3/2){
+  :root{--u:1vh;--lx:max(24px,env(safe-area-inset-left));--rx:calc(max(8px,env(safe-area-inset-right)) + 46px)}
+  @supports (height:1svh){:root{--u:1svh}}
+  .bar{height:48px;gap:10px;padding-inline:var(--lx) max(16px,env(safe-area-inset-right))}
+  .mark span{display:none}
+  .bar-mid{position:static;transform:none;margin-right:auto;gap:7px;font-size:10.5px;letter-spacing:.1em;white-space:nowrap}
+  .lang button{height:34px}
+  .idx-btn{padding:0 11px}
+  .idx-btn span,.tilt-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .tilt-btn{padding:0 13px}
+  .pager{display:none}
+  .rail{right:max(8px,env(safe-area-inset-right))}
+  .rail button{height:clamp(17px,calc(var(--u)*5.6),26px)}
+  .flash{top:54px}
+  .copy{left:var(--lx);top:48px;bottom:max(6px,env(safe-area-inset-bottom));width:min(50vw,540px);gap:clamp(6px,calc(var(--u)*2.3),10px)}
+  .step[data-lay="L"] .copy{left:auto;right:var(--rx)}
+  .step[data-lay="T"] .copy{top:54px;bottom:auto;width:min(62vw,820px)}
+  .step[data-ch="exp"] .copy,.step[data-ch="arc"] .copy{right:var(--rx);width:auto;grid-template-columns:minmax(0,6fr) minmax(0,8fr);column-gap:20px;row-gap:clamp(4px,calc(var(--u)*1.6),7px)}
+  .copy[data-id="flow"]{left:var(--lx);right:var(--rx);width:auto!important}
+  /* the stack: its six fields in three columns on the left, the shape on the right */
+  html:not(.flat) .step[data-lay="T"] .copy[data-id="stack"]{top:48px;bottom:max(6px,env(safe-area-inset-bottom));margin-block:auto;width:min(66vw,600px)!important}
+  .copy::before{inset:-6vh -4vw -6vh -6vw}
+  .step[data-lay="T"] .copy::before{inset:-4vh -3vw -3vh -6vw}
+  .side{gap:clamp(5px,calc(var(--u)*1.9),8px);padding-top:2px}
+  .step[data-ch="exp"] .h-l,.step[data-ch="arc"] .h-l{font-size:clamp(20px,calc(var(--u)*6.5),28px)}
+  /* all the projects: the button stands under the title, the filters take the wide column */
+  .step[data-ch="arc"] .copy{grid-template-columns:minmax(0,5fr) minmax(0,9fr);grid-template-rows:auto auto auto auto}
+  .step[data-ch="arc"] .side{display:contents}
+  .step[data-ch="arc"] .filters{grid-column:2;grid-row:2/span 2;max-width:none}
+  .step[data-ch="arc"] .hint{grid-column:2;grid-row:4}
+  .step[data-ch="arc"] .more{grid-column:1;grid-row:4;align-self:start;justify-self:start}
+  .kick{gap:5px 18px;font-size:10.5px;letter-spacing:.1em}
+  .kick i,.kick .dot{margin-right:-9px}
+  .kick em{margin-left:-9px;padding-left:8px}
+  .kick.then{margin-top:-2px}
+  .h-xl{font-size:clamp(44px,calc(var(--u)*18),84px)}
+  html.en .h-xl{font-size:clamp(36px,calc(var(--u)*14),62px)}
+  .h-l{font-size:clamp(21px,calc(var(--u)*7.4),32px)}
+  .h-l small{margin-top:5px;font-size:11px}
+  .h-m{font-size:clamp(17px,calc(var(--u)*5.5),24px)}
+  .role{font-size:10.5px}
+  .lede{font-size:clamp(12px,calc(var(--u)*3.6),14px);line-height:1.5}
+  .step[data-ch="work"] .lede,.step[data-ch="lab"] .lede{--lines:2}
+  .meta{gap:3px 9px;font-size:11.5px;line-height:1.4}
+  .place{padding:4px 9px 4px 8px;font-size:10.5px}
+  .chips{gap:5px}
+  .chips li{padding:5px 9px;font-size:10.5px}
+  .more,.btn{height:clamp(32px,calc(var(--u)*10),38px);padding:0 14px;font-size:12.5px}
+  .acts{gap:6px}
+  .day{margin-top:0;gap:12px}
+  .day-n{font-size:clamp(26px,calc(var(--u)*9.4),40px)}
+  .day-c{padding-bottom:2px;font-size:10.5px;line-height:1.5}
+  .cue{font-size:9.5px}
+  .cue i{height:12px}
+  .nums{gap:6px 24px}
+  .nums b{font-size:clamp(21px,calc(var(--u)*7),30px)}
+  .nums span{margin-top:5px;font-size:9.5px}
+  .tiles{gap:7px}
+  .tiles li{padding:clamp(6px,calc(var(--u)*2.3),9px) 11px clamp(5px,calc(var(--u)*2),8px);border-radius:12px}
+  .tiles b{font-size:clamp(17px,calc(var(--u)*5.6),24px)}
+  .tiles span{margin-top:clamp(3px,calc(var(--u)*1.2),5px);font-size:11px;line-height:1.35}
+  .swap{gap:9px;font-size:clamp(22px,calc(var(--u)*7.6),32px)}
+  .ptab{font-size:11px}
+  .ptab th{padding-bottom:5px;font-size:9.5px}
+  .ptab td{padding-block:clamp(2px,calc(var(--u)*.95),4px)}
+  .note{font-size:11px;line-height:1.4}
+  .ways li{gap:10px;padding:clamp(3px,calc(var(--u)*1.4),6px) 0;font-size:clamp(12.5px,calc(var(--u)*3.6),14.5px)}
+  .fig{gap:4px;padding-left:12px}
+  .fig .big{column-gap:8px;font-size:clamp(28px,calc(var(--u)*9.4),40px)}
+  .fig .big small{font-size:12px}
+  .fig .line{font-size:clamp(15.5px,calc(var(--u)*4.8),20px)}
+  .fig span{font-size:11.5px;line-height:1.4}
+  .dots{gap:2px}
+  .dots button{height:30px}
+  .dots .arr{width:32px;height:32px}
+  .filters{gap:5px}
+  .filters button{height:28px;padding:0 10px;font-size:11.5px}
+  .hint{min-height:0;font-size:12px;line-height:1.45}
+  .stages{gap:0 14px}
+  .stages li{gap:4px;padding-top:8px}
+  .stages b{font-size:clamp(14px,calc(var(--u)*4.4),17px)}
+  .stages span{font-size:11.5px;line-height:1.35}
+  .stk{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,calc(var(--u)*2),8px) 14px}
+  .stk h3{margin-bottom:3px;font-size:9.5px}
+  .stk p{font-size:10.5px;line-height:1.34}
+  .copy[data-id="stack"] .h-m{font-size:clamp(15px,calc(var(--u)*4.6),18px)}
+  .mail{font-size:clamp(24px,calc(var(--u)*8.6),40px)}
+  .foot{font-size:10.5px;line-height:1.6}
+  /* a very low screen (a small phone on its side while the browser shows its bars): the bar and the gaps give their room to the words */
+  @media (max-height:340px){
+    .bar{height:42px}
+    .copy{top:42px;bottom:max(4px,env(safe-area-inset-bottom));gap:4px}
+    .tiles{gap:5px}
+    .kick.then{margin-top:0}
+    .role{margin-top:0}
+    .stk p{font-size:10px;line-height:1.3}
+    .step[data-lay="T"] .copy{top:46px}
+    html:not(.flat) .step[data-lay="T"] .copy[data-id="stack"]{top:42px;bottom:max(4px,env(safe-area-inset-bottom))}
+    .dots button{height:26px}
+    .dots .arr{width:28px;height:28px}
+  }
 }
 
 /* without the stage: the same words as an ordinary page */
@@ -2163,7 +2269,9 @@ function goTo(k) {
 }
 
 /* ---------- the stage ---------- */
-const mobileQ = matchMedia('(max-width:760px),(max-aspect-ratio:3/4)');
+const mobileQ = matchMedia('(max-width:760px) and (max-aspect-ratio:1499/1000),(max-aspect-ratio:3/4)');
+// a low, wide screen (a phone on its side): the words beside the shape, sizes by the height
+const lowQ = matchMedia('(max-height:500px) and (min-aspect-ratio:3/2)');
 const tierOf = () => {
   if (/^(low|mid|high)$/.test(PROBE)) return PROBE;
   const mem = navigator.deviceMemory || 8, cores = navigator.hardwareConcurrency || 8;
@@ -2200,7 +2308,7 @@ async function drawLabels() {
 // The shape of a stop takes the part of the screen its words leave free. The words are measured: a long text gets a smaller shape, never a shape behind it.
 let labH = { key: '', h: 0 }, fontGen = 0, fq = 0, fw = 0, fontsArmed = false;
 function frameStage() {
-  const H = innerHeight, m = mobileQ.matches, SAME = ['exp', 'work'];
+  const H = innerHeight, W = innerWidth, m = mobileQ.matches, low = !m && lowQ.matches, barH = low ? $('.bar').offsetHeight : 0, SAME = ['exp', 'work'];
   // On a phone the scenes of one chapter take the height of their tallest text: a title stays where it was from one scene to the next, and so does the shape.
   copies.forEach((c) => { if (c.style.minHeight) c.style.minHeight = ''; });
   // The open-source scene shows its projects one at a time in one block. The block takes the height of its tallest project:
@@ -2209,7 +2317,7 @@ function frameStage() {
   {
     const c = copies[SECTIONS.findIndex((s) => s.id === 'lab')];
     if (c) {
-      const key = [innerWidth, lang, fontGen, GH ? 1 : 0].join('|');
+      const key = [innerWidth, low ? H : 0, lang, fontGen, GH ? 1 : 0].join('|');
       if (labH.key !== key) {
         const probe = c.cloneNode(false), keep = labSel; let hi = 0;
         probe.style.minHeight = '0'; probe.style.visibility = 'hidden'; probe.style.pointerEvents = 'none'; c.after(probe);
@@ -2231,7 +2339,9 @@ function frameStage() {
     const r = rects[st.sec];
     let box = null;
     if (m) { const y0 = 64, y1 = Math.max(y0 + 140, r.top - H * 0.03); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, w: 0.9, h: ((y1 - y0) / H) * 0.94 }; }
-    else if (st.lay === 'T') { const y0 = (st.ch === 'exp' ? expBot : r.bottom) + 26, y1 = Math.max(y0 + 160, H - 56); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, h: ((y1 - y0) / H) * 0.9 }; }
+    // on a low screen the shape takes the side its words leave free, from under the bar to the bottom
+    else if (low && (st.lay !== 'T' || st.id === 'stack')) { const x0 = st.lay === 'L' ? 12 : r.right + 12, x1 = st.lay === 'L' ? r.left - 12 : W - 44, y0 = barH + 4, y1 = H - 6; box = { cx: (x0 + x1) / 2 / W, cy: (y0 + y1) / 2 / H, w: ((x1 - x0) / W) * 0.94, h: ((y1 - y0) / H) * 0.9 }; }
+    else if (st.lay === 'T') { const y0 = (st.ch === 'exp' ? expBot : r.bottom) + (low ? 8 : 26), y1 = low ? Math.max(y0 + 72, H - 8) : Math.max(y0 + 160, H - 56); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, h: ((y1 - y0) / H) * 0.9 }; }
     world.frame(st.id, box);
   });
 }
@@ -2564,8 +2674,9 @@ function setup() {
   const openConsent = setupConsent();
   addEventListener('scroll', onScroll, { passive: true });
   let rz = 0;
-  let rzW = innerWidth;
-  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const wide = innerWidth !== rzW; rzW = innerWidth; if (world) { if (world.relayout(mobileQ.matches, stkPer())) { drawLabels(); applySel(); } else world.resize(); } if (wide) fit(); measure(); alignCols(); sync(); if (wide) eol(); }, 120); });
+  let rzW = innerWidth, rzLow = lowQ.matches;
+  // the lines are made again when the width changes, and when a screen becomes low or stops being low: its sizes follow the height then
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const wide = innerWidth !== rzW || lowQ.matches !== rzLow; rzW = innerWidth; rzLow = lowQ.matches; if (world) { if (world.relayout(mobileQ.matches, stkPer())) { drawLabels(); applySel(); } else world.resize(); } if (wide) fit(); measure(); alignCols(); sync(); if (wide) eol(); }, 120); });
   addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; }, { passive: true });
   // The pointer always turns the view a little, also over the words. It picks a part of the stage only where nothing of the page is under it.
   addEventListener('pointermove', (e) => {

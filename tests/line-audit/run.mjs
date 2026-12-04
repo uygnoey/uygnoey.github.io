@@ -1,4 +1,4 @@
-// Runs the line audit (audit.js) in WebKit and in Chromium: seven widths, two languages, and the flat page;
+// Runs the line audit (audit.js) in WebKit and in Chromium: eleven screens (four of them a phone on its side), two languages, and the flat page;
 // and, at three widths, the page as it will be on the day the next employer is joined.
 // Then it holds every width against the wide screen: the words that show in a scene are the same at every width.
 // It ends with an error when one line breaks where it must not, when words are cut or differ, when the page throws,
@@ -10,6 +10,7 @@ import { chromium, webkit } from 'playwright';
 const base = (process.argv[2] || 'http://127.0.0.1:4173/').replace(/\/?$/, '/');
 const AUDIT = readFileSync(new URL('./audit.js', import.meta.url), 'utf8');
 const SIZES = [[320, 568], [367, 608], [390, 844], [820, 1180], [1024, 768], [1440, 900], [1600, 1000]];
+const SIDE = [[667, 375], [740, 360], [844, 390], [932, 430]]; // a phone on its side: a low, wide screen
 const FLAT = [[367, 608], [1440, 900]]; // the page without the stage, as shown with reduced motion
 const LANGS = ['ko', 'en'];
 const PARTS = ['scenes', 'sheets', 'list', 'index'];
@@ -24,7 +25,7 @@ const ENGINES = [
 ];
 
 async function open(browser, [w, h], lang, flat, at) {
-  const phone = w < 700;
+  const phone = w < 700 || h < 500;
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: phone ? 2 : 1, isMobile: phone, hasTouch: phone, reducedMotion: flat ? 'reduce' : 'no-preference', locale: lang === 'ko' ? 'ko-KR' : 'en-US' });
   await ctx.addInitScript({ content: AUDIT });
   const page = await ctx.newPage(), errs = [];
@@ -56,7 +57,7 @@ for (const [name, type, tries] of ENGINES.filter((e) => !only.length || only.inc
   }
   if (!browser) { say(`${name}: the stage did not start (no WebGL here). The 3D page was not read.`); fatal++; continue; }
   say(`== ${name} ${browser.version()}`);
-  const jobs = [...SIZES.flatMap((s) => LANGS.map((l) => [s, l, false, ''])), ...FLAT.flatMap((s) => LANGS.map((l) => [s, l, true, ''])), ...LATER_SIZES.flatMap((s) => LANGS.map((l) => [s, l, false, LATER]))];
+  const jobs = [...[...SIZES, ...SIDE].flatMap((s) => LANGS.map((l) => [s, l, false, ''])), ...FLAT.flatMap((s) => LANGS.map((l) => [s, l, true, ''])), ...LATER_SIZES.flatMap((s) => LANGS.map((l) => [s, l, false, LATER]))];
   const texts = {}; // language → size → scene → the words that show
   for (const [size, lang, flat, at] of jobs) {
     const id = `${name} ${size[0]}x${size[1]} ${lang}${flat ? ' flat' : ''}${at ? ' on ' + at : ''}`;
