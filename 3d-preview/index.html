@@ -540,6 +540,9 @@ html:not(.js) .boot,html.flat .boot{display:none}
 .pager button:disabled{opacity:.3;pointer-events:none}
 .tip{position:fixed;z-index:8;left:0;top:0;max-width:min(80vw,440px);padding:9px 13px;border-radius:12px;background:var(--ink);color:var(--bg);font:600 12.5px/1.35 var(--f-sans);pointer-events:none;opacity:0;transition:opacity .15s;will-change:transform}
 .tip.on{opacity:1}
+.flash{position:fixed;z-index:9;right:max(14px,env(safe-area-inset-right));top:66px;max-width:min(320px,calc(100vw - 28px));padding:11px 14px;border-radius:14px;background:var(--ink);color:var(--bg);font:500 13px/1.5 var(--f-sans);box-shadow:0 12px 34px rgba(3,18,14,.3);pointer-events:none;opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s}
+.flash.on{opacity:1;transform:none}
+.flash[hidden]{display:none}
 
 /* steps and copy */
 .step{position:relative;min-height:86vh;min-height:86svh}
@@ -552,6 +555,8 @@ html:not(.js) .boot,html.flat .boot{display:none}
 .snap{position:absolute;left:0;width:1px;height:2px;margin-top:-1px;pointer-events:none}
 /* Under a finger the page moves one scene at a time: a flick stops at the next scene and does not run past it. */
 @media (pointer:coarse){
+  /* iOS makes a click only where something can be pressed: this makes a press on the stage a click */
+  #main{cursor:pointer;-webkit-tap-highlight-color:transparent}
   html.stage-on{scroll-snap-type:y mandatory}
   html.stage-on .snap{scroll-snap-align:center;scroll-snap-stop:always}
 }
@@ -1076,6 +1081,7 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <main id="main"></main>
 <div class="pager"><span id="pageNo" aria-hidden="true"></span><button type="button" id="prev">↑</button><button type="button" id="next">↓</button></div>
 <div class="tip" id="tip" aria-hidden="true"></div>
+<div class="flash" id="hint" role="status" hidden></div>
 <dialog class="sheet" id="sheet" closedby="any" aria-labelledby="sheetTitle"><div class="sheet-bar"><span id="sheetK"></span><button class="x" type="button" data-close>×</button></div><div class="sheet-in" id="sheetIn"></div></dialog>
 <dialog class="index" id="index" closedby="any" aria-labelledby="indexTitle"><h1 class="sr-only" id="indexTitle">Index</h1><button class="x" type="button" data-close>×</button><ol id="indexList"></ol></dialog>
 <div class="consent" id="consent" hidden><span class="consent-k">Cookies</span><p id="consentMsg"></p><div class="consent-a"><button type="button" id="consentNo"></button><button type="button" class="ok" id="consentOk"></button></div></div>
@@ -1571,7 +1577,7 @@ const DATA = {
 // words that only this layout needs
 const X = {
   ko: {
-    'x.name': '양연규', 'x.day1': '개월 · 2016.12부터', 'x.day2': '한 덩어리로 흘러 왔습니다.', 'x.cue': '아래로', 'x.more': '자세히', 'x.close': '닫기', 'x.prev': '이전 장면', 'x.next': '다음 장면', 'x.index': '목차', 'x.tilt': '센서', 'pl.lab': '실험실', 'pl.bank': '거래소', 'pl.air': '방송국', 'pl.shop': '장터', 'pl.desk': '창구', 'x.exp.hint': '물방울 하나가 회사 한 곳입니다. 길이가 다닌 기간입니다. 그 위에 선 것이 그 회사의 공간입니다.',
+    'x.name': '양연규', 'x.day1': '개월 · 2016.12부터', 'x.day2': '한 덩어리로 흘러 왔습니다.', 'x.cue': '아래로', 'x.more': '자세히', 'x.close': '닫기', 'x.prev': '이전 장면', 'x.next': '다음 장면', 'x.index': '목차', 'x.tilt': '센서', 'x.tilt.no': '브라우저가 센서 거부를 기억하고 있습니다. 브라우저를 완전히 종료하고 다시 열면 다시 묻습니다.', 'pl.lab': '실험실', 'pl.bank': '거래소', 'pl.air': '방송국', 'pl.shop': '장터', 'pl.desk': '창구', 'x.exp.hint': '물방울 하나가 회사 한 곳입니다. 길이가 다닌 기간입니다. 그 위에 선 것이 그 회사의 공간입니다.',
     'ch.intro': '시작', 'ch.about': '소개', 'ch.exp': '경력', 'ch.now': '최근 작업', 'ch.work': '대표 프로젝트', 'ch.lab': '오픈소스', 'ch.arc': '전체 프로젝트', 'ch.stack': '기술 스택', 'ch.contact': '연락처',
     'x.exp.more': '프로젝트 %n개', 'x.exp.one': '프로젝트 1개', 'x.exp.next': '예정', 'x.lead.next': '2027년부터 <em>FDE · AX</em>.', 'x.lead.now': '지금은 <em>FDE · AX</em>.', 'x.exp.from': '%s 합류 예정', 'x.about.next': '2027년 1월부터 BioNexus에서 FDE · AX를 맡습니다.', 'x.about.now': '지금은 BioNexus에서 FDE · AX를 맡고 있습니다.', 'x.flow.k': '데이터 흐름', 'x.zero.h': '불일치 <em>0</em>. 노출 <em>0</em>.',
     'x.arc.h': '프로젝트 <em>%n</em>개.<br>%a — %b.', 'x.arc.hint': '긴 물방울 하나가 프로젝트 하나입니다. 길이가 기간입니다. 주황색은 PL로 이끈 프로젝트입니다.', 'x.arc.list': '전체 목록', 'x.arc.n': '%n개', 'x.arc.etc': '그 외',
@@ -1579,7 +1585,7 @@ const X = {
     'x.dom': ['방송', '광고', '이커머스', '금융', '바이오', '임상 데이터'], 'x.lock.k': '외부 서버 접속률', 'x.lock.cap': 'FTP 접속 방식 제거 · 납품 방식 문의 월 10건 → 2건', 'x.loop': '개발 루프', 'x.cmp.a': '원본 데이터',
   },
   en: {
-    'x.name': 'Yeongyu<br>Yang', 'x.day1': 'months since 2016.12', 'x.day2': 'One body, still flowing.', 'x.cue': 'Scroll', 'x.more': 'Details', 'x.close': 'Close', 'x.prev': 'Previous scene', 'x.next': 'Next scene', 'x.index': 'Index', 'x.tilt': 'Sensors', 'pl.lab': 'Lab', 'pl.bank': 'Exchange', 'pl.air': 'Station', 'pl.shop': 'Market', 'pl.desk': 'Front desk', 'x.exp.hint': 'One drop is one employer. Its length is the length of the stay. What stands on it is the place of that employer.',
+    'x.name': 'Yeongyu<br>Yang', 'x.day1': 'months since 2016.12', 'x.day2': 'One body, still flowing.', 'x.cue': 'Scroll', 'x.more': 'Details', 'x.close': 'Close', 'x.prev': 'Previous scene', 'x.next': 'Next scene', 'x.index': 'Index', 'x.tilt': 'Sensors', 'x.tilt.no': 'The browser remembers that the sensors were refused. Close the browser completely and open it again: it asks again.', 'pl.lab': 'Lab', 'pl.bank': 'Exchange', 'pl.air': 'Station', 'pl.shop': 'Market', 'pl.desk': 'Front desk', 'x.exp.hint': 'One drop is one employer. Its length is the length of the stay. What stands on it is the place of that employer.',
     'ch.intro': 'Intro', 'ch.about': 'About', 'ch.exp': 'Career', 'ch.now': 'Recent work', 'ch.work': 'Selected work', 'ch.lab': 'Open source', 'ch.arc': 'All projects', 'ch.stack': 'Stack', 'ch.contact': 'Contact',
     'x.exp.more': '%n projects', 'x.exp.one': '1 project', 'x.exp.next': 'Upcoming', 'x.lead.next': 'From 2027 — <em>FDE · AX</em>.', 'x.lead.now': 'Now — <em>FDE · AX</em>.', 'x.exp.from': 'Joining %s', 'x.about.next': 'From January 2027 I join BioNexus in an FDE · AX role.', 'x.about.now': 'Today I work at BioNexus in an FDE · AX role.', 'x.flow.k': 'Data flow', 'x.zero.h': '<em>Zero</em> mismatches. <em>Zero</em> exposures.',
     'x.arc.h': '<em>%n</em> projects.<br>%a — %b.', 'x.arc.hint': 'One long drop is one project. Its length is its duration. Orange marks the ones led as PL.', 'x.arc.list': 'Full list', 'x.arc.n': '%n', 'x.arc.etc': 'Other',
@@ -1995,7 +2001,7 @@ async function stage() {
 }
 
 /* ---------- the device as a handle: tilt it and the liquid leans; shake it or turn it and the liquid is thrown ---------- */
-let tiltWant = false, tiltLive = false, restB = null, restG = null, pressAsk = null;
+let tiltWant = false, tiltLive = false, restB = null, restG = null, pressAsk = null, asking = false, hintT = 0;
 const paintTilt = () => tiltBtn.setAttribute('aria-pressed', String(tiltWant && tiltLive));
 const turned = () => (screen.orientation && screen.orientation.angle) || 0;
 function onTilt(e) {
@@ -2052,11 +2058,21 @@ function askAtPress(on) {
   if (!on) return;
   pressAsk = (e) => {
     const el = e.target;
-    if (tiltWant || !world || (navigator.userActivation && !navigator.userActivation.isActive) || (el && el.closest && el.closest('#tiltBtn,a[href]:not([data-go])'))) return;
-    tiltOn().then((r) => { if (r !== false) { tiltBtn.classList.add('used'); askAtPress(false); } });
+    // One press is two events here: the end of the touch, then the click. While a question is open, the second one does not ask again.
+    if (asking || tiltWant || !world || (navigator.userActivation && !navigator.userActivation.isActive) || (el && el.closest && el.closest('#tiltBtn,a[href]:not([data-go])'))) return;
+    asking = true;
+    tiltOn().then((r) => { asking = false; if (r !== false) { tiltBtn.classList.add('used'); askAtPress(false); } });
   };
   addEventListener('touchend', pressAsk, { passive: true });
   addEventListener('click', pressAsk, { passive: true });
+}
+// a short notice under the top bar
+function say(text, ms = 9000) {
+  const el = $('#hint');
+  el.textContent = text; el.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
+  clearTimeout(hintT);
+  hintT = setTimeout(() => { el.classList.remove('on'); setTimeout(() => { if (!el.classList.contains('on')) el.hidden = true; }, 320); }, ms);
 }
 function tiltOff() {
   removeEventListener('deviceorientation', onTilt); removeEventListener('devicemotion', onMotion);
@@ -2170,7 +2186,7 @@ function setup() {
     else if (el.id === 'copyMail') copyMail();
     else if (el.id === 'cookieSettings') openConsent();
     else if (el.id === 'idxBtn') indexDlg.showModal();
-    else if (el.id === 'tiltBtn') { tiltBtn.classList.add('used'); askAtPress(false); if (tiltWant) tiltOff(); else tiltOn(); }
+    else if (el.id === 'tiltBtn') { tiltBtn.classList.add('used'); askAtPress(false); if (tiltWant) tiltOff(); else { const t0 = performance.now(); tiltOn().then((r) => { if (r === 'denied' && performance.now() - t0 < 500) say(t('x.tilt.no')); }); } }
     else if (el.id === 'prev') goTo(active - 1);
     else if (el.id === 'next') goTo(active + 1);
   });
