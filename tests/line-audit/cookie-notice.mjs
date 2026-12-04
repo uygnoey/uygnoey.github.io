@@ -24,8 +24,14 @@ const context = (browser, w, h, lang, flat) => {
 };
 const booted = async (page) => { await page.waitForFunction(() => window.__notice && window.__notice.boot !== null, null, { timeout: 30000 }); await page.waitForTimeout(400); };
 const state = (page) => page.evaluate(() => window.__state());
-// whether the page behind can be reached: the scroll of the page, and the focus on a control of its bar
-const reach = (page) => page.evaluate(() => { const b = document.querySelector('#idxBtn'); if (b) b.focus(); return { lock: getComputedStyle(document.documentElement).overflowY, control: b ? document.activeElement === b : null }; });
+// whether the page behind can be reached: a scroll of the page that no finger, wheel or key makes (the scrollbar, a search), and the focus on a control of its bar
+const reach = (page) => page.evaluate(async () => {
+  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const b = document.querySelector('#idxBtn'); if (b) b.focus();
+  const y = Math.round(scrollY); scrollTo(0, y + 300); await frames();
+  const moves = Math.round(scrollY) !== y; scrollTo(0, y); await frames();
+  return { moves, control: b ? document.activeElement === b : null };
+});
 
 // 1. The notice itself, at four settings.
 async function notice(browser, name, [w, h, lang, flat]) {
@@ -71,7 +77,7 @@ async function notice(browser, name, [w, h, lang, flat]) {
       if (!held.open) wrong.push('a key or a press outside closes the notice before an answer');
       if (held.y !== before.y) wrong.push(`the page behind the notice scrolls (${before.y} -> ${held.y})`);
       if (held.on !== before.on) wrong.push(`the scene behind the notice changes (${before.on} -> ${held.on})`);
-      if (shut.lock !== 'hidden') wrong.push(`the scroll of the page is not held (${shut.lock})`);
+      if (shut.moves) wrong.push('the page behind the notice can be scrolled without a finger, a wheel or a key');
       if (shut.control) wrong.push('a control behind the notice takes the focus');
 
       // an answer closes it, is not stored, and gives the page back
@@ -80,7 +86,7 @@ async function notice(browser, name, [w, h, lang, flat]) {
       const stored = await page.evaluate(() => { try { return localStorage.getItem('yy-consent'); } catch (e) { return null; } });
       if (stored !== null) wrong.push(`the answer is stored (${stored})`);
       const free = await reach(page);
-      if (free.lock === 'hidden') wrong.push('the scroll of the page is still held after an answer');
+      if (!free.moves) wrong.push('the page is still held after an answer');
       if (free.control === false) wrong.push('the controls of the page cannot be reached after an answer');
       if (!flat) {
         await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); });

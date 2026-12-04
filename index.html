@@ -776,8 +776,6 @@ dialog[data-leaving]::backdrop{opacity:0}
 .consent>*{min-width:0}
 .consent::backdrop{background:rgba(4,22,18,.6);backdrop-filter:none;-webkit-backdrop-filter:none;transition:none}
 .consent-k:focus{outline:none}
-/* the page behind the notice does not scroll; the room of the scrollbar stays, so nothing moves sideways when the notice goes */
-html.ask{overflow:hidden;scrollbar-gutter:stable}
 .consent p{font:450 13.5px/1.6 var(--f-sans)}
 .consent-k{font:500 10.5px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(11,42,36,.56)}
 .consent-a{display:flex;gap:8px;justify-content:flex-end}
@@ -1191,7 +1189,7 @@ const STR = {
     'lab.intro': 'GitHub에서 직접 만들고 기여한 것들.',
     'arc.all': '전체', 'arc.contrib': '참여 · 기여도', 'arc.tasks': '주요 업무', 'arc.results': '성과', 'arc.tech': '사용 기술', 'arc.tools': '사용 도구',
     'stack.r': '기술 스택',
-    'contact.r': '연락처', 'contact.copy': '메일 주소 복사', 'contact.copied': '복사했습니다 ✓', 'contact.notion': 'Notion 경력기술서', 'cookie.msg': '익명 집계 통계는 필수예요.<br><span class="nw">광고 쿠키는 거절할 수 있고,</span> <span class="nw">확인을 누를 때만 써요.</span>', 'cookie.ok': '확인', 'cookie.no': '필수 외 거절', 'cookie.settings': '쿠키 설정',
+    'contact.r': '연락처', 'contact.copy': '메일 주소 복사', 'contact.copied': '복사했습니다 ✓', 'contact.notion': 'Notion 경력기술서', 'cookie.msg': '방문 통계는 필수예요.<br><span class="nw">광고 쿠키는 거절할 수 있고,</span> <span class="nw">확인을 누를 때만 써요.</span>', 'cookie.ok': '확인', 'cookie.no': '필수 외 거절', 'cookie.settings': '쿠키 설정',
     'ld.profile': 'profile ....... 양연규 · Full-Stack Engineer',
     'pet.pill1': '세션 <b class="g">42%</b> · 주간 <b class="g">17%</b> · Fable <b class="g">12%</b>',
     'pet.pill2': '리셋 세션 3시간 42분 후 · 주간 2일 3시간 후',
@@ -1233,7 +1231,7 @@ const STR = {
     'lab.intro': 'Things I built and contributed on GitHub.',
     'arc.all': 'All', 'arc.contrib': 'Role · Contribution', 'arc.tasks': 'Key work', 'arc.results': 'Results', 'arc.tech': 'Tech', 'arc.tools': 'Tools',
     'stack.r': 'Tech stack',
-    'contact.r': 'Contact', 'contact.copy': 'Copy email', 'contact.copied': 'Copied ✓', 'contact.notion': 'Notion career doc', 'cookie.msg': 'Anonymous\u00a0aggregate\u00a0statistics are\u00a0required.<br>You can decline advertising\u00a0cookies.<br>They are used only if you press\u00a0OK.', 'cookie.ok': 'OK', 'cookie.no': 'Required only', 'cookie.settings': 'Cookie settings',
+    'contact.r': 'Contact', 'contact.copy': 'Copy email', 'contact.copied': 'Copied ✓', 'contact.notion': 'Notion career doc', 'cookie.msg': 'Visit statistics are\u00a0required.<br>You can decline advertising\u00a0cookies.<br>They are used only if you press\u00a0OK.', 'cookie.ok': 'OK', 'cookie.no': 'Required only', 'cookie.settings': 'Cookie settings',
     'ld.profile': 'profile ....... Yeongyu Yang · Full-Stack Engineer',
     'pet.pill1': 'Session <b class="g">42%</b> · Weekly <b class="g">17%</b> · Fable <b class="g">12%</b>',
     'pet.pill2': 'reset Session in 3h 42m · Weekly in 2d 3h',
@@ -2479,12 +2477,13 @@ function focusScene() { const c = isFlat() || active < 0 ? main : copies[STOPS[a
 function setupConsent() {
   const box = $('#consent');
   let must = true; // no answer yet in this visit
+  let y0 = null; // where the page stands while the notice is up
   const ads = (v) => { if (window.gtag) window.gtag('consent', 'update', { ad_storage: v, ad_user_data: v, ad_personalization: v }); };
   const open = () => {
     if (box.open) return;
     // with an answer the notice is a setting like any other: Esc or a press outside closes it and keeps the answer
     box.setAttribute('closedby', must ? 'none' : 'any');
-    root.classList.add('ask');
+    if (y0 !== null) y0 = scrollY;
     box.showModal();
     // the focus goes to the label, not to a button: one press of Enter does not answer
     const f = $('[autofocus]', box); if (f && document.activeElement !== f) f.focus({ preventScroll: true });
@@ -2494,9 +2493,14 @@ function setupConsent() {
   $('#consentNo').addEventListener('click', () => answer('denied'));
   box.addEventListener('cancel', (e) => { if (must) e.preventDefault(); });
   // a browser that closes it all the same (Esc, when the page has had no press yet) gets it back: there is no answer
-  box.addEventListener('close', () => { if (must) open.again(); else root.classList.remove('ask'); });
+  box.addEventListener('close', () => { if (must) open.again(); });
   open.again = () => { box.showModal(); const f = $('[autofocus]', box); if (f) f.focus({ preventScroll: true }); };
-  // the page behind does not move under the notice: not by wheel, not by finger, not by key
+  // The page behind does not move under the notice: not by wheel, not by finger, not by key. Its scrollbar stays, so nothing moves
+  // sideways when the notice goes; what moves the page all the same (the scrollbar, a search) is taken back at once.
+  // A page that is opened again first goes back to where it was: its place is noted when it has loaded.
+  addEventListener('scroll', () => { if (box.open && y0 !== null && scrollY !== y0) scrollTo(0, y0); }, { passive: true });
+  const place = () => { y0 = scrollY; };
+  if (document.readyState === 'complete') place(); else addEventListener('load', () => setTimeout(place, 0), { once: true });
   const stay = (e) => { if (e.cancelable && box.scrollHeight <= box.clientHeight + 1) e.preventDefault(); };
   box.addEventListener('wheel', stay, { passive: false });
   box.addEventListener('touchmove', stay, { passive: false });

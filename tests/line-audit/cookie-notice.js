@@ -14,7 +14,7 @@
     if (N.seen === null && c && c.open) {
       const cs = getComputedStyle(c), r = c.getBoundingClientRect();
       if (cs.display !== 'none' && cs.visibility === 'visible' && +cs.opacity > 0.99 && r.width > 0 && r.height > 0) {
-        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), corner = document.elementFromPoint(innerWidth - 3, 3);
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), corner = document.elementFromPoint(root.clientWidth - 3, 3); // inside the page: a scrollbar that takes room is not part of it
         N.seen = {
           frame: N.frames, at: Math.round(performance.now()),
           modal: c.matches(':modal'),
