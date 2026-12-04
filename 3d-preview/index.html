@@ -51,7 +51,7 @@
    "url": "https://yeongyu.me/",
    "name": "양연규 · Forward Deployed Engineer / AI Transformation",
    "inLanguage": "ko",
-   "dateModified": "2026-12-04",
+   "dateModified": "2026-12-05",
    "isPartOf": {
     "@id": "https://yeongyu.me/#website"
    },
@@ -438,7 +438,7 @@ window.track = function (name, params) { if (window.gtag) window.gtag('event', n
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){const l=document.createElement('link');l.rel='modulepreload';l.href='./assets/world.js?v=76f8c3f5c5';document.head.appendChild(l)}</script>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){const l=document.createElement('link');l.rel='modulepreload';l.href='./assets/world.js?v=d5b4a47873';document.head.appendChild(l)}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Unbounded:wght@500..800&display=swap">
 <script>
@@ -482,7 +482,7 @@ em{font-style:normal}
 /* no last line of running text is one short word */
 body{text-wrap:pretty}
 /* a title that is one name, kept on one line (the script fits its letters to the line); a place to fold that was written into it does not count */
-.line1{white-space:nowrap}
+.line1,.h-l.line1,.sheet h1.line1,.mail.line1{white-space:nowrap;text-wrap:nowrap}
 .line1 wbr{display:none}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
@@ -582,7 +582,6 @@ html:not(.js) .boot,html.flat .boot{display:none}
 .copy.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s .17s linear,visibility 0s .17s}
 .step[data-lay="L"] .copy{left:auto;right:calc(var(--gx) + 40px)}
 .step[data-lay="T"] .copy{top:clamp(88px,12.5vh,140px);bottom:auto;margin-block:0;translate:none;width:min(54vw,820px)}
-.copy[data-id="flow"]{left:7vw;width:86vw!important}
 html.pick,html.pick body{cursor:pointer}
 .step[data-ch="exp"] .copy{width:min(88vw,1240px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto 1fr;column-gap:clamp(28px,5vw,96px);row-gap:14px;align-items:start}
 .step[data-ch="exp"] .kick{grid-column:1/-1}
@@ -638,31 +637,12 @@ html.en .h-xl{font-size:clamp(54px,8.2vw,150px);letter-spacing:-.05em}
 .cue i{width:1px;height:26px;background:currentColor;transform-origin:50% 0;animation:cue 2s cubic-bezier(.6,0,.3,1) infinite}
 @keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
 /* the facts of the introduction are in its sheet on every screen; the flat page, which has the room, keeps them in place */
-.facts{display:none;flex-wrap:wrap;gap:14px 28px}
-.facts dt{font:500 10.5px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:7px}
-.facts dd{font:600 14px/1.4 var(--f-sans)}
-.facts dd span{display:block;font:500 12px/1.4 var(--f-mono);color:var(--ink-2)}
-.nums{display:flex;flex-wrap:wrap;gap:10px 34px}
-.nums b{display:block;font:700 clamp(30px,3.3vw,54px)/1 var(--f-disp);letter-spacing:-.04em}
-.nums b small{font-size:.5em;margin-left:2px;color:var(--acc)}
-.nums span{display:block;margin-top:8px;font:500 11px/1.3 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
-.stages{display:grid;grid-template-columns:repeat(5,1fr);gap:0 20px;width:100%}
-.stages li{display:grid;gap:7px;align-content:start;padding:12px 0 0;border-top:2px solid var(--line)}
-.stages li:last-child{border-top-color:var(--acc)}
-.stages i{font:500 11px/1 var(--f-mono);font-style:normal;letter-spacing:.14em;color:var(--acc)}
-.stages b{font:750 clamp(17px,1.6vw,23px)/1.15 var(--f-sans);letter-spacing:-.025em}
-.stages span{font:450 13.5px/1.4 var(--f-sans);color:var(--ink-2)}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:580px}
-.tiles li{padding:16px 16px 14px;border:1px solid var(--line);border-radius:16px;background:var(--chip)}
-.tiles b{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 5px;font:700 clamp(26px,2.8vw,44px)/1 var(--f-disp);letter-spacing:-.045em}
-.tiles b small{font:600 .42em/1 var(--f-sans);letter-spacing:0;white-space:nowrap;color:var(--ink-2)}
-.tiles span{display:block;margin-top:10px;font:450 13px/1.45 var(--f-sans);color:var(--ink-2)}
 .swap{display:flex;align-items:baseline;gap:14px;font:700 clamp(30px,4.2vw,62px)/1 var(--f-disp);letter-spacing:-.05em;white-space:nowrap}
 .swap s{text-decoration:none;color:var(--ink-3);transition:color .5s}
 .swap i{font-style:normal;font-size:.5em;color:var(--ink-3)}
 .swap b{font-weight:700;color:var(--ink-3);transition:color .5s}
-.copy[data-st="perf-a"] .swap s{color:var(--ink)}
-.copy[data-st="perf-b"] .swap b{color:var(--acc)}
+.copy[data-at="0"] .swap s{color:var(--ink)}
+.copy[data-at="1"] .swap b{color:var(--acc)}
 .ptab{width:100%;max-width:520px;border-collapse:collapse;font:500 13px/1.3 var(--f-mono)}
 .ptab th{padding:0 0 8px;text-align:right;font:500 10.5px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
 .ptab th:first-child,.ptab td:first-child{text-align:left;font-family:var(--f-sans);font-weight:500}
@@ -670,37 +650,22 @@ html.en .h-xl{font-size:clamp(54px,8.2vw,150px);letter-spacing:-.05em}
 .ptab th+th,.ptab td+td{padding-left:10px}
 .ptab td:nth-child(2){color:var(--ink-3)}
 .ptab td:nth-child(3){color:var(--ink-3)}
-.copy[data-st="perf-a"] .ptab td:nth-child(2){color:var(--ink)}
-.copy[data-st="perf-b"] .ptab td:nth-child(3){color:var(--acc)}
+.ptab td:nth-child(3){color:var(--acc)}
 .ptab tbody tr{cursor:default}
 .ptab tr.on td,.ptab tbody tr:hover td{background:var(--chip)}
 .ptab tr.on td:first-child,.ptab tbody tr:hover td:first-child{color:var(--acc)}
-.note{max-width:40em;font:450 12.5px/1.6 var(--f-sans);color:var(--ink-3)}
-.ways{display:grid;gap:0;width:100%;max-width:520px;counter-reset:w}
-.ways li{display:flex;gap:14px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line);font:650 clamp(15px,1.3vw,18px)/1.35 var(--f-sans);letter-spacing:-.015em;counter-increment:w}
-.ways li::before{content:"0" counter(w);font:500 11px/1 var(--f-mono);letter-spacing:.08em;color:var(--acc)}
 .fig{display:grid;gap:8px;padding-left:16px;border-left:3px solid var(--acc)}
 .fig .big{font:700 clamp(40px,5vw,84px)/.95 var(--f-disp);letter-spacing:-.05em;color:var(--acc)}
 .fig .big{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
 .fig .big small{font:600 14px/1.3 var(--f-sans);letter-spacing:0;color:var(--ink)}
 .fig .line{font:800 clamp(19px,2vw,30px)/1.2 var(--f-sans);letter-spacing:-.03em;color:var(--acc)}
 .fig span{font:450 13.5px/1.5 var(--f-sans);color:var(--ink-2)}
-.dots{display:flex;align-items:center;gap:4px;max-width:100%}
 /* the block of the open-source scene has one height for all its projects: the row of steps stays at its foot */
-.copy[data-id="lab"] .dots{margin-top:auto}
-.dots button{width:26px;min-width:0;height:36px;border:0;background:none;cursor:pointer;padding:0;display:grid;place-items:center}
-.dots button::after{content:"";width:14px;height:3px;border-radius:2px;background:var(--ink-3);opacity:.6;transition:width .25s,height .25s,background .25s,opacity .25s}
-.dots button:hover::after{opacity:1}
-.dots button[aria-pressed="true"]::after{background:var(--acc);opacity:1;width:20px;height:5px}
-.dots .arr{flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;font-size:14px}
-.dots .arr::after{content:none}
-.dots .arr:hover{background:var(--ink);color:var(--bg)}
 .filters{display:flex;flex-wrap:wrap;gap:6px;max-width:560px}
 .filters button{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:none;font:500 12.5px/1 var(--f-sans);cursor:pointer}
 .filters button i{font:500 10.5px/1 var(--f-mono);font-style:normal;margin-left:6px;color:var(--ink-3)}
 .filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .filters button[aria-pressed="true"] i{color:inherit;opacity:.7}
-.lablist{display:none}
 .mail{font:700 clamp(30px,5vw,84px)/1 var(--f-disp);letter-spacing:-.055em}
 .mail a{text-decoration:none}
 .mail a:hover{text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.12em}
@@ -733,9 +698,12 @@ dialog[data-leaving]::backdrop{opacity:0}
 .sheet .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .sheet .tg li{padding:6px 10px;border:1px solid rgba(11,42,36,.2);border-radius:999px;font:500 12px/1.2 var(--f-mono)}
 .sheet .kv{display:grid;grid-template-columns:var(--kvw,5.6rem) 1fr;align-items:baseline;gap:12px 18px;font:450 14.5px/1.5 var(--f-sans)}
+.sheet h1+.kv{margin-top:22px}
+.sheet p+table{margin-top:14px}
 .sheet .kv dd{text-wrap:balance}
 .sheet .kv dd small{display:block;margin-top:1px;font:500 12px/1.6 var(--f-mono);color:rgba(11,42,36,.66)}
-.sheet .kv dt.n{font:700 21px/1 var(--f-disp);letter-spacing:-.03em;text-transform:none;color:#0b2a24}
+.sheet .kv dt.n{font:700 21px/1 var(--f-disp);letter-spacing:-.03em;text-transform:none;color:#0b2a24;white-space:nowrap}
+.sheet .kv dt.n small{margin-left:.3em;font:600 .6em/1 var(--f-sans);letter-spacing:0}
 .sheet .kv dt{font:500 11px/1.9 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(11,42,36,.56)}
 .sheet .btn{border-color:#0b2a24;color:#0b2a24;margin:14px 8px 0 0}
 .sheet .btn:hover{background:#0b2a24;color:#f6f1e6}
@@ -831,29 +799,17 @@ dialog[data-leaving]::backdrop{opacity:0}
   .h-l{font-size:clamp(27px,7.6vw,40px)}
   .h-m{font-size:clamp(21px,5.8vw,30px)}
   .lede{font-size:14.5px;line-height:1.6}
-  .nums{gap:8px 22px}
-  .nums b{font-size:28px}
-  .nums span{font-size:9.5px;margin-top:6px}
   .chips li{padding:6px 9px;font-size:11px}
   .cue i{height:18px}
-  .dots{gap:2px}.dots button{height:40px}.dots .arr{width:40px;height:40px}
   .more,.btn{height:40px;padding:0 15px;font-size:13px}
   .day-n{font-size:clamp(30px,10.6vw,40px)}
-  .copy[data-id="flow"]{left:var(--gx);width:auto!important}
   .step[data-ch="exp"] .copy{display:flex}
   .step[data-ch="exp"] .copy::before{display:block}
   .step[data-lay="T"] .copy::before{inset:-9vh 0 0 0}
   .side{display:contents}
-  .stages{grid-template-columns:1fr}
-  .stages li{grid-template-columns:34px 4.4em 1fr;align-items:baseline;gap:8px;padding:7px 0;border-top-width:1px}
-  html.en .stages li{grid-template-columns:34px 6.2em 1fr}
-  .stages b{font-size:15px}.stages span{font-size:12.5px}
   .step[data-ch="work"] .lede,.step[data-ch="lab"] .lede{--lines:2}
-  .tiles{gap:8px}.tiles li{padding:11px 12px 10px;border-radius:13px}.tiles b{font-size:clamp(19px,6.5vw,24px)}.tiles span{margin-top:6px;font-size:11.5px;line-height:1.35}
   .swap{font-size:clamp(26px,8.6vw,40px);gap:9px}
   .ptab{font-size:11.5px}.ptab td{padding-block:4px}
-  .note{font-size:11.5px;line-height:1.45}
-  .ways li{padding:8px 0;font-size:14.5px}
   .fig .big{font-size:42px;column-gap:8px}.fig .big small{font-size:12.5px}.fig .line{font-size:19px}.fig span{font-size:12.5px}
   .filters{flex-wrap:nowrap;overflow-x:auto;max-width:none;width:calc(100% + 40px);margin:0 -20px;padding:0 20px;scrollbar-width:none}
   .filters::-webkit-scrollbar{display:none}
@@ -897,7 +853,6 @@ dialog[data-leaving]::backdrop{opacity:0}
   .step[data-lay="L"] .copy{left:auto;right:var(--rx)}
   .step[data-lay="T"] .copy{top:54px;bottom:auto;width:min(62vw,820px)}
   .step[data-ch="exp"] .copy{right:var(--rx);width:auto;grid-template-columns:minmax(0,6fr) minmax(0,8fr);column-gap:20px;row-gap:clamp(4px,calc(var(--u)*1.6),7px)}
-  .copy[data-id="flow"]{left:var(--lx);right:var(--rx);width:auto!important}
   .copy::before{inset:-6vh -4vw -6vh -6vw}
   .step[data-lay="T"] .copy::before{inset:-4vh -3vw -3vh -6vw}
   .side{gap:clamp(5px,calc(var(--u)*1.9),8px);padding-top:2px}
@@ -925,45 +880,26 @@ dialog[data-leaving]::backdrop{opacity:0}
   .day-c{padding-bottom:2px;font-size:10.5px;line-height:1.5}
   .cue{font-size:9.5px}
   .cue i{height:12px}
-  .nums{gap:6px 24px}
-  .nums b{font-size:clamp(21px,calc(var(--u)*7),30px)}
-  .nums span{margin-top:5px;font-size:9.5px}
-  .tiles{gap:7px}
-  .tiles li{padding:clamp(6px,calc(var(--u)*2.3),9px) 11px clamp(5px,calc(var(--u)*2),8px);border-radius:12px}
-  .tiles b{font-size:clamp(17px,calc(var(--u)*5.6),24px)}
-  .tiles span{margin-top:clamp(3px,calc(var(--u)*1.2),5px);font-size:11px;line-height:1.35}
   .swap{gap:9px;font-size:clamp(22px,calc(var(--u)*7.6),32px)}
   .ptab{font-size:11px}
   .ptab th{padding-bottom:5px;font-size:9.5px}
   .ptab td{padding-block:clamp(2px,calc(var(--u)*.95),4px)}
-  .note{font-size:11px;line-height:1.4}
-  .ways li{gap:10px;padding:clamp(3px,calc(var(--u)*1.4),6px) 0;font-size:clamp(12.5px,calc(var(--u)*3.6),14.5px)}
   .fig{gap:4px;padding-left:12px}
   .fig .big{column-gap:8px;font-size:clamp(28px,calc(var(--u)*9.4),40px)}
   .fig .big small{font-size:12px}
   .fig .line{font-size:clamp(15.5px,calc(var(--u)*4.8),20px)}
   .fig span{font-size:11.5px;line-height:1.4}
-  .dots{gap:2px}
-  .dots button{height:30px}
-  .dots .arr{width:32px;height:32px}
   .filters{gap:5px}
   .filters button{height:28px;padding:0 10px;font-size:11.5px}
-  .stages{gap:0 14px}
-  .stages li{gap:4px;padding-top:8px}
-  .stages b{font-size:clamp(14px,calc(var(--u)*4.4),17px)}
-  .stages span{font-size:11.5px;line-height:1.35}
   .mail{font-size:clamp(24px,calc(var(--u)*8.6),40px)}
   .foot{font-size:10.5px;line-height:1.6}
   /* a very low screen (a small phone on its side while the browser shows its bars): the bar and the gaps give their room to the words */
   @media (max-height:340px){
     .bar{height:42px}
     .copy{top:42px;bottom:max(4px,env(safe-area-inset-bottom));gap:4px}
-    .tiles{gap:5px}
     .kick.then{margin-top:0}
     .role{margin-top:0}
     .step[data-lay="T"] .copy{top:46px}
-    .dots button{height:26px}
-    .dots .arr{width:28px;height:28px}
     .rail{top:calc(50% + 21px)}
   }
 }
@@ -976,22 +912,14 @@ html.flat .step:first-child{padding-top:120px;border-top:0}
 html.flat .step .copy,html.flat .step[data-lay] .copy{position:static;height:auto;width:auto;max-width:820px;margin:0 auto;padding:0 24px;transform:none;translate:none;opacity:1;visibility:visible;pointer-events:auto}
 html.flat .copy::before{display:none!important}
 html.flat .copy>*{opacity:1;transform:none}
-html.flat .rail,html.flat .pager,html.flat .prog,html.flat .bar-mid,html.flat .day,html.flat .cue,html.flat .place,html.flat .one,html.flat .step[data-ch="lab"] .kick em{display:none}
-html.flat .lablist{display:grid;gap:24px;width:100%}
-html.flat .lablist h3{font:750 19px/1.3 var(--f-sans);letter-spacing:-.02em}
-html.flat .lablist p{margin-top:6px;font:450 15px/1.65 var(--f-sans);color:var(--ink-2)}
-html.flat .lablist .lnk{display:inline-block;margin-top:8px;font:500 12.5px/1 var(--f-mono)}
+html.flat .rail,html.flat .pager,html.flat .prog,html.flat .bar-mid,html.flat .day,html.flat .cue,html.flat .place{display:none}
 html.flat .bar{position:absolute}
-html.flat .swap s,html.flat .ptab td:nth-child(2){color:var(--ink-2)}
-html.flat .swap b,html.flat .ptab td:nth-child(3){color:var(--acc)}
+html.flat .swap s{color:var(--ink-2)}
+html.flat .swap b{color:var(--acc)}
 html.flat .lede,html.flat .step .lede{--lines:initial}
 html.flat .copy[data-id]{width:auto!important}
 html.flat .step[data-ch="exp"] .copy{display:flex}
 html.flat .side{display:contents}
-html.flat .stages{grid-template-columns:40px max-content 1fr}
-html.flat .stages li{grid-column:1/-1;grid-template-columns:subgrid;align-items:baseline}
-html.flat .facts{display:flex}
-html.flat .note{display:block}
 
 /* no script: the résumé written for crawlers is the page */
 .seo-text{position:relative;z-index:5;max-width:860px;margin:0 auto;padding:48px 22px;line-height:1.7;color:#f3ecdd}
@@ -1003,7 +931,7 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <script>
 /* Preview only. A copy that the browser has kept is replaced by the newest one, once. */
 (function () {
-  var mine = 'b43de22';
+  var mine = '66d2ac9';
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
       if (!v || !v.sha || v.sha === mine || sessionStorage.getItem('yy-preview') === v.sha) return;
@@ -1260,7 +1188,7 @@ const root = document.documentElement, clamp = (v, a, b) => Math.min(b, Math.max
 const ESC = new Map([['&', '&amp;'], ['<', '&lt;'], ['>', '&gt;'], ['"', '&quot;'], ["'", '&#39;']]);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ESC.get(c));
 const track = (n, p) => { try { if (window.track) window.track(n, p); } catch (e) { /* stats never break the page */ } };
-const MAIL = 'mail@yeongyu.me', WORLD_URL = './assets/world.js?v=76f8c3f5c5';
+const MAIL = 'mail@yeongyu.me', WORLD_URL = './assets/world.js?v=d5b4a47873';
 
 // ?probe= turns parts of the stage off or on, to find what a device does with them: nogl (no stage at all), noshadow, low | mid | high (force a quality tier), tilt (a slow tilt without a sensor)
 const QS = new URLSearchParams(location.search), PROBE = QS.get('probe') || '';
@@ -1420,6 +1348,7 @@ const DATA = {
         desc: { ko: '분석과 제출에 쓰는 데이터로 내보냅니다.', en: 'Exported as data ready for analysis and submission.' } }
     ],
     domains: ['DM', 'AE', 'LB', 'VS', 'CM', 'EX'],
+    checked: { ko: '정답 데이터 2,899만 행과 대조하고, 운영 32만 행을 점검했습니다.', en: 'Checked against 28.99M rows of answer data, and a 320k-row production set.' },
     kpis: [
       { n: { ko: '2,899', en: '28.99M' }, u: { ko: '만 행', en: 'rows' }, k: 'Answer-data check',
         cap: { ko: '정답 데이터와 대조 · 204파일 · 불일치 0', en: 'Checked against answer data · 204 files · 0 mismatches' } },
@@ -1846,17 +1775,18 @@ const TOOLS = STK.length - 1 + CORE.length;
 /* ---------- scenes ---------- */
 const SECTIONS = [
   { id: 'hero', ch: 'intro', lay: 'R' }, { id: 'about', ch: 'about', lay: 'L' },
-  ...EXP.map(({ i }, n) => ({ id: 'exp-' + i, ch: 'exp', lay: 'T', cls: '' })),
+  ...EXP.map(({ i }, n) => ({ id: 'exp-' + i, ch: 'exp', lay: 'T', cls: '', run: true })),
   { id: 'now', ch: 'now', lay: 'T' }, { id: 'flow', ch: 'now', lay: 'T' }, { id: 'zero', ch: 'now', lay: 'L' },
   { id: 'perf', ch: 'now', lay: 'R', stops: ['perf-a', 'perf-b'] }, { id: 'loop', ch: 'now', lay: 'R' },
-  ...WK.map((_, i) => ({ id: 'work-' + i, ch: 'work', lay: i % 2 ? 'L' : 'R' })),
-  { id: 'lab', ch: 'lab', lay: 'R' }, { id: 'archive', ch: 'arc', lay: 'L' }, { id: 'stack', ch: 'stack', lay: 'R' }, { id: 'contact', ch: 'contact', lay: 'R' },
+  ...WK.map((_, i) => ({ id: 'work-' + i, ch: 'work', lay: i % 2 ? 'L' : 'R', run: true })),
+  ...DATA.lab.map((_, i) => ({ id: 'lab-' + i, ch: 'lab', lay: 'R', run: true })),
+  { id: 'archive', ch: 'arc', lay: 'L' }, { id: 'stack', ch: 'stack', lay: 'R' }, { id: 'contact', ch: 'contact', lay: 'R' },
 ];
 const STOPS = [];
-SECTIONS.forEach((s, si) => (s.stops || [s.id]).forEach((id) => STOPS.push({ id, lay: s.lay, sec: si, ch: s.ch })));
+// run: the scenes of a chapter that goes through one list, one scene for each employer or project
+SECTIONS.forEach((s, si) => (s.stops || [s.id]).forEach((id, at) => STOPS.push({ id, lay: s.lay, sec: si, ch: s.ch, run: !!s.run, at })));
 const CHAPTERS = ['intro', 'about', 'exp', 'now', 'work', 'lab', 'arc', 'stack', 'contact'];
 const stopOf = (id) => STOPS.findIndex((s) => s.id === id);
-let labSel = 0;
 
 // ---- how the text is set
 // What reads as one piece is set as one piece: a date and a span of time, a number with its unit, a short group in brackets, words tied by a mark
@@ -1968,10 +1898,10 @@ function bindDots(root) {
   }
 }
 // the last line of a text is not one short word: a short last word is tied to the word before it
-const LAST = 'p,li,dd,figcaption,.fig span,.tiles span,.stages span,.day-c,.plist summary b';
+const LAST = 'p,li,dd,figcaption,.fig span,.day-c,.plist summary b';
 function widow(root) {
   for (const el of $$(LAST, root)) {
-    if (el.closest('.kick,.meta,.chips,.tg,.filters,.dots,.acts,.nums') || el.querySelector('p,li,dd,ul,ol,dl,div')) continue;
+    if (el.closest('.kick,.meta,.chips,.tg,.filters,.acts') || el.querySelector('p,li,dd,ul,ol,dl,div')) continue;
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), ts = [];
     for (let x = w.nextNode(); x; x = w.nextNode()) ts.push(x);
     let k = ts.length - 1; while (k >= 0 && !/\S/.test(ts[k].nodeValue)) k--;
@@ -2031,6 +1961,8 @@ function fitLine(root = document) {
   const rg = document.createRange();
   for (const h of $$('.h-l.one,.mail,.sheet[data-kind="lab"] h1', root)) {
     h.style.fontSize = ''; h.classList.add('line1');
+    // a piece of the title that was let go folds, and a folded title cannot be measured: it is held again first
+    for (const e of $$('.nwx', h)) e.classList.remove('nwx');
     const box = h.parentElement, cs = getComputedStyle(box), max = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     rg.selectNodeContents(h);
     const w = rg.getBoundingClientRect().width; if (!w || max <= 0 || w <= max) continue;
@@ -2044,7 +1976,7 @@ function eol(root = document) { setDots(root); watchFonts(); }
 // A font that comes late changes the width of words: a part of the Korean font is fetched only when its letters are first shown, in a sheet for one.
 // Chromium says when fonts have come (loadingdone). WebKit does not, so the state of the fonts is read after each setting of the lines,
 // and once more two frames later, when the words have been painted. The lines are set again when the fonts have come.
-function resetLines() { cancelAnimationFrame(fq); fq = requestAnimationFrame(() => { fontGen++; if (sheet.open) kvw(); fit(); if (world) alignCols(); eol(); }); }
+function resetLines() { cancelAnimationFrame(fq); fq = requestAnimationFrame(() => { fontGen++; if (sheet.open) kvw(); fit(); if (world) frameStage(); eol(); }); }
 function watchFonts(again) {
   const fs = document.fonts; if (!fs || fontsArmed) return;
   if (fs.status === 'loading') { fontsArmed = true; fs.ready.then(() => { fontsArmed = false; resetLines(); }); return; }
@@ -2096,38 +2028,32 @@ const COPY = {
     <h1 class="h-xl">${t('x.name')}</h1><p class="role"><span class="nw">Forward Deployed Engineer</span> <t-s class="sp">/</t-s> <span class="nw">AI Transformation</span></p><p class="lede">${t('hero.quote')}</p>
     <div class="day"><b class="day-n">${N.toLocaleString('en-US')}</b><p class="day-c"><b>${esc(t('x.day1'))}</b><br>${esc(t('x.day2'))}</p></div><p class="cue" aria-hidden="true"><i></i>${esc(t('x.cue'))}</p>`,
   about: () => `${kick('02', t('about.r'))}<h2 class="h-m">${aboutLead()}</h2>
-    <dl class="facts"><div><dt>Education</dt><dd>${esc(t('fact.edu.v'))}<span>${esc(t('fact.edu.d'))}</span></dd></div><div><dt>Language Study</dt><dd>${esc(t('fact.lang.v'))}<span>2015.05 — 2016.11</span></dd></div><div><dt>Career</dt><dd>2016.12 — Now<span>${esc(t('fact.career.d'))}</span></dd></div></dl>
-    <ul class="nums"><li><b>${PJ.length}</b><span>Projects</span></li><li><b>${PJ.filter((p) => p.pl).length}</b><span>Project Lead</span></li><li><b>10<small>×</small></b><span>Throughput</span></li></ul>
+    <p class="meta">${seq([`Projects ${PJ.length}`, `Project Lead ${PJ.filter((p) => p.pl).length}`, 'Throughput 10×'])}</p>
     ${moreBtn(t('x.more'), 'data-open="about"', t('ch.about'))}`,
   exp: (i) => {
     const e = E[i], name = L(e.name), alt = L(e.alt), projs = (L(e.projects) || []), co = EXPCO[i], cnt = co ? PJ.filter((p) => p.co === co).length : 0, pos = EXP.findIndex((x) => x.i === i), sp = SPANS[pos], sum = L(e.next && e.soon ? e.soon : e.summary);
     return `${kick('03', t('ch.exp'), `${pad2(pos + 1)} / ${pad2(EXP.length)}`)}<h2 class="h-l">${esc(name)}${alt && alt !== name ? `<small>${esc(alt)}</small>` : ''}</h2>
       <p class="meta"><span class="place">${esc(t(sp.lot ? 'pl.lot' : 'pl.' + sp.cat))}</span>${e.current ? `<span class="live">${esc(t('exp.live'))}</span>` : e.next ? `<span class="live soon">${esc(t('x.exp.next'))}</span>` : ''}${seq([e.current || e.next ? `${esc(since(e))} —` : esc(e.period), ...[L(e.domain), L(e.role)].flatMap(dotted).map((x) => esc(x))])}</p>
-      <div class="side">${sum ? `<p class="lede">${esc(sum)}</p>` : ''}${projs.length ? chips(projs) : ''}${cnt ? moreBtn(cnt === 1 ? t('x.exp.one') : t('x.exp.more').replace('%n', cnt), `data-open="arc" data-co="${co}"`, name) : ''}</div>`;
+      <div class="side">${sum ? `<p class="lede">${esc(sum)}</p>` : ''}${cnt ? moreBtn(cnt === 1 ? t('x.exp.one') : t('x.exp.more').replace('%n', cnt), `data-open="arc" data-co="${co}"`, name) : ''}</div>`;
   },
   now: () => `${kick('04', t('now.r'))}<h2 class="h-m">${t('now.lead')}</h2><p class="lede">${esc(t('now.sub'))}</p>${moreBtn(t('x.exp.more').replace('%n', NOW.projects.length), 'data-open="now"', t('ch.now'))}`,
-  flow: () => `${kick('04', t('x.flow.k'), 'Oprimed · 2026')}<h2 class="h-m">${esc(t('now.flow'))}</h2><ol class="stages">${NOW.stages.map((s) => `<li><i>${esc(s.k)}</i><b>${esc(L(s.name))}</b><span>${esc(L(s.head))}</span></li>`).join('')}</ol>`,
-  zero: () => `${kick('04', t('now.h.res'), 'Oprimed · 2026')}<h2 class="h-l">${t('x.zero.h')}</h2><ul class="tiles">${NOW.kpis.map((k) => `<li><b>${esc(L(k.n))}${L(k.u) ? `<small>${esc(L(k.u))}</small>` : ''}</b><span>${esc(L(k.cap))}</span></li>`).join('')}</ul>`,
+  flow: () => `${kick('04', t('x.flow.k'), 'Oprimed · 2026')}<h2 class="h-m">${esc(t('now.flow'))}</h2><p class="meta">${seq(NOW.stages.map((s) => esc(L(s.name))))}</p>${moreBtn(t('x.more'), 'data-open="flow"', t('x.flow.k'))}`,
+  zero: () => `${kick('04', t('now.h.res'), 'Oprimed · 2026')}<h2 class="h-l">${t('x.zero.h')}</h2><p class="lede">${esc(L(NOW.checked))}</p>${moreBtn(t('x.more'), 'data-open="zero"', t('now.h.res'))}`,
   perf: () => {
     const [a, b] = String(L(NOW.perf.big)).split(/\s*→\s*/);
-    return `${kick('04', t('now.h.perf'), 'Oprimed · 2026')}<h2 class="swap"><s>${esc(a)}</s><i aria-hidden="true">→</i><b>${esc(b || '')}</b></h2>
-      <table class="ptab"><thead><tr><th scope="col">${esc(t('now.perf.c1'))}</th><th scope="col">${esc(t('now.perf.c2'))}</th><th scope="col">${esc(t('now.perf.c3'))}</th></tr></thead><tbody>${NOW.perf.rows.map((r) => `<tr><td>${esc(L(r[0]))}</td><td>${sec(r[1])}</td><td>${sec(r[2])}</td></tr>`).join('')}</tbody></table>
-      <p class="note">${esc(L(NOW.perf.cap))}</p>`;
+    return `${kick('04', t('now.h.perf'), 'Oprimed · 2026')}<h2 class="swap"><s>${esc(a)}</s><i aria-hidden="true">→</i><b>${esc(b || '')}</b></h2><p class="lede">${esc(L(NOW.perf.cap))}</p>${moreBtn(t('x.more'), 'data-open="perf"', t('now.h.perf'))}`;
   },
-  loop: () => `${kick('04', t('now.h.way'), 'Oprimed · 2026')}<h2 class="h-m">${esc(L(NOW.ai.lead))}</h2><ol class="ways">${NOW.ai.items.map((it) => `<li>${esc(L(it.h))}</li>`).join('')}</ol>${moreBtn(t('x.more'), 'data-open="ai"', t('now.h.way'))}`,
+  loop: () => `${kick('04', t('now.h.way'), 'Oprimed · 2026')}<h2 class="h-m">${esc(L(NOW.ai.lead))}</h2>${moreBtn(t('x.more'), 'data-open="ai"', t('now.h.way'))}`,
   work: (i) => {
     const f = WK[i];
     return `${kick('05', t('ch.work'), `${pad2(i + 1)} / ${pad2(WK.length)}`)}<h2 class="h-l">${esc(L(f.title))}</h2>
       <p class="meta">${seq([esc(L(f.company)), esc(f.period), ...(f.badges || []).map((x) => L(x)).flatMap(dotted).map((x) => esc(x))])}</p>
       ${figOf(f.viz)}<p class="lede">${esc(leadOf(f))}</p>${moreBtn(t('x.more'), `data-open="work" data-i="${i}"`, L(f.title))}`;
   },
-  lab: () => {
-    const l = DATA.lab[labSel], n = DATA.lab.length;
-    return `${kick('06', t('lab.r'), `${pad2(labSel + 1)} / ${pad2(n)}`)}<h2 class="h-l one">${esc(l.title)}</h2><p class="meta one">${seq([esc(l.kind), ...labMeta(l)])}</p>
-      <p class="lede one">${esc(leadOf(l))}</p>${chips(l.tags || [], 3, ' one')}
-      <div class="acts one">${moreBtn(t('x.more'), `data-open="lab" data-i="${labSel}"`, l.title)}${l.url ? ext(l.url, 'GitHub') : ''}${l.metaUrl ? ext(l.metaUrl, t('x.site')) : ''}</div>
-      <div class="dots one" role="group" aria-label="${esc(t('lab.r'))}"><button class="arr" type="button" data-lab="${(labSel + n - 1) % n}" aria-label="${esc(t('x.prev'))}">←</button>${DATA.lab.map((x, k) => `<button type="button" data-lab="${k}" aria-pressed="${k === labSel}" aria-label="${esc(x.title)}"></button>`).join('')}<button class="arr" type="button" data-lab="${(labSel + 1) % n}" aria-label="${esc(t('x.next'))}">→</button></div>
-      <ul class="lablist">${DATA.lab.map((x) => `<li><h3>${esc(x.title)}</h3><p class="meta">${seq([esc(x.kind), ...labMeta(x)])}</p><p>${esc(L(x.desc))}</p>${x.url ? ext(x.url, 'GitHub', 'lnk') : ''}</li>`).join('')}</ul>`;
+  lab: (i) => {
+    const l = DATA.lab[i];
+    return `${kick('06', t('lab.r'), `${pad2(i + 1)} / ${pad2(DATA.lab.length)}`)}<h2 class="h-l one">${esc(l.title)}</h2><p class="meta">${seq([esc(l.kind), ...labMeta(l)])}</p>
+      <p class="lede">${esc(leadOf(l))}</p>${moreBtn(t('x.more'), `data-open="lab" data-i="${i}"`, l.title)}`;
   },
   archive: () => `${kick('07', t('ch.arc'))}<h2 class="h-l">${t('x.arc.h').replace('%n', PJ.length)}</h2><p class="meta">${seq([esc(`${ymOf(Math.min(...ARC.map((p) => p.m0)))} — ${ymOf(Math.max(...ARC.map((p) => p.m0 + p.len - 1)))}`)])}</p>${moreBtn(t('x.arc.list'), 'data-open="arc"', t('ch.arc'))}`,
   stack: () => `${kick('08', t('stack.r'))}<h2 class="h-m">${t('x.stack.h')}</h2><p class="meta">${stackMeta()}</p>${moreBtn(t('x.more'), 'data-open="stack"', t('stack.r'))}`,
@@ -2146,11 +2072,14 @@ const SHEET = {
   about: () => {
     const who = NEXT || E.find((e) => e.current), pl = PJ.filter((p) => p.pl);
     return ['ch.about', `<h1 id="sheetTitle">${t('x.about.h')}</h1><p>${esc(t('x.about.p'))}</p>
-    <h2>Profile</h2><dl class="kv"><dt>Education</dt><dd>${esc(t('fact.edu.v'))}<small>${esc(t('fact.edu.d'))}</small></dd><dt>Language</dt><dd>${esc(t('fact.lang.v'))}<small>2015.05 — 2016.11</small></dd><dt>Career</dt><dd>${t('x.dom').map(esc).join(' · ')}<small>2016.12 — Now</small></dd>${who ? `<dt>${NEXT ? 'Next' : 'Now'}</dt><dd>${[L(who.name), L(who.role)].filter(Boolean).map(esc).join(' · ')}<small>${esc(fromYm(who))} —</small></dd>` : ''}</dl>
+    <h2>Profile</h2><dl class="kv"><dt>Education</dt><dd>${esc(t('fact.edu.v'))}<small>${esc(t('fact.edu.d'))}</small></dd><dt>Language Study</dt><dd>${esc(t('fact.lang.v'))}<small>2015.05 — 2016.11</small></dd><dt>Career</dt><dd>${t('x.dom').map(esc).join(' · ')}<small>2016.12 — Now · ${esc(t('fact.career.d'))}</small></dd>${who ? `<dt>${NEXT ? 'Next' : 'Now'}</dt><dd>${[L(who.name), L(who.role)].filter(Boolean).map(esc).join(' · ')}<small>${esc(fromYm(who))} —</small></dd>` : ''}</dl>
     <h2>Numbers</h2><dl class="kv"><dt class="n">${PJ.length}</dt><dd>${esc(t('x.num.pj'))}</dd><dt class="n">${pl.length}</dt><dd>${esc(t('x.stat.pl'))}<small>${pl.map((p) => esc(L(p.title))).join(' · ')}</small></dd><dt class="n">10×</dt><dd>${esc(t('x.num.tp'))}</dd></dl>`];
   },
   now: () => ['ch.now', `<h1 id="sheetTitle">${t('now.lead')}</h1><p>${esc(t('now.sub'))}</p>${NOW.projects.map((p) => `<h2>${esc(L(p.tag))}</h2><h3>${esc(L(p.title))}</h3><p class="sub">${esc(L(p.role))}</p><p>${esc(L(p.desc))}</p>
     ${L(p.did) ? `<h3>${esc(t('now.h.did'))}</h3>${ul(L(p.did))}` : ''}${L(p.results) ? `<h3>${esc(t('now.h.res'))}</h3>${ul(L(p.results))}` : ''}${L(p.ai) ? `<h3>${esc(t('now.h.ai'))}</h3><p>${esc(L(p.ai))}</p>` : ''}${tg(p.tags)}`).join('')}`],
+  flow: () => ['ch.now', `<h1 id="sheetTitle">${esc(t('now.flow'))}</h1>${NOW.stages.map((s) => `<h2>${esc(s.k)} · ${esc(L(s.name))}</h2><p><b>${esc(L(s.head))}</b></p><p>${esc(L(s.desc))}</p>`).join('')}`],
+  zero: () => ['ch.now', `<h1 id="sheetTitle">${t('x.zero.h')}</h1><dl class="kv">${NOW.kpis.map((k) => `<dt class="n">${esc(L(k.n))}${L(k.u) ? `<small>${esc(L(k.u))}</small>` : ''}</dt><dd>${esc(L(k.cap))}</dd>`).join('')}</dl>`],
+  perf: () => ['ch.now', `<h1 id="sheetTitle">${esc(t('now.h.perf'))}</h1><p>${esc(L(NOW.perf.cap))}</p><table class="ptab"><thead><tr><th scope="col">${esc(t('now.perf.c1'))}</th><th scope="col">${esc(t('now.perf.c2'))}</th><th scope="col">${esc(t('now.perf.c3'))}</th></tr></thead><tbody>${NOW.perf.rows.map((r) => `<tr><td>${esc(L(r[0]))}</td><td>${sec(r[1])}</td><td>${sec(r[2])}</td></tr>`).join('')}</tbody></table>`],
   ai: () => ['ch.now', `<h1 id="sheetTitle">${esc(t('now.h.way'))}</h1><p>${esc(L(NOW.ai.lead))}</p>${NOW.ai.items.map((it) => `<h2 class="hh">${esc(L(it.h))}</h2><p>${esc(L(it.p))}</p>`).join('')}
     <h2>${esc(t('x.loop'))}</h2><p>${NOW.ai.loop.map((s) => esc(L(s))).join(' → ')}</p><p><b>${esc(L(NOW.ai.human))}</b></p>`],
   work: ({ i }) => { const f = WK[i]; return ['ch.work', `<h1 id="sheetTitle">${esc(L(f.title))}</h1><p class="sub">${esc(L(f.company))} · ${esc(f.period)}${(f.badges || []).map((x) => ` · ${esc(L(x))}`).join('')}</p><p>${esc(L(f.desc))}</p>${figOf(f.viz)}<h2>${esc(t('arc.tasks'))}</h2>${ul(L(f.points))}<h2>${esc(t('arc.tech'))}</h2>${tg(f.tech)}`]; },
@@ -2237,7 +2166,9 @@ function setActive(k) {
   active = k;
   const st = STOPS[k], ci = CHAPTERS.indexOf(st.ch);
   copies.forEach((c, i) => { const on = i === st.sec; if (c.classList.contains('on') !== on) { c.classList.toggle('on', on); c.inert = !on; } });
-  copies[st.sec].dataset.st = st.id;
+  // a scene with two stops knows which of them is on stage
+  copies[st.sec].dataset.st = st.id; copies[st.sec].dataset.at = st.at;
+  applySel();
   if (ci !== chap) {
     chap = ci; $('#chNo').textContent = pad2(ci + 1); $('#chName').textContent = t('ch.' + st.ch);
     railBtns.forEach((b, i) => b.setAttribute('aria-current', String(i === ci)));
@@ -2312,35 +2243,20 @@ async function drawLabels() {
   if (world) world.setLabels(m);
 }
 // The shape of a stop takes the part of the screen its words leave free. The words are measured: a long text gets a smaller shape, never a shape behind it.
-let labH = { key: '', h: 0 }, fontGen = 0, fq = 0, fw = 0, fontsArmed = false;
+let fontGen = 0, fq = 0, fw = 0, fontsArmed = false;
 function frameStage() {
-  const H = innerHeight, W = innerWidth, m = mobileQ.matches, low = !m && lowQ.matches, SAME = ['exp', 'work'];
-  // On a phone the scenes of one chapter take the height of their tallest text: a title stays where it was from one scene to the next, and so does the shape.
+  if (!world) return;
+  const H = innerHeight, W = innerWidth, m = mobileQ.matches, low = !m && lowQ.matches, runs = [...new Set(SECTIONS.filter((s) => s.run).map((s) => s.ch))];
+  // On a phone the scenes of a chapter that goes through one list take the height of their tallest text: a title stays where it was from one scene to the next, and so does the shape.
   copies.forEach((c) => { if (c.style.minHeight) c.style.minHeight = ''; });
-  // The open-source scene shows its projects one at a time in one block. The block takes the height of its tallest project:
-  // the title, the shape and the row of steps stay where they are from one project to the next. The heights are read in a copy that is not shown,
-  // and read again only when the lines can be different: another width, another language, the fonts or the numbers of GitHub just in.
-  {
-    const c = copies[SECTIONS.findIndex((s) => s.id === 'lab')];
-    if (c) {
-      const key = [innerWidth, low ? H : 0, lang, fontGen, GH ? 1 : 0].join('|');
-      if (labH.key !== key) {
-        const probe = c.cloneNode(false), keep = labSel; let hi = 0;
-        probe.style.minHeight = '0'; probe.style.visibility = 'hidden'; probe.style.pointerEvents = 'none'; c.after(probe);
-        for (let k = 0; k < DATA.lab.length; k++) { labSel = k; probe.innerHTML = COPY.lab(); tidy(probe); applyGh(probe); fit(probe); hi = Math.max(hi, probe.getBoundingClientRect().height); }
-        labSel = keep; probe.remove(); labH = { key, h: Math.ceil(hi) };
-      }
-      c.style.minHeight = labH.h + 'px';
-    }
-  }
   let rects = copies.map((c) => c.getBoundingClientRect());
   if (m) {
-    for (const ch of SAME) { let hi = 0; SECTIONS.forEach((s, i) => { if (s.ch === ch) hi = Math.max(hi, rects[i].height); }); SECTIONS.forEach((s, i) => { if (s.ch === ch) copies[i].style.minHeight = Math.ceil(hi) + 'px'; }); }
+    for (const ch of runs) { let hi = 0; SECTIONS.forEach((s, i) => { if (s.ch === ch) hi = Math.max(hi, rects[i].height); }); SECTIONS.forEach((s, i) => { if (s.ch === ch) copies[i].style.minHeight = Math.ceil(hi) + 'px'; }); }
     rects = copies.map((c) => c.getBoundingClientRect());
   }
-  // on a wide screen the employers share one frame, so the line of time does not move up and down between them
-  let expBot = 0;
-  SECTIONS.forEach((s, i) => { if (s.ch === 'exp') expBot = Math.max(expBot, rects[i].bottom); });
+  // on a wide screen the scenes of such a chapter that stand over one band share its top, so the band does not move up and down between them
+  const floor = {};
+  SECTIONS.forEach((s, i) => { if (s.run) floor[s.ch] = Math.max(floor[s.ch] || 0, rects[i].bottom); });
   // What stands on the screen besides the words: the bar, the steps and the pager. A shape keeps 8px away from each of them,
   // and on a wide screen a little more from the bar and from the bottom: a 50th of the height.
   const KEEP = 8, AIR = m ? KEEP : Math.max(KEEP, Math.round(H * 0.02));
@@ -2377,24 +2293,17 @@ function frameStage() {
       const q = x1 - x0 > 40 && y1 - y0 > 40 ? place(x0, y0, x1, y1, (bare && world.aspect(st.id, true)) || form) : null;
       if (q) box = { cx: q.cx / W, cy: q.cy / H, w: q.w / W, h: q.h / H, fit: true, bare };
     }
-    // A shape with no form of its own (a street, columns of beads under the columns of their text) takes a band: over the words on a phone, under them on a wide screen.
+    // A shape with no form of its own (a street that runs past both sides of the screen) takes a band: over the words on a phone, under them on a wide screen.
     else if (m) { const y0 = 64, y1 = Math.max(y0 + 140, r.top - H * 0.03); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, w: 0.9, h: ((y1 - y0) / H) * 0.94, bare: y1 > r.top + 0.5 }; }
-    else if (st.lay === 'T') { const y0 = (st.ch === 'exp' ? expBot : r.bottom) + (low ? 8 : 26), y1 = low ? Math.max(y0 + 72, H - 8) : Math.max(y0 + 160, H - 56); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, h: ((y1 - y0) / H) * 0.9 }; }
+    else if (st.lay === 'T') { const y0 = (st.run ? floor[st.ch] : r.bottom) + (low ? 8 : 26), y1 = low ? Math.max(y0 + 72, H - 8) : Math.max(y0 + 160, H - 56); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, h: ((y1 - y0) / H) * 0.9 }; }
     world.frame(st.id, box);
   });
 }
-// the columns of beads of the scene with columns of text stand under their columns
-function alignCols() {
-  if (!world) return;
-  frameStage();
-  const els = $$('.stages li', copies[STOPS[stopOf('flow')].sec]);
-  if (els.length < 2 || mobileQ.matches) { world.align('flow', 0, 0); return; }
-  const a = els[0].getBoundingClientRect(), b = els[els.length - 1].getBoundingClientRect();
-  world.align('flow', a.left + a.width / 2, b.left + b.width / 2);
-}
+// the project of the scene on stage is the one that is lit on the shelves
 function applySel() {
   if (!world) return;
-  world.select('lab', new Set([labSel]));
+  const id = active >= 0 ? STOPS[active].id : '';
+  world.select('lab', new Set(id.startsWith('lab-') ? [+id.slice(4)] : []));
 }
 const tipOf = (key, g) => {
   if (key === 'block') return `${ymOf(0)} — ${TODAY.slice(0, 7).replace('-', '.')}`;
@@ -2407,22 +2316,19 @@ const tipOf = (key, g) => {
   return '';
 };
 const canAct = (key, g) => key === 'block' || key === 'lab' || key === 'archive' || key === 'at' || (key === 'street' && !!SPANS[g]);
-let tipOn = false, perfRow = -1;
+let tipOn = false;
 function hideTip() { tipOn = false; tip.classList.remove('on'); root.classList.remove('pick'); }
 function onHover(key, g) {
   const text = key ? tipOf(key, g) : '';
   tipOn = !!text;
   tip.textContent = text; tip.classList.toggle('on', tipOn && !touch);
   root.classList.toggle('pick', !!key && canAct(key, g));
-  // the bar under the pointer and its row in the table light up together
-  const row = key === 'perfA' || key === 'perfB' ? g : -1;
-  if (row !== perfRow) { perfRow = row; $$('.ptab tbody tr').forEach((tr, j) => tr.classList.toggle('on', j === row)); }
 }
 function act(h) {
   if (!h || !world) return;
   if (h.key === 'block') world.burst();
   else if (h.key === 'street') { const s = SPANS[h.grp]; if (s) goTo(stopOf(s.id)); }
-  else if (h.key === 'lab') setLab(h.grp);
+  else if (h.key === 'lab') goTo(stopOf('lab-' + h.grp));
   else if (h.key === 'archive') { track('archive_open', { project: String(L(PJ[h.grp].title)) }); openSheet('arc', { co: 'all', i: h.grp }); }
   else if (h.key === 'at') copyMail();
 }
@@ -2460,14 +2366,14 @@ async function stage() {
     world = await createWorld({ canvas: $('#stage'), tier: tierOf(), mobile: mobileQ.matches, probe: PROBE, onHover, onTheme, stops: STOPS.map((s) => ({ id: s.id, lay: s.lay })),
       data: { n: N, years: Y1 - Y0 + 1, spans: SPANS.map((s) => ({ id: s.id, days: s.days, gap: 0, cat: s.cat, kind: s.kind, lot: s.lot })), perf: NOW.perf.rows.map((r) => [r[1], r[2]]), loop: NOW.ai.loop.length, lab: DATA.lab.length, arc: ARC, stack: STKG } });
     await drawLabels();
-    applySel(); measure(); alignCols();
+    applySel(); measure(); frameStage();
     const k = Math.round(progress());
     if (k !== active) setActive(k);
     world.jump(k);
     root.classList.add('stage-on', 'ready');
     // the screen shown while the page starts is taken away when it has faded: while it stays, Safari keeps its colour for the bars
     setTimeout(() => { const b = $('.boot'); if (b) b.remove(); }, 1200);
-    document.fonts.ready.then(() => { fit(); drawLabels(); alignCols(); eol(); });
+    document.fonts.ready.then(() => { fit(); drawLabels(); frameStage(); eol(); });
     setupTilt();
     window.__stage = { world, goTo, stops: STOPS, m: M, n: N, spans: SPANS };
   } catch (e) { console.warn('stage off:', e && e.message); stageOff(); }
@@ -2569,13 +2475,6 @@ function setupTilt() {
 let touch = false;
 const overUI = (el) => !!(el && el.closest && el.closest('.copy.on, .bar, .rail, .pager, dialog, .consent'));
 const ndc = (e) => [(e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1];
-// The open-source scene shows one project at a time in one block of one height. A control that had the focus keeps it: an arrow stays an arrow, so that it can be pressed again.
-function setLab(k, from) {
-  labSel = k;
-  const c = copies[STOPS[stopOf('lab')].sec], arrow = from && from.classList.contains('arr') ? (from.previousElementSibling ? 1 : 0) : -1;
-  c.innerHTML = COPY.lab(); tidy(c); applyGh(c); applySel(); fit(c); eol(c);
-  if (from) { const b = arrow >= 0 ? $$('.dots .arr', c)[arrow] : $(`[data-lab="${k}"][aria-pressed]`, c); if (b) b.focus({ preventScroll: true }); }
-}
 // the chip that is on is in sight: the row moves only as far as the chip needs
 const showOn = (f) => { const b = f && $('[aria-pressed="true"]', f); if (!b) return; const fr = f.getBoundingClientRect(), br = b.getBoundingClientRect(); if (br.left < fr.left + 20) f.scrollLeft -= fr.left + 20 - br.left; else if (br.right > fr.right - 20) f.scrollLeft += br.right - fr.right + 20; };
 let skipK = -1; // the project a sheet opens on is counted where it was picked, not again when its row unfolds
@@ -2625,7 +2524,7 @@ function setLang(l) {
   lang = l; keep('yy-lang', l); track('language_switch', { language: l });
   const k = Math.max(0, active);
   render(); chrome(); chap = -1; active = -1; measure();
-  if (!isFlat()) { setActive(k); sync(); drawLabels(); alignCols(); }
+  if (!isFlat()) { setActive(k); sync(); drawLabels(); frameStage(); }
 }
 // moves the reader to the scene on stage
 function focusScene() { const c = isFlat() || active < 0 ? main : copies[STOPS[active].sec], h = $('h1,h2', c); if (h) { h.tabIndex = -1; h.focus({ preventScroll: !isFlat() }); } }
@@ -2717,7 +2616,7 @@ function setup() {
   let rz = 0;
   let rzW = innerWidth, rzLow = lowQ.matches;
   // the lines are made again when the width changes, and when a screen becomes low or stops being low: its sizes follow the height then
-  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const wide = innerWidth !== rzW || lowQ.matches !== rzLow; rzW = innerWidth; rzLow = lowQ.matches; if (world) { if (world.relayout(mobileQ.matches)) { drawLabels(); applySel(); } else world.resize(); } if (wide) fit(); measure(); alignCols(); sync(); if (wide) eol(); }, 120); });
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const wide = innerWidth !== rzW || lowQ.matches !== rzLow; rzW = innerWidth; rzLow = lowQ.matches; if (world) { if (world.relayout(mobileQ.matches)) { drawLabels(); applySel(); } else world.resize(); } if (wide) fit(); measure(); frameStage(); sync(); if (wide) eol(); }, 120); });
   // A phone tells of its bars on the visual viewport, and not always on the window. A zoom with two fingers is not a new size.
   if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (Math.abs(visualViewport.scale - 1) < 0.01) dispatchEvent(new Event('resize')); });
   addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; }, { passive: true });
@@ -2734,7 +2633,7 @@ function setup() {
   addEventListener('touchend', () => { if (world && !tiltLive) world.pointer(0, 0, false, false); }, { passive: true });
   // delegated: every control on the page
   document.addEventListener('click', (e) => {
-    const el = e.target.closest('[data-open],[data-go],[data-lang],[data-lab],[data-sheet-co],[data-close],#copyMail,#cookieSettings,#idxBtn,#tiltBtn,#prev,#next,a[href]');
+    const el = e.target.closest('[data-open],[data-go],[data-lang],[data-sheet-co],[data-close],#copyMail,#cookieSettings,#idxBtn,#tiltBtn,#prev,#next,a[href]');
     if (!el) {
       if (!world || overUI(e.target) || isFlat()) return;
       if (!touch) { act(world.hovered()); return; }
@@ -2753,7 +2652,6 @@ function setup() {
     if (el.dataset.go != null) { e.preventDefault(); if (indexDlg.open) { closeDlg(indexDlg); if (world) world.setActive(true); } goTo(+el.dataset.go); } // the page moves at once, under the index as it clears
     else if (el.dataset.open) { const d = el.dataset; if (d.open === 'arc') openSheet('arc', { co: d.co || 'all' }); else openSheet(d.open, { i: +d.i || 0 }); }
     else if (el.dataset.lang) setLang(el.dataset.lang);
-    else if (el.dataset.lab != null) setLab(+el.dataset.lab, document.activeElement === el ? el : null);
     else if (el.dataset.sheetCo) { const had = document.activeElement === el; openSheet('arc', { co: el.dataset.sheetCo }); if (had) { const b = $(`[data-sheet-co="${el.dataset.sheetCo}"]`, sheetIn); if (b) b.focus({ preventScroll: true }); } }
     else if (el.dataset.close != null) closeDlg(el.closest('dialog'));
     else if (el.id === 'copyMail') copyMail();
