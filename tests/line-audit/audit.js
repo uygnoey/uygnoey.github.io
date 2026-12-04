@@ -21,6 +21,9 @@
 //   out       a shape, or a name on it, leaves the screen. A street is longer than the screen: its part between the left and the right edge is held against the top and the bottom
 //   tag       a name on a shape stands on a line of the words of its scene
 //   tint      what the page tells the browser about its colour is not the colour of the scene: the theme colour, light or dark, the colour of its bar
+//   small     a shape, with the names on it, is less than 80% as wide as the largest place of its form that the scene leaves free on the side of the words
+//             where the shape stands: the screen from the block of the words on, less the bar, the steps and the pager. A street has no place to fill.
+//             A stop that is shown in the frame of another shape is not held against a place of its own: the other stop is.
 // A line that the text ends on purpose (<br>) is not counted. A colon may end a line.
 // Each part comes back with the number of lines that were read in it. The driver fails where that number is 0.
 // With it, __texts gives the words that show, scene by scene: the driver holds a phone against a wide screen with it.
@@ -224,26 +227,31 @@
     }
     return out;
   };
-  // The room a scene leaves free for its shape. What takes room: every line of the words on stage and everything that is pressed there,
+  // The room a scene leaves free for its shape. What takes room: the block the words on stage are set in,
   // the bar, the steps and the pager. The largest place a shape of the given width to height can take among them is looked for:
   // every pair of left and right edges, and every gap from top to bottom between what stands in that strip.
-  window.__room = (ratio) => {
+  // The place is looked for on the side of the words where the shape stands (shape: its box): beside them, under them or over them.
+  // A shape that stands on the block of the words has no side: the block is then one more thing in the way.
+  window.__room = (ratio, shape) => {
     const on = Q('.copy.on'), W = innerWidth, H = innerHeight, O = [];
+    let X0 = 0, Y0 = 0, X1 = W, Y1 = H;
     const add = (r) => { if (r.right - r.left > 0.5 && r.bottom - r.top > 0.5 && r.bottom > 0 && r.top < H && r.right > 0 && r.left < W) O.push({ l: r.left, t: r.top, r: r.right, b: r.bottom }); };
     if (on) {
-      for (const x of read(on)) for (const ln of x.lines) add({ left: ln.l, top: ln.t, right: ln.r, bottom: ln.b });
-      for (const e of on.querySelectorAll('button, a[href], summary, input, [role="button"]')) if (e.getClientRects().length) add(e.getBoundingClientRect());
+      const c = on.getBoundingClientRect();
+      if (shape && shape[0] >= c.right - 1) X0 = Math.max(0, c.right); else if (shape && shape[2] <= c.left + 1) X1 = Math.min(W, c.left);
+      else if (shape && shape[1] >= c.bottom - 1) Y0 = Math.max(0, c.bottom); else if (shape && shape[3] <= c.top + 1) Y1 = Math.min(H, c.top);
+      else add(c);
     }
     for (const sel of ['.bar', '.rail', '.pager']) { const e = Q(sel); if (e && e.getClientRects().length && getComputedStyle(e).visibility === 'visible') add(e.getBoundingClientRect()); }
-    const xs = [...new Set([0, W, ...O.flatMap((o) => [Math.max(0, o.l), Math.min(W, o.r)])])].sort((a, b) => a - b);
+    const xs = [...new Set([X0, X1, ...O.flatMap((o) => [Math.min(X1, Math.max(X0, o.l)), Math.min(X1, Math.max(X0, o.r))])])].sort((a, b) => a - b);
     let best = { w: 0, h: 0, box: [0, 0, 0, 0] };
     for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) {
       const x0 = xs[i], x1 = xs[j]; if (x1 - x0 <= best.w) continue;
       const cut = O.filter((o) => o.r > x0 + 0.5 && o.l < x1 - 0.5).sort((a, b) => a.t - b.t);
-      let y = 0;
-      for (const o of [...cut, { t: H, b: H }]) {
-        const gap = Math.min(o.t, H) - y;
-        if (gap > 1) { const w = Math.min(x1 - x0, gap * ratio); if (w > best.w) best = { w, h: w / ratio, box: [x0, y, x1, Math.min(o.t, H)] }; }
+      let y = Y0;
+      for (const o of [...cut, { t: Y1, b: Y1 }]) {
+        const gap = Math.min(o.t, Y1) - y;
+        if (gap > 1) { const w = Math.min(x1 - x0, gap * ratio); if (w > best.w) best = { w, h: w / ratio, box: [x0, y, x1, Math.min(o.t, Y1)] }; }
         y = Math.max(y, o.b);
       }
     }
@@ -252,6 +260,7 @@
   // The stage, stop by stop. A stop is put on stage; then the stage tells where it drew its beads and its names.
   // fly: the flight to the stop is waited for, as a visitor sees it. Without it the stop is shown at once as it stands at the end of its flight.
   // A little later the page has told the browser the colour of the scene.
+  const SMALL = 0.8;
   window.__shapes = async (fly, from, to) => {
     const st = window.__stage, root = document.documentElement;
     if (!st || !st.world || !st.world.bounds || root.classList.contains('flat')) return [{ name: 'stage', lines: 0, flags: ['the stage is off'] }];
@@ -302,7 +311,8 @@
       // the shape with the names that show on it, held against the largest place it could take
       const whole = body.slice();
       for (const t of b.tags) if (t.on) { whole[0] = Math.min(whole[0], t.box[0]); whole[1] = Math.min(whole[1], t.box[1]); whole[2] = Math.max(whole[2], t.box[2]); whole[3] = Math.max(whole[3], t.box[3]); }
-      const sw = whole[2] - whole[0], sh = whole[3] - whole[1], room = street || sw <= 0 || sh <= 0 ? null : (() => { try { return window.__room(sw / sh); } catch (e) { return null; } })();
+      const sw = whole[2] - whole[0], sh = whole[3] - whole[1], room = street || sw <= 0 || sh <= 0 ? null : (() => { try { return window.__room(sw / sh, whole); } catch (e) { return null; } })();
+      if (room && !b.as && sw < room.best.w * SMALL) flags.push(`small: the shape is ${Math.round(sw)}px wide, ${Math.round((sw / room.best.w) * 100)}% of the ${Math.round(room.best.w)}px that the scene leaves free for it`);
       out.push({ name: 'stage:' + st.stops[k].id, lines: 1, flags, box: body, tags: b.tags, whole, room: room ? { w: Math.round(room.best.w), h: Math.round(room.best.h), box: room.best.box.map(Math.round), fill: Math.round((sw / room.best.w) * 100) / 100 } : null });
     }
     if (to == null) { st.goTo(0); W.snap(); await frames(2); }

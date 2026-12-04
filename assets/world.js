@@ -769,6 +769,8 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
       if (k >= 0) { s.focus = k; s.az += (forms.street.plots[k].cx / Math.max(1, forms.street.half)) * -0.09; }
       return s;
     });
+    // Two stops that show one thing before and after a change stand in one frame, at one scale: each is fitted as both.
+    for (const s of S) s.mates = S.some((t) => t.fitForm === s.fitForm && t.form !== t.fitForm) ? S.filter((t) => t.fitForm === s.fitForm) : [s];
   }
   buildForms();
 
@@ -877,11 +879,51 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
     }
     return { tx, ty, tz, az: s.az, el: s.el, d, cx: Lf.cx, cy: Lf.cy, r: Math.hypot(hw, hh, hd), lined };
   }
+  // What the eye sees of a pose: the box of the shape and of its names on the canvas, as parts of its width and of its height.
+  // The outline of solve() is flat. Here a bead near the eye is larger than a far one, as it is drawn.
+  function sight(s, p, hide) {
+    const ce = Math.cos(p.el), se = Math.sin(p.el), sa = Math.sin(p.az), ca = Math.cos(p.az), k = 1 / (2 * tanF), ex = p.tx + p.d * ce * sa, ey = p.ty + p.d * se, ez = p.tz + p.d * ce * ca, q = [1e9, 1e9, -1e9, -1e9];
+    const eat = (x, y, z, r) => {
+      const ax = x - ex, ay = y - ey, az = z - ez, dep = -(ax * ce * sa + ay * se + az * ce * ca);
+      if (dep < 0.1) return;
+      const X = p.cx + ((ax * ca - az * sa) * k) / (aspect * dep), Y = p.cy - ((-ax * sa * se + ay * ce - az * ca * se) * k) / dep, ry = (r * k) / dep, rw = ry / aspect;
+      if (X - rw < q[0]) q[0] = X - rw; if (Y - ry < q[1]) q[1] = Y - ry; if (X + rw > q[2]) q[2] = X + rw; if (Y + ry > q[3]) q[3] = Y + ry;
+    };
+    for (const t of s.mates || [s]) {
+      const G = t.form, off = t === s ? hide : t.loose ? '' : t.hide;
+      outline(G, t, eat);
+      // a shape that reaches under the words of its scene has no names on it
+      if (s.bare) continue;
+      for (const id in G.anchors) {
+        const a = G.anchors[id];
+        if (a.kind === 'decal' || (off && id.startsWith(off))) continue;
+        if (a.grp != null && G.solo && t.focus !== a.grp) continue;
+        // a name is a plate that faces the eye: its four corners
+        const lw = a.lw || a.wide || 5.2, lh = a.lh || 3.2, ox = a.align === 'left' ? 0 : a.align === 'right' ? 1 : 0.5, oy = a.top ? 1 : a.align ? 0.5 : 0;
+        for (const qx of [-ox, 1 - ox]) for (const qy of [-oy, 1 - oy]) eat(a.p[0] + ca * lw * qx - se * sa * lh * qy, a.p[1] + ce * lh * qy, a.p[2] - sa * lw * qx - se * ca * lh * qy, 0);
+      }
+    }
+    return q;
+  }
+  // A frame that the page measured is filled as the eye sees it: the camera comes as near as the frame lets it, and what is seen stands in the middle of the frame.
+  function fill(s, p, hide) {
+    const b = s.box, cy = b.cy * seen, h = b.h * seen;
+    for (let i = 0; i < 6; i++) {
+      const q = sight(s, p, hide), k = Math.max((q[2] - q[0]) / b.w, (q[3] - q[1]) / h);
+      if (!(k > 0) || !isFinite(k)) return p;
+      p.d *= k;
+      if (Math.abs(k - 1) < 0.002) break;
+    }
+    const q = sight(s, p, hide);
+    if (q[0] <= q[2]) { p.cx += b.cx - (q[0] + q[2]) / 2; p.cy += cy - (q[1] + q[3]) / 2; }
+    return p;
+  }
   // A shape that stands under columns of text has no names on it: the text names its columns. Where it cannot be put under them, it has its names.
   function pose(s) {
     let p = solve(s, s.hide);
     s.loose = !!(s.cols && s.hide && !p.lined);
     if (s.loose) p = solve(s, '');
+    if (s.box && s.box.fit && !p.lined && !s.fitForm.extent) fill(s, p, s.loose ? '' : s.hide);
     return keep(s, p);
   }
   // The outline of a shape is flat: it does not know that a bead near the eye is drawn lower than a far one. Here the beads are seen from where the eye stands.
@@ -1204,6 +1246,18 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
     align(id, x0, x1, left) { const k = S.findIndex((s) => s.id === id); if (k < 0) return; S[k].ax = x1 > x0 ? [x0, x1, !!left] : null; poses[k] = pose(S[k]); },
     // the page tells which part of the screen the words of a stop leave to its shape, as fractions of the viewport
     frame(id, box) { const k = S.findIndex((s) => s.id === id); if (k < 0) return; S[k].box = box || null; S[k].bare = !!(box && box.bare); poses[k] = pose(S[k]); },
+    // The width of a shape over its height, as the eye sees it at its stop with its names on: the page looks for a place of that form.
+    // 0: the shape has no form of its own to place (a street runs past both sides of the screen; columns of beads stand under the columns of their text).
+    // bare: the form of the shape without its names, for a place where it reaches under the words.
+    aspect(id, bare) {
+      const s = S.find((x) => x.id === id);
+      if (!s || s.fitForm.extent || (s.cols && s.ax && !mobile)) return 0;
+      const was = s.bare;
+      s.bare = !!bare;
+      const hide = s.loose ? '' : s.hide, q = sight(s, solve(s, hide), hide), w = (q[2] - q[0]) * VW, h = (q[3] - q[1]) * VH;
+      s.bare = was;
+      return w > 0 && h > 0 ? w / h : 0;
+    },
     // For the tests: the stop on stage is shown as it stands at the end of its flight, with no flight. The next frame draws it so.
     snap() {
       const p = poses[cur], F = S[cur].form;
@@ -1235,7 +1289,7 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
         tags.push({ id: s.id, box: q.map(r1), on: (s.goal || 0) >= 0.5 });
       }
       const rest = Math.abs(camV.tx) + Math.abs(camV.ty) + Math.abs(camV.tz) < 0.05 && Math.abs(camV.ld) < 0.002 && Math.abs(camV.cx) + Math.abs(camV.cy) < 0.001 && Math.abs(camV.az) + Math.abs(camV.el) < 0.002;
-      return { stop: S[cur].id, form: F.key, beads: b.map(r1), mid: c.map(r1), tags, w: VW, h: VH, seen, rest };
+      return { stop: S[cur].id, form: F.key, as: St.fitForm !== F ? St.fitForm.key : '', beads: b.map(r1), mid: c.map(r1), tags, w: VW, h: VH, seen, rest };
     },
     relayout(m) { if (m === mobile) return false; mobile = m; buildForms(); resize(); launch(1); return true; },
     resize,
