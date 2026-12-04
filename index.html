@@ -438,11 +438,11 @@
 })();
 window.track = function (name, params) { if (window.gtag) window.gtag('event', name, params || {}); };
 </script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230d3b32'/%3E%3Crect x='11' y='40.5' width='38' height='9' rx='3' fill='%23a9c9ba'/%3E%3Crect x='11' y='27.5' width='38' height='9' rx='3' fill='%23f3ecdd'/%3E%3Crect x='15' y='14.5' width='38' height='9' rx='3' fill='%23ff6a2b'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230d3b32'/%3E%3Ccircle cx='28' cy='37' r='17' fill='%23f3ecdd'/%3E%3Ccircle cx='46' cy='18' r='8' fill='%23ff6a2b'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){for(const h of['https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js','./assets/world.js?v=dd24acac27']){const l=document.createElement('link');l.rel='modulepreload';l.href=h;document.head.appendChild(l)}}</script>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){const l=document.createElement('link');l.rel='modulepreload';l.href='./assets/world.js?v=b96abb9ee1';document.head.appendChild(l)}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Unbounded:wght@500..800&display=swap">
 <script>
@@ -494,11 +494,13 @@ html.flat .stage{display:none}
 /* boot */
 .boot{position:fixed;z-index:100;inset:0;display:grid;place-items:center;align-content:center;gap:34px;background:#0d3b32;color:#f3ecdd;transition:opacity .7s .1s,visibility .7s .1s}
 html.ready .boot{opacity:0;visibility:hidden}
-html:not(.js) .boot{display:none}
-.boot-s{display:flex;flex-direction:column-reverse;gap:5px;width:66px}
-.boot-s i{height:8px;border-radius:3px;background:#f3ecdd;opacity:0;animation:lay 1.7s cubic-bezier(.2,.8,.2,1) infinite}
-.boot-s i:nth-child(2){animation-delay:.12s;background:#cfc6b2}.boot-s i:nth-child(3){animation-delay:.24s}.boot-s i:nth-child(4){animation-delay:.36s;background:#a9c9ba}.boot-s i:nth-child(5){animation-delay:.48s;background:#ff6a2b}
-@keyframes lay{0%{opacity:0;transform:translate3d(0,-22px,0)}22%,72%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+html:not(.js) .boot,html.flat .boot{display:none}
+.boot-s{position:relative;width:70px;height:70px}
+.boot-s i{position:absolute;border-radius:50%}
+.boot-s i:first-child{inset:12px 14px 4px 2px;background:#f3ecdd;animation:blob 2.6s ease-in-out infinite}
+.boot-s i:last-child{width:20px;height:20px;right:2px;top:2px;background:#ff6a2b;animation:drip 2.6s ease-in-out infinite}
+@keyframes blob{0%,100%{border-radius:50%}33%{border-radius:58% 42% 55% 45%/45% 58% 42% 55%}66%{border-radius:44% 56% 46% 54%/56% 44% 58% 42%}}
+@keyframes drip{0%,100%{transform:none}50%{transform:translate3d(-13px,15px,0) scale(.62)}}
 .boot-t{font:500 12px/1 var(--f-mono);letter-spacing:.2em;opacity:.8}
 .boot-t b{font:700 12px/1 var(--f-disp);letter-spacing:.04em;margin-left:6px}
 
@@ -543,6 +545,9 @@ html:not(.js) .boot{display:none}
 .step{position:relative;min-height:86vh;min-height:86svh}
 .step:first-child,.step:last-child{min-height:100vh;min-height:100svh}
 .step[data-ch="exp"]{min-height:72vh;min-height:72svh}
+/* a short stay is on the stream like the others; its scene is passed sooner */
+.step.brief{min-height:46vh;min-height:46svh}
+.step.brief .h-l{font-size:clamp(27px,3.3vw,52px)}
 .step.s2{min-height:164vh;min-height:164svh}
 .copy{position:fixed;z-index:2;left:var(--gx);top:0;bottom:0;height:fit-content;margin-block:auto;width:min(41vw,640px);display:flex;flex-direction:column;align-items:flex-start;gap:18px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s linear,visibility 0s .15s}
 .copy.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s .17s linear,visibility 0s .17s}
@@ -579,6 +584,8 @@ html.en .h-xl{font-size:clamp(54px,8.2vw,150px);letter-spacing:-.05em}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font:500 13px/1.5 var(--f-mono);letter-spacing:.02em;color:var(--ink-2)}
 .live{display:inline-flex;align-items:center;gap:7px;padding:5px 10px 5px 9px;border-radius:999px;background:var(--ember);color:#0b2a24;font:700 11.5px/1 var(--f-sans);letter-spacing:0}
 .live::before{content:"";width:6px;height:6px;border-radius:50%;background:#0b2a24}
+.place{display:inline-flex;align-items:center;gap:8px;padding:5px 11px 5px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink);font:700 11.5px/1 var(--f-sans);letter-spacing:0}
+.place::before{content:"";width:8px;height:8px;border-radius:50% 50% 50% 0;transform:rotate(135deg);background:var(--acc)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips li{padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:var(--chip);font:500 12px/1.2 var(--f-mono);letter-spacing:.01em}
 .chips li.n{border-style:dashed;color:var(--ink-3)}
@@ -722,6 +729,7 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain;background:rgba(4,2
 /* consent */
 .consent{position:fixed;z-index:60;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:min(400px,calc(100vw - 32px));display:grid;gap:12px;padding:18px;border-radius:18px;background:#f6f1e6;color:#0b2a24;box-shadow:0 18px 50px rgba(3,18,14,.34);transform:translateY(24px);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}
 .consent.in{transform:none;opacity:1}
+.consent[hidden]{display:none}
 .consent p{font:450 13.5px/1.6 var(--f-sans)}
 .consent-k{font:500 10.5px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(11,42,36,.56)}
 .consent-a{display:flex;gap:8px;justify-content:flex-end}
@@ -1044,10 +1052,10 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 </div></noscript>
 <!-- /seo:text -->
 <div class="stage" aria-hidden="true"><canvas id="stage"></canvas></div>
-<div class="boot" aria-hidden="true"><div class="boot-s"><i></i><i></i><i></i><i></i><i></i></div><p class="boot-t">YEONGYU<b>.ME</b></p></div>
+<div class="boot" aria-hidden="true"><div class="boot-s"><i></i><i></i></div><p class="boot-t">YEONGYU<b>.ME</b></p></div>
 <div class="prog" id="prog" aria-hidden="true"></div>
 <header class="bar">
-  <a class="mark" href="#main" data-go="0" aria-label="Yeongyu Yang"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="41" width="46" height="11" rx="3.5" fill="currentColor" opacity=".5"/><rect x="6" y="27" width="46" height="11" rx="3.5" fill="currentColor"/><rect x="12" y="13" width="46" height="11" rx="3.5" fill="var(--acc)"/></svg><span>Yeongyu Yang</span></a>
+  <a class="mark" href="#main" data-go="0" aria-label="Yeongyu Yang"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="27" cy="37" r="21" fill="currentColor"/><circle cx="50" cy="15" r="10" fill="var(--acc)"/></svg><span>Yeongyu Yang</span></a>
   <p class="bar-mid" aria-hidden="true"><b id="chNo">01</b><span id="chName"></span></p>
   <div class="bar-r">
     <button class="tilt-btn" type="button" id="tiltBtn" aria-pressed="false" hidden><i aria-hidden="true"></i><span>Tilt</span></button>
@@ -1063,13 +1071,13 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <dialog class="index" id="index" closedby="any" aria-labelledby="indexTitle"><h1 class="sr-only" id="indexTitle">Index</h1><button class="x" type="button" data-close>×</button><ol id="indexList"></ol></dialog>
 <div class="consent" id="consent" hidden><span class="consent-k">Cookies</span><p id="consentMsg"></p><div class="consent-a"><button type="button" id="consentNo"></button><button type="button" class="ok" id="consentOk"></button></div></div>
 <script type="module">
-/* yeongyu.me — the page. The words are here; the sheets are in assets/world.js. */
+/* yeongyu.me — the page. The words are here; the liquid is in assets/world.js. */
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), pad2 = (n) => String(n).padStart(2, '0');
 const ESC = new Map([['&', '&amp;'], ['<', '&lt;'], ['>', '&gt;'], ['"', '&quot;'], ["'", '&#39;']]);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ESC.get(c));
 const track = (n, p) => { try { if (window.track) window.track(n, p); } catch (e) { /* stats never break the page */ } };
-const MAIL = 'mail@yeongyu.me', THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js', WORLD_URL = './assets/world.js?v=dd24acac27';
+const MAIL = 'mail@yeongyu.me', WORLD_URL = './assets/world.js?v=b96abb9ee1';
 
 // ?probe= turns parts of the stage off or on, to find what a device does with them: nogl (no stage at all), noshadow, low | mid | high (force a quality tier), tilt (a slow tilt without a sensor)
 const QS = new URLSearchParams(location.search), PROBE = QS.get('probe') || '';
@@ -1552,26 +1560,26 @@ const DATA = {
 // words that only this layout needs
 const X = {
   ko: {
-    'x.name': '양연규', 'x.day1': '장 · 2016.12부터', 'x.day2': '한 장이 한 달입니다.', 'x.cue': '아래로', 'x.more': '자세히', 'x.close': '닫기', 'x.prev': '이전 장면', 'x.next': '다음 장면', 'x.index': '목차', 'x.tilt': '기울기',
+    'x.name': '양연규', 'x.day1': '개월 · 2016.12부터', 'x.day2': '한 덩어리로 흘러 왔습니다.', 'x.cue': '아래로', 'x.more': '자세히', 'x.close': '닫기', 'x.prev': '이전 장면', 'x.next': '다음 장면', 'x.index': '목차', 'x.tilt': '센서', 'pl.lab': '실험실', 'pl.bank': '거래소', 'pl.air': '방송국', 'pl.shop': '장터', 'pl.desk': '창구', 'x.exp.hint': '물방울 하나가 회사 한 곳입니다. 길이가 다닌 기간입니다. 그 위에 선 것이 그 회사의 공간입니다.',
     'ch.intro': '시작', 'ch.about': '소개', 'ch.exp': '경력', 'ch.now': '최근 작업', 'ch.work': '대표 프로젝트', 'ch.lab': '오픈소스', 'ch.arc': '전체 프로젝트', 'ch.stack': '기술 스택', 'ch.contact': '연락처',
     'x.exp.more': '프로젝트 %n개', 'x.exp.one': '프로젝트 1개', 'x.flow.k': '데이터 흐름', 'x.zero.h': '불일치 <em>0</em>. 노출 <em>0</em>.',
-    'x.arc.h': '프로젝트 <em>%n</em>개.<br>%a — %b.', 'x.arc.hint': '카드 한 장이 프로젝트 하나입니다. 폭이 기간입니다. 주황색은 PL로 이끈 프로젝트입니다.', 'x.arc.list': '전체 목록', 'x.arc.n': '%n개', 'x.arc.etc': '그 외',
-    'x.stack.h': '판 하나가 기술 하나입니다. 두꺼운 판이 주력입니다.', 'x.stack.flat': 'Java · Spring Boot가 주력입니다.', 'x.tip.now': '이번 달', 'x.tip.live': '지금', 'x.tip.mail': '눌러서 메일 주소 복사', 'x.site': '사이트', 'x.stat.pl': 'PL로 이끈 프로젝트',
+    'x.arc.h': '프로젝트 <em>%n</em>개.<br>%a — %b.', 'x.arc.hint': '긴 물방울 하나가 프로젝트 하나입니다. 길이가 기간입니다. 주황색은 PL로 이끈 프로젝트입니다.', 'x.arc.list': '전체 목록', 'x.arc.n': '%n개', 'x.arc.etc': '그 외',
+    'x.stack.h': '기둥 하나가 한 분야입니다. 높이가 도구 수입니다. 주황이 주력입니다.', 'x.stack.flat': 'Java · Spring Boot가 주력입니다.', 'x.tip.now': '이번 달', 'x.tip.live': '지금', 'x.tip.mail': '눌러서 메일 주소 복사', 'x.site': '사이트', 'x.stat.pl': 'PL로 이끈 프로젝트',
     'x.dom': ['방송', '광고', '이커머스', '금융', '바이오', '임상 데이터'], 'x.lock': '%s 0%', 'x.loop': '개발 루프', 'x.cmp.a': '원본 데이터',
   },
   en: {
-    'x.name': 'Yeongyu<br>Yang', 'x.day1': 'sheets since 2016.12', 'x.day2': 'One sheet is one month.', 'x.cue': 'Scroll', 'x.more': 'Details', 'x.close': 'Close', 'x.prev': 'Previous scene', 'x.next': 'Next scene', 'x.index': 'Index', 'x.tilt': 'Tilt',
+    'x.name': 'Yeongyu<br>Yang', 'x.day1': 'months since 2016.12', 'x.day2': 'One body, still flowing.', 'x.cue': 'Scroll', 'x.more': 'Details', 'x.close': 'Close', 'x.prev': 'Previous scene', 'x.next': 'Next scene', 'x.index': 'Index', 'x.tilt': 'Sensors', 'pl.lab': 'Lab', 'pl.bank': 'Exchange', 'pl.air': 'Station', 'pl.shop': 'Market', 'pl.desk': 'Front desk', 'x.exp.hint': 'One drop is one employer. Its length is the length of the stay. What stands on it is the place of that employer.',
     'ch.intro': 'Intro', 'ch.about': 'About', 'ch.exp': 'Career', 'ch.now': 'Recent work', 'ch.work': 'Selected work', 'ch.lab': 'Open source', 'ch.arc': 'All projects', 'ch.stack': 'Stack', 'ch.contact': 'Contact',
     'x.exp.more': '%n projects', 'x.exp.one': '1 project', 'x.flow.k': 'Data flow', 'x.zero.h': '<em>Zero</em> mismatches. <em>Zero</em> exposures.',
-    'x.arc.h': '<em>%n</em> projects.<br>%a — %b.', 'x.arc.hint': 'One card is one project. Its width is its duration. Orange marks the ones led as PL.', 'x.arc.list': 'Full list', 'x.arc.n': '%n', 'x.arc.etc': 'Other',
-    'x.stack.h': 'One sheet is one tool. The thick sheets are the core.', 'x.stack.flat': 'Java and Spring Boot are the core.', 'x.tip.now': 'this month', 'x.tip.live': 'Now', 'x.tip.mail': 'Press to copy the address', 'x.site': 'Site', 'x.stat.pl': 'Projects led as PL',
+    'x.arc.h': '<em>%n</em> projects.<br>%a — %b.', 'x.arc.hint': 'One long drop is one project. Its length is its duration. Orange marks the ones led as PL.', 'x.arc.list': 'Full list', 'x.arc.n': '%n', 'x.arc.etc': 'Other',
+    'x.stack.h': 'One column is one field. Its height is its number of tools. Orange is the core.', 'x.stack.flat': 'Java and Spring Boot are the core.', 'x.tip.now': 'this month', 'x.tip.live': 'Now', 'x.tip.mail': 'Press to copy the address', 'x.site': 'Site', 'x.stat.pl': 'Projects led as PL',
     'x.dom': ['Broadcast', 'Ads', 'Commerce', 'Finance', 'Bio', 'Clinical data'], 'x.lock': '%s 0%', 'x.loop': 'Dev loop', 'x.cmp.a': 'Raw data',
   },
 };
 const t = (k) => { const a = STR[lang] || STR.ko, b = X[lang] || X.ko; return a[k] != null ? a[k] : b[k] != null ? b[k] : STR.ko[k] != null ? STR.ko[k] : X.ko[k] != null ? X.ko[k] : k; };
 const L = (v) => (v && typeof v === 'object' && !Array.isArray(v) && ('ko' in v || 'en' in v) ? (v[lang] != null ? v[lang] : v.ko) : v);
 
-/* ---------- time: one sheet for every month since the first job began ---------- */
+/* ---------- time: the stream is one unit long for every month since the first job began ---------- */
 const d0 = new Date(), M0 = 2016 * 12 + 11, MNOW = d0.getFullYear() * 12 + d0.getMonth(), M = clamp(MNOW - M0 + 1, 110, 360);
 const ymOf = (i) => { const k = M0 + i; return `${Math.floor(k / 12)}.${pad2((k % 12) + 1)}`; };
 const ym = (s) => { const m = /(\d{4})(?:\.(\d{1,2}))?/.exec(s || ''); return m ? [+m[1], m[2] ? +m[2] : 0] : null; };
@@ -1583,11 +1591,18 @@ const span = (period) => {
   return { lo: s[0] * 12 + (s[1] ? s[1] - 1 : 0), hi: now ? MNOW : e[0] * 12 + (e[1] ? e[1] - 1 : 11), exact: !!s[1] && (now || !!e[1]) };
 };
 const E = DATA.experience, WK = DATA.featured, NOW = DATA.now, PJ = DATA.projects;
-// The career chapter has a scene for the employer of today and for every employer of a year or more. The full record stays in the project list and in the written résumé.
-const EXP = E.map((e, i) => ({ i, sp: span(e.period) })).filter(({ i, sp }) => E[i].current || (sp && sp.exact && sp.hi - sp.lo + 1 >= 12));
-const SPANS = EXP.map(({ i, sp }) => ({ id: 'exp-' + i, e: i, a: clamp(sp.lo - M0, 0, M - 1), b: clamp(E[i].current ? M - 1 : sp.hi - M0, 0, M - 1) }));
-const spanAt = (m) => SPANS.find((s) => m >= s.a && m <= s.b);
 const koOf = (v) => String((v && v.ko) || v || '');
+// Every employer has a scene, and a place of its own kind on the stream of time. The kinds are five, by what the work was for.
+const PLACE = { lab: ['BioNexus', 'Oprimed', 'THERAGEN BIO'], bank: ['KIDB자금중개', 'Illuminarean LLC'], air: ['유앤아이티소프트', '임플릿'], shop: ['에이코닉', 'CJ DBASE&'], desk: ['MBI솔루션', '리치온'] };
+const placeOf = (e) => Object.keys(PLACE).find((k) => PLACE[k].includes(koOf(e.name))) || 'desk';
+const EXP = E.map((e, i) => ({ i, sp: span(e.period) })).filter(({ sp }) => sp);
+// A stay of a year or more is long. A shorter one is on the stream like the others, smaller, and its scene is passed sooner.
+const SPANS = (() => {
+  const all = EXP.map(({ i, sp }) => ({ id: 'exp-' + i, e: i, lo: sp.lo - M0, hi: (E[i].current ? Math.max(MNOW, sp.lo) : sp.hi) - M0, exact: sp.exact || !!E[i].current, cat: placeOf(E[i]) }));
+  // a period that is known by its year only gives way to the dated stay before it
+  for (const s of all) if (!s.exact) { const before = all.filter((p) => p !== s && p.exact && p.lo < s.lo && p.hi >= s.lo && p.hi < s.hi).map((p) => p.hi); if (before.length) s.lo = Math.max(...before) + 1; }
+  return all.map((s) => { const cur = !!E[s.e].current, ahead = cur && s.lo > M - 1, a = ahead ? M : clamp(s.lo, 0, M - 1), b = ahead ? M : clamp(s.hi, a, M - 1); return { id: s.id, e: s.e, a, b, cat: s.cat, kind: cur ? 'now' : s.exact && b - a + 1 >= 12 ? 'long' : 'short' }; });
+})();
 // which employer a company key of the project list belongs to
 const COKEYS = Object.keys(DATA.companies);
 const EXPCO = E.map((e, i) => {
@@ -1604,8 +1619,9 @@ const Y0 = 2016, Y1 = Math.floor((M0 + Math.max(...ARC.map((p) => p.m0 + p.len -
 // a project of an employer without a scene is dated by its year
 const quiet = (company) => { const i = E.findIndex((e) => koOf(e.name) === koOf(company) || (koOf(e.alt) && koOf(e.alt) === koOf(company))); return i >= 0 && !EXP.some((x) => x.i === i); };
 const wkPeriod = (f) => (quiet(f.company) ? [...new Set(parts(f.period).map((x) => (ym(x) || [])[0]).filter(Boolean))].join(' — ') : f.period);
-// the stack: every tool of a group is a sheet, listed from the bottom of its pile. 2 = the core of the core, 1 = core.
+// the stack: every tool of a group is a part of its column, listed from the bottom. 2 = the core of the core, 1 = core.
 const CORE = ['Java', 'Spring Boot'], STK = [];
+const coreB = (h) => CORE.reduce((x, n) => (new RegExp('<b>[^<]*' + n + '[^<]*</b>').test(x) ? x : x.replace(new RegExp('(^|[^A-Za-z>])(' + n + ')(?![A-Za-z])'), '$1<b>$2</b>')), String(h || ''));
 const STKG = DATA.stack.map((s) => {
   const cut = (x) => x.split('·').map((y) => y.trim()).filter(Boolean), bold = [], rest = [];
   s.lines.forEach((ln) => { const h = String(L(ln)); for (const m of h.matchAll(/<b>(.*?)<\/b>/g)) bold.push(...cut(m[1])); rest.push(...cut(h.replace(/<b>.*?<\/b>/g, ' · ').replace(/[()]/g, ' · '))); });
@@ -1616,7 +1632,7 @@ const STKG = DATA.stack.map((s) => {
 /* ---------- scenes ---------- */
 const SECTIONS = [
   { id: 'hero', ch: 'intro', lay: 'R' }, { id: 'about', ch: 'about', lay: 'L' },
-  ...EXP.map(({ i }) => ({ id: 'exp-' + i, ch: 'exp', lay: 'T' })),
+  ...EXP.map(({ i }, n) => ({ id: 'exp-' + i, ch: 'exp', lay: 'T', cls: SPANS[n].kind === 'short' ? 'brief' : '' })),
   { id: 'now', ch: 'now', lay: 'T' }, { id: 'flow', ch: 'now', lay: 'T' }, { id: 'zero', ch: 'now', lay: 'L' },
   { id: 'perf', ch: 'now', lay: 'R', stops: ['perf-a', 'perf-b'] }, { id: 'loop', ch: 'now', lay: 'R' },
   ...WK.map((_, i) => ({ id: 'work-' + i, ch: 'work', lay: i % 2 ? 'L' : 'R' })),
@@ -1659,10 +1675,10 @@ const COPY = {
     <ul class="nums"><li><b>${PJ.length}</b><span>Projects</span></li><li><b>${PJ.filter((p) => p.pl).length}</b><span>Project Lead</span></li><li><b>10<small>×</small></b><span>Throughput</span></li><li><b>−80<small>%</small></b><span>Workload</span></li></ul>
     ${moreBtn(t('x.more'), 'data-open="about"', t('ch.about'))}`,
   exp: (i) => {
-    const e = E[i], name = L(e.name), alt = L(e.alt), projs = (L(e.projects) || []), co = EXPCO[i], cnt = co ? PJ.filter((p) => p.co === co).length : 0, pos = EXP.findIndex((x) => x.i === i);
+    const e = E[i], name = L(e.name), alt = L(e.alt), projs = (L(e.projects) || []), co = EXPCO[i], cnt = co ? PJ.filter((p) => p.co === co).length : 0, pos = EXP.findIndex((x) => x.i === i), sp = SPANS[pos], brief = sp.kind === 'short';
     return `${kick('03', t('ch.exp'), `${pad2(pos + 1)} / ${pad2(EXP.length)}`)}<h2 class="h-l">${esc(name)}${alt && alt !== name ? `<small>${esc(alt)}</small>` : ''}</h2>
-      <p class="meta">${e.current ? `<span class="live">${esc(t('exp.live'))}</span>` : `<span>${esc(e.period)}</span>`}${[L(e.domain), L(e.role)].filter(Boolean).map((x, k) => `<span>${k || !e.current ? '· ' : ''}${esc(x)}</span>`).join('')}</p>
-      ${L(e.summary) || projs.length ? `<div class="side">${L(e.summary) ? `<p class="lede">${esc(L(e.summary))}</p>` : ''}${projs.length ? chips(projs) : ''}${cnt ? moreBtn(cnt === 1 ? t('x.exp.one') : t('x.exp.more').replace('%n', cnt), `data-open="arc" data-co="${co}"`, name) : ''}</div>` : ''}`;
+      <p class="meta"><span class="place">${esc(t('pl.' + sp.cat))}</span>${e.current ? `<span class="live">${esc(t('exp.live'))}</span>` : `<span>${esc(e.period)}</span>`}${[L(e.domain), L(e.role)].filter(Boolean).map((x, k) => `<span>${k || !e.current ? '· ' : ''}${esc(x)}</span>`).join('')}</p>
+      <div class="side">${L(e.summary) ? `<p class="lede">${esc(L(e.summary))}</p>` : ''}${projs.length && !brief ? chips(projs) : ''}${cnt ? moreBtn(cnt === 1 ? t('x.exp.one') : t('x.exp.more').replace('%n', cnt), `data-open="arc" data-co="${co}"`, name) : ''}${pos === 0 ? `<p class="hint only3d">${esc(t('x.exp.hint'))}</p>` : ''}</div>`;
   },
   now: () => `${kick('04', t('now.r'))}<h2 class="h-m">${t('now.lead')}</h2><p class="lede">${esc(t('now.sub'))}</p>${moreBtn(t('x.exp.more').replace('%n', NOW.projects.length), 'data-open="now"', t('ch.now'))}`,
   flow: () => `${kick('04', t('x.flow.k'), 'Oprimed · 2026')}<h2 class="h-m">${esc(t('now.flow'))}</h2><ol class="stages">${NOW.stages.map((s) => `<li><i>${esc(s.k)}</i><b>${esc(L(s.name))}</b><span>${esc(L(s.head))}</span></li>`).join('')}</ol>`,
@@ -1690,7 +1706,7 @@ const COPY = {
   },
   archive: () => `${kick('07', t('ch.arc'))}<h2 class="h-l">${t('x.arc.h').replace('%n', PJ.length).replace('%a', Y0).replace('%b', Y1)}</h2>
     <div class="side"><div class="filters" role="group" aria-label="${esc(t('aria.filter'))}">${filterBtns(arcCo, 'data-co')}</div><p class="hint only3d" id="arcHint">${esc(t('x.arc.hint'))}</p>${moreBtn(t('x.arc.list'), 'data-open="arc"', t('ch.arc'))}</div>`,
-  stack: () => `${kick('08', t('stack.r'))}<h2 class="h-m"><span class="only3d">${esc(t('x.stack.h'))}</span><span class="onlyflat">${esc(t('x.stack.flat'))}</span></h2><div class="stk">${DATA.stack.map((s) => `<div><h3>${esc(s.h)}</h3><p>${L(s.lines[0])}</p><p>${L(s.lines[1])}</p></div>`).join('')}</div>`,
+  stack: () => `${kick('08', t('stack.r'))}<h2 class="h-m"><span class="only3d">${esc(t('x.stack.h'))}</span><span class="onlyflat">${esc(t('x.stack.flat'))}</span></h2><div class="stk">${DATA.stack.map((s) => `<div><h3>${esc(s.h)}</h3><p>${coreB(L(s.lines[0]))}</p><p>${coreB(L(s.lines[1]))}</p></div>`).join('')}</div>`,
   contact: () => `${kick('09', t('contact.r'))}<h2 class="mail"><a href="mailto:${MAIL}">mail@<wbr>yeongyu.me</a></h2>
     <div class="acts"><button class="btn solid" type="button" id="copyMail">${esc(t('contact.copy'))}</button>${ext('https://github.com/uygnoey', 'GitHub')}${ext('https://yeongyucareer.notion.site/info', t('contact.notion'))}${ext('https://www.instagram.com/uygnoey/', 'Instagram')}</div>
     <p class="foot">${t('hero.handle')}<br>© ${d0.getFullYear()} Yeongyu Yang · <button class="lnk" type="button" id="cookieSettings">${esc(t('cookie.settings'))}</button></p>`,
@@ -1725,7 +1741,7 @@ let secEls = [], copies = [], railBtns = [], idxBtns = [], anchors = [], vh = in
 const isFlat = () => root.classList.contains('flat');
 
 function render() {
-  main.innerHTML = SECTIONS.map((s) => `<section class="step${s.stops ? ' s2' : ''}" id="s-${s.id}" data-ch="${s.ch}" data-lay="${s.lay}"><div class="copy" data-id="${s.id}">${copyOf(s.id)}</div></section>`).join('');
+  main.innerHTML = SECTIONS.map((s) => `<section class="step${s.stops ? ' s2' : ''}${s.cls ? ' ' + s.cls : ''}" id="s-${s.id}" data-ch="${s.ch}" data-lay="${s.lay}"><div class="copy" data-id="${s.id}">${copyOf(s.id)}</div></section>`).join('');
   secEls = $$('.step', main); copies = secEls.map((s) => s.firstElementChild);
   // only the scene on stage can be read and reached; without the stage every scene is on the page
   copies.forEach((c) => { c.inert = !isFlat(); });
@@ -1795,7 +1811,8 @@ function commit(k) { if (k === active) return; setActive(k); if (world) world.go
 let pend = -1, pendT = 0, lastP = 0, lastPT = 0, settle = 0;
 function sync() {
   if (isFlat()) return;
-  const now = performance.now(), p = progress(), k = Math.round(p), speed = (Math.abs(p - lastP) / Math.max(1, now - lastPT)) * 1000;
+  // after a rest the first reading has no speed in it yet: it is taken as fast, and the scene waits for the next one
+  const now = performance.now(), p = progress(), k = Math.round(p), dt = now - lastPT, speed = dt > 180 ? 99 : (Math.abs(p - lastP) / Math.max(1, dt)) * 1000;
   lastP = p; lastPT = now;
   prog.style.transform = `scaleX(${(p / (STOPS.length - 1)).toFixed(4)})`;
   if (world) world.drift(p - (active < 0 ? k : active));
@@ -1825,6 +1842,7 @@ const tierOf = () => {
   if (mem <= 2 || cores <= 2) return 'low';
   return matchMedia('(pointer:coarse)').matches || mem <= 4 || cores <= 4 ? 'mid' : 'high';
 };
+const stkPer = () => { const el = !mobileQ.matches && $('.stk', main); return el ? getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length : 0; };
 const canGL = () => { try { return !!(window.WebGL2RenderingContext && document.createElement('canvas').getContext('webgl2')); } catch (e) { return false; } };
 const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
 function labels() {
@@ -1871,7 +1889,7 @@ function frameStage() {
     world.frame(st.id, box);
   });
 }
-// the piles of a scene with columns of text stand under their columns
+// the columns of liquid of a scene with columns of text stand under their columns
 function alignCols() {
   if (!world) return;
   frameStage();
@@ -1879,7 +1897,7 @@ function alignCols() {
     const els = $$(sel, copies[STOPS[stopOf(id)].sec]);
     if (els.length < 2 || mobileQ.matches) { world.align(id, 0, 0); continue; }
     const a = els[0].getBoundingClientRect(), b = els[els.length - 1].getBoundingClientRect();
-    world.align(id, a.left + a.width / 2, b.left + b.width / 2);
+    if (id === 'stack') world.align(id, a.left, b.left, true); else world.align(id, a.left + a.width / 2, b.left + b.width / 2);
   }
 }
 function applySel() {
@@ -1888,8 +1906,8 @@ function applySel() {
   world.select('archive', arcCo === 'all' ? null : new Set(PJ.map((p, k) => (inCo(p, arcCo) ? k : -1)).filter((k) => k >= 0)));
 }
 const tipOf = (key, g) => {
-  if (key === 'mono') return ymOf(g) + (g === M - 1 ? ` · ${t('x.tip.now')}` : '');
-  if (key === 'shelf') { const s = spanAt(g); return (s && E[s.e].current ? t('x.tip.live') : ymOf(g)) + (s ? ` · ${short(L(E[s.e].name))}` : ''); }
+  if (key === 'mono') return g === 1 ? `${ymOf(M - 1)} · ${t('x.tip.now')}` : `${ymOf(0)} — ${ymOf(M - 1)}`;
+  if (key === 'shelf') { const s = SPANS[g], e = s && E[s.e]; return e ? `${short(L(e.name))} · ${e.current ? t('exp.live') : e.period}` : ''; }
   if (key === 'lab' && DATA.lab[g]) return `${DATA.lab[g].title} · ${DATA.lab[g].kind}`;
   if (key === 'archive' && PJ[g]) return `${L(PJ[g].title)} · ${PJ[g].period}`;
   if (key === 'stack' && STK[g]) return STK[g];
@@ -1897,7 +1915,7 @@ const tipOf = (key, g) => {
   if (key === 'at') return t('x.tip.mail');
   return '';
 };
-const canAct = (key, g) => key === 'mono' || key === 'lab' || key === 'archive' || key === 'at' || (key === 'shelf' && !!spanAt(g));
+const canAct = (key, g) => key === 'mono' || key === 'lab' || key === 'archive' || key === 'at' || (key === 'shelf' && !!SPANS[g]);
 let tipOn = false, perfRow = -1;
 function hideTip() { tipOn = false; tip.classList.remove('on'); root.classList.remove('pick'); }
 function onHover(key, g) {
@@ -1912,7 +1930,7 @@ function onHover(key, g) {
 function act(h) {
   if (!h || !world) return;
   if (h.key === 'mono') world.burst();
-  else if (h.key === 'shelf') { const s = spanAt(h.grp); if (s) goTo(stopOf(s.id)); }
+  else if (h.key === 'shelf') { const s = SPANS[h.grp]; if (s) goTo(stopOf(s.id)); }
   else if (h.key === 'lab') setLab(h.grp);
   else if (h.key === 'archive') { track('archive_open', { project: String(L(PJ[h.grp].title)) }); openSheet('arc', { co: inCo(PJ[h.grp], arcCo) ? arcCo : 'all', i: h.grp }); }
   else if (h.key === 'at') copyMail();
@@ -1934,10 +1952,10 @@ function flat() {
 function stageOff() { const w = world; world = null; if (w) { try { w.dispose(); } catch (e) { /* already gone */ } } tiltOff(); tiltBtn.hidden = true; flat(); }
 async function stage() {
   try {
-    const T = await within(import(THREE_URL), 15000), { createWorld } = await within(import(WORLD_URL), 10000);
+    const { createWorld } = await within(import(WORLD_URL), 10000);
     $('#stage').addEventListener('webglcontextlost', (e) => { e.preventDefault(); console.warn('stage off: context lost'); stageOff(); });
-    world = await createWorld({ THREE: T, canvas: $('#stage'), tier: tierOf(), mobile: mobileQ.matches, probe: PROBE, onHover, onTheme, stops: STOPS.map((s) => ({ id: s.id, lay: s.lay })),
-      data: { m: M, spans: SPANS.map((s) => ({ id: s.id, a: s.a, b: s.b })), perf: NOW.perf.rows.map((r) => [r[1], r[2]]), loop: NOW.ai.loop.length, lab: DATA.lab.length, arc: ARC, stack: STKG } });
+    world = await createWorld({ canvas: $('#stage'), tier: tierOf(), mobile: mobileQ.matches, probe: PROBE, mat: QS.get('mat') || '', per: stkPer(), onHover, onTheme, stops: STOPS.map((s) => ({ id: s.id, lay: s.lay })),
+      data: { m: M, spans: SPANS.map((s) => ({ id: s.id, a: s.a, b: s.b, cat: s.cat, kind: s.kind })), perf: NOW.perf.rows.map((r) => [r[1], r[2]]), loop: NOW.ai.loop.length, lab: DATA.lab.length, arc: ARC, stack: STKG } });
     await drawLabels();
     applySel(); measure(); alignCols();
     const k = Math.round(progress());
@@ -1950,12 +1968,13 @@ async function stage() {
   } catch (e) { console.warn('stage off:', e && e.message); stageOff(); }
 }
 
-/* ---------- the device as a handle: tilt it and the shape leans ---------- */
+/* ---------- the device as a handle: tilt it and the liquid leans; shake it or turn it and the liquid is thrown ---------- */
 let tiltWant = false, tiltLive = false, restB = null, restG = null;
 const paintTilt = () => tiltBtn.setAttribute('aria-pressed', String(tiltWant && tiltLive));
+const turned = () => (screen.orientation && screen.orientation.angle) || 0;
 function onTilt(e) {
   if (e.beta == null || e.gamma == null || !world) return;
-  const ang = (screen.orientation && screen.orientation.angle) || 0;
+  const ang = turned();
   let lr = e.gamma, fb = e.beta;
   if (ang === 90) { lr = e.beta; fb = -e.gamma; } else if (ang === 270 || ang === -90) { lr = -e.beta; fb = e.gamma; } else if (ang === 180) { lr = -e.gamma; fb = -e.beta; }
   // The way the device is held is zero. A jump of the reading (the angles wrap when the device stands upright) starts again from there.
@@ -1966,21 +1985,52 @@ function onTilt(e) {
   if (!tiltLive) { tiltLive = true; paintTilt(); }
   world.tilt(clamp((lr - restG) / 22, -1, 1), clamp((fb - restB) / 22, -1, 1), true);
 }
-async function tiltOn(ask) {
-  const D = window.DeviceOrientationEvent;
-  if (!D || !window.isSecureContext) return;
-  // iOS gives the sensor only after the visitor allows it, and only asks inside a press
-  try { if (typeof D.requestPermission === 'function') { if (!ask) return; if ((await D.requestPermission()) !== 'granted') return; } } catch (e) { return; }
-  restB = restG = null; tiltWant = true;
-  addEventListener('deviceorientation', onTilt, { passive: true });
+// The accelerometer and the gyroscope. A device that gives its acceleration only with gravity in it has a slow average taken out.
+// Devices do not agree on the sign of these readings. A shake goes both ways, so the liquid moves the same with either sign.
+const grav = [0, 0, 0];
+function onMotion(e) {
+  if (!world) return;
+  const a = e.acceleration, g = e.accelerationIncludingGravity, r = e.rotationRate || {};
+  let x, y, z;
+  if (a && a.x != null) { x = a.x; y = a.y; z = a.z || 0; }
+  else if (g && g.x != null) { const v = [g.x, g.y, g.z || 0]; for (let n = 0; n < 3; n++) grav[n] += (v[n] - grav[n]) * 0.08; x = v[0] - grav[0]; y = v[1] - grav[1]; z = v[2] - grav[2]; }
+  else return;
+  // to the axes of the screen as it is turned
+  const ang = turned();
+  let sx = x, sy = y, spin = r.gamma || 0;
+  if (ang === 90) { sx = -y; sy = x; spin = r.beta || 0; } else if (ang === 270 || ang === -90) { sx = y; sy = -x; spin = -(r.beta || 0); } else if (ang === 180) { sx = -x; sy = -y; spin = -(r.gamma || 0); }
+  if (!tiltLive) { tiltLive = true; paintTilt(); }
+  world.shake(sx, sy, z, spin, r.alpha || 0);
 }
-function tiltOff() { removeEventListener('deviceorientation', onTilt); tiltWant = tiltLive = false; if (world) world.tilt(0, 0, false); paintTilt(); }
+async function tiltOn(ask) {
+  const D = window.DeviceOrientationEvent, Mo = window.DeviceMotionEvent;
+  if ((!D && !Mo) || !window.isSecureContext) return;
+  // iOS gives the sensors only after the visitor allows it, and only asks inside a press
+  const need = [Mo, D].filter((x) => x && typeof x.requestPermission === 'function');
+  if (need.length) {
+    if (!ask) return;
+    let got = [];
+    try { got = await Promise.all(need.map((x) => x.requestPermission().catch(() => 'denied'))); } catch (e) { return; }
+    if (!got.includes('granted')) return;
+  }
+  restB = restG = null; tiltWant = true;
+  if (D) addEventListener('deviceorientation', onTilt, { passive: true });
+  if (Mo) addEventListener('devicemotion', onMotion, { passive: true });
+}
+function tiltOff() {
+  removeEventListener('deviceorientation', onTilt); removeEventListener('devicemotion', onMotion);
+  tiltWant = tiltLive = false;
+  if (world) { world.tilt(0, 0, false); world.shake(0, 0, 0, 0, 0); }
+  paintTilt();
+}
 function setupTilt() {
+  // without a sensor: a slow tilt, or a shake now and then, to see what the stage does with it
   if (PROBE === 'tilt') { const t0 = performance.now(); (function sway() { if (!world) return; const s = (performance.now() - t0) / 1000; world.tilt(Math.sin(s * 0.9), Math.sin(s * 0.6) * 0.6, true); requestAnimationFrame(sway); })(); return; }
-  const D = window.DeviceOrientationEvent;
-  if (!D || !window.isSecureContext || !matchMedia('(pointer:coarse)').matches) return;
+  if (PROBE === 'shake') { const t0 = performance.now(); (function jolt() { if (!world) return; const s = (performance.now() - t0) / 1000, on = s % 2.4 < 0.6 ? 1 : 0; world.shake(Math.sin(s * 26) * 9 * on, Math.sin(s * 19) * 4 * on, 0, Math.sin(s * 7) * 140 * on, Math.sin(s * 9) * 120 * (s % 4.8 > 2.4 ? on : 0)); requestAnimationFrame(jolt); })(); return; }
+  const D = window.DeviceOrientationEvent, Mo = window.DeviceMotionEvent;
+  if ((!D && !Mo) || !window.isSecureContext || !matchMedia('(pointer:coarse)').matches) return;
   tiltBtn.hidden = false;
-  if (typeof D.requestPermission !== 'function') tiltOn(false);
+  if (![D, Mo].some((x) => x && typeof x.requestPermission === 'function')) tiltOn(false);
 }
 
 /* ---------- interaction ---------- */
@@ -2038,9 +2088,9 @@ function setup() {
   const openConsent = setupConsent();
   addEventListener('scroll', onScroll, { passive: true });
   let rz = 0;
-  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (world) { if (world.relayout(mobileQ.matches)) { drawLabels(); applySel(); } else world.resize(); } measure(); alignCols(); sync(); }, 120); });
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (world) { if (world.relayout(mobileQ.matches, stkPer())) { drawLabels(); applySel(); } else world.resize(); } measure(); alignCols(); sync(); }, 120); });
   addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; }, { passive: true });
-  // The pointer always turns the view a little, also over the words. It picks a sheet only where nothing of the page is under it.
+  // The pointer always turns the view a little, also over the words. It picks a part of the liquid only where nothing of the page is under it.
   addEventListener('pointermove', (e) => {
     if (!world || e.pointerType === 'touch') return;
     const [x, y] = ndc(e), free = !document.querySelector('dialog[open]');
