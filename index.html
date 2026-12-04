@@ -2027,7 +2027,7 @@ const COPY = {
     <h1 class="h-xl">${t('x.name')}</h1><p class="role"><span class="nw">Forward Deployed Engineer</span> <t-s class="sp">/</t-s> <span class="nw">AI Transformation</span></p><p class="lede">${t('hero.quote')}</p>
     <div class="day"><b class="day-n">${N.toLocaleString('en-US')}</b><p class="day-c"><b>${esc(t('x.day1'))}</b><br>${esc(t('x.day2'))}</p></div><p class="cue" aria-hidden="true"><i></i>${esc(t('x.cue'))}</p>`,
   about: () => `${kick('02', t('about.r'))}<h2 class="h-m">${aboutLead()}</h2>
-    <p class="meta">${seq([`${PJ.length} Projects`, `${PJ.filter((p) => p.pl).length} Project Lead`, '10× Throughput'])}</p>
+    <p class="meta">${seq([`${PJ.length} Projects`, `${PJ.filter((p) => p.pl).length} Projects Led`, '10× Throughput'])}</p>
     ${moreBtn(t('x.more'), 'data-open="about"', t('ch.about'))}`,
   exp: (i) => {
     const e = E[i], name = L(e.name), alt = L(e.alt), projs = (L(e.projects) || []), co = EXPCO[i], cnt = co ? PJ.filter((p) => p.co === co).length : 0, pos = EXP.findIndex((x) => x.i === i), sp = SPANS[pos], sum = L(e.next && e.soon ? e.soon : e.summary);
