@@ -438,7 +438,7 @@ window.track = function (name, params) { if (window.gtag) window.gtag('event', n
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){const l=document.createElement('link');l.rel='modulepreload';l.href='./assets/world.js?v=eeebabf779';document.head.appendChild(l)}</script>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){const l=document.createElement('link');l.rel='modulepreload';l.href='./assets/world.js?v=7d3d666afd';document.head.appendChild(l)}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Unbounded:wght@500..800&display=swap">
 <script>
@@ -931,7 +931,7 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <script>
 /* Preview only. A copy that the browser has kept is replaced by the newest one, once. */
 (function () {
-  var mine = 'aee3869';
+  var mine = '61beafa';
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
       if (!v || !v.sha || v.sha === mine || sessionStorage.getItem('yy-preview') === v.sha) return;
@@ -1188,7 +1188,7 @@ const root = document.documentElement, clamp = (v, a, b) => Math.min(b, Math.max
 const ESC = new Map([['&', '&amp;'], ['<', '&lt;'], ['>', '&gt;'], ['"', '&quot;'], ["'", '&#39;']]);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ESC.get(c));
 const track = (n, p) => { try { if (window.track) window.track(n, p); } catch (e) { /* stats never break the page */ } };
-const MAIL = 'mail@yeongyu.me', WORLD_URL = './assets/world.js?v=eeebabf779';
+const MAIL = 'mail@yeongyu.me', WORLD_URL = './assets/world.js?v=7d3d666afd';
 
 // ?probe= turns parts of the stage off or on, to find what a device does with them: nogl (no stage at all), noshadow, low | mid | high (force a quality tier), tilt (a slow tilt without a sensor)
 const QS = new URLSearchParams(location.search), PROBE = QS.get('probe') || '';
@@ -1802,10 +1802,13 @@ const seq = (a) => a.filter(Boolean).reduce((it, x) => { const z = it.length - 1
 // a name with a dot in it is one piece, and so is a short group in brackets with what is written against it
 const KEEP = ['FDE · AX', 'Java · Spring Boot'];
 const KEEPRE = KEEP.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-const ATOM = new RegExp(KEEPRE + '|[^\\s()]*\\([^()]{1,44}\\)[^\\s()]*', 'g');
+// a number, with the mark or the unit of thousands that is written against it (70%, 10×, 320k, 32만)
+const NUM = '\\d(?:[\\d,.]*\\d)?[kKM+%×만천억조]?';
+// such a group takes with it the number that counts it: 2,899만 행(204파일)
+const ATOM = new RegExp(KEEPRE + `|(?:${NUM} )?[^\\s()]*\\([^()]{1,44}\\)[^\\s()]*`, 'g');
 // the items of a text that dots part, a name with a dot in it kept whole
 const dotted = (s) => String(s || '').split(new RegExp(`(${KEEPRE})`)).reduce((out, p, k) => { if (k % 2) out[out.length - 1] += p; else p.split(' · ').forEach((x, j) => { if (j) out.push(''); out[out.length - 1] += x; }); return out; }, ['']).map((x) => x.trim()).filter(Boolean);
-const NUMW = '\\d(?:[\\d,.]*\\d)?[kKM+%×만천억조]? \\p{L}[\\p{L}-]*', W = `(?:${NUMW}|\\S+)`; // a number with the word it counts (32만 행, 320k rows); a word
+const NUMW = `${NUM} \\p{L}[\\p{L}-]*`, W = `(?:${NUMW}|\\S+)`; // a number with the word it counts (32만 행, 320k rows); a word
 const PIECE = new RegExp([
   '\\d{4}\\.\\d{2}(?: [—–](?: (?:\\d{4}\\.\\d{2}|Now|현재))?)?', // 2016.12 — 2017.05, 2016.12 — Now, 2027.01 —
   '\\d{4} [—–] \\d{4}', // 2016 — 2026
@@ -1834,7 +1837,14 @@ const marked = (s) => { ATOM.lastIndex = 0; PIECE.lastIndex = 0; return /·|[—
 function setText(n, one) {
   const s = n.nodeValue, frag = document.createDocumentFragment(), parts = [];
   let i = 0, m; ATOM.lastIndex = 0;
-  while ((m = ATOM.exec(s))) { if (emW(m[0]) > 18 && !KEEP.includes(m[0])) continue; if (m.index > i) parts.push(s.slice(i, m.index)); parts.push({ atom: m[0] }); i = ATOM.lastIndex; }
+  while ((m = ATOM.exec(s))) {
+    let a = m[0], at = m.index;
+    // the number before a group goes with it when it is a word of its own, and the two together are short
+    const pre = /^\d\S* /.exec(a);
+    if (pre && ((at > 0 && /[\p{L}\p{N}.,]/u.test(s[at - 1])) || emW(a) > 18)) { at += pre[0].length; a = a.slice(pre[0].length); }
+    if (emW(a) > 18 && !KEEP.includes(a)) continue;
+    if (at > i) parts.push(s.slice(i, at)); parts.push({ atom: a }); i = ATOM.lastIndex;
+  }
   if (i < s.length) parts.push(s.slice(i));
   // the items: what stands between two dots
   const items = [[]];

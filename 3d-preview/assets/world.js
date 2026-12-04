@@ -942,10 +942,10 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
   }
   // What the eye sees from a camera of all that a stop can show: its box on the canvas, as parts of the width and of the height.
   // It is sight() over the beads that can stand at an edge, so it can be asked on every frame. Of a street, what stands between the two sides counts.
-  // p.lx, p.lz: how far the body leans with the device for each unit of height, as the frame draws it.
+  // p.lx, p.lz: how far the beads lean with the device for each unit of height, as the frame draws them. p.nx, p.nz: the same for the names, where it is not the same.
   function seenBox(s, p) {
     const ce = Math.cos(p.el), se = Math.sin(p.el), sa = Math.sin(p.az), ca = Math.cos(p.az), k = 1 / (2 * tanF), ex = p.tx + p.d * ce * sa, ey = p.ty + p.d * se, ez = p.tz + p.d * ce * ca, q = [1e9, 1e9, -1e9, -1e9], street = !!s.form.extent;
-    const lx = p.lx || 0, lz = p.lz || 0, up = (y) => (y > 0.5 ? y - 0.5 : 0);
+    const lx = p.lx || 0, lz = p.lz || 0, nx = p.nx == null ? lx : p.nx, nz = p.nz == null ? lz : p.nz, up = (y) => (y > 0.5 ? y - 0.5 : 0);
     const eat = (x, y, z, r) => {
       const ax = x - ex, ay = y - ey, az = z - ez, dep = -(ax * ce * sa + ay * se + az * ce * ca);
       if (dep < 0.1) return;
@@ -963,20 +963,25 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
         const a = G.anchors[id];
         if (a.kind === 'decal' || (off && id.startsWith(off))) continue;
         if (a.grp != null && G.solo && t.focus >= 0 && t.focus !== a.grp) continue;
-        // a name leans with the bead it stands on
-        const lw = a.lw || a.wide || 5.2, lh = a.lh || 3.2, ox = a.align === 'left' ? 0 : a.align === 'right' ? 1 : 0.5, oy = a.top ? 1 : a.align ? 0.5 : 0, h = up(a.p[1]), px = a.p[0] + lx * h, pz = a.p[2] + lz * h;
+        // a name leans with the device at once; the beads come after it on their springs
+        const lw = a.lw || a.wide || 5.2, lh = a.lh || 3.2, ox = a.align === 'left' ? 0 : a.align === 'right' ? 1 : 0.5, oy = a.top ? 1 : a.align ? 0.5 : 0, h = up(a.p[1]), px = a.p[0] + nx * h, pz = a.p[2] + nz * h;
         for (const qx of [-ox, 1 - ox]) for (const qy of [-oy, 1 - oy]) eat(px + ca * lw * qx - se * sa * lh * qy, a.p[1] + ce * lh * qy, pz - sa * lw * qx - se * ca * lh * qy, 0);
       }
     }
     return q;
   }
   // The place a stop keeps its shape in while the hand or the device turns the eye: the place that the page gave it, and where the shape stands at rest.
+  // At rest the eye sways a little by itself: where the shape stands at the two ends of that sway is its place too, so a shape that nobody turns is not held.
   function limits(s, p) {
     const b = s.box;
     if (!b) return null;
-    const q = seenBox(s, p), w = b.w || 1;
-    if (q[1] > q[3]) return null;
-    return [Math.min(b.cx - w / 2, q[0]), Math.min((b.cy - b.h / 2) * seen, q[1]), Math.max(b.cx + w / 2, q[2]), Math.max((b.cy + b.h / 2) * seen, q[3])];
+    const w = b.w || 1, L = [b.cx - w / 2, (b.cy - b.h / 2) * seen, b.cx + w / 2, (b.cy + b.h / 2) * seen], el = clamp(p.el, 0.03, 1.4);
+    for (const d of [0, -DRIFT, DRIFT]) {
+      const q = seenBox(s, { tx: p.tx, ty: p.ty, tz: p.tz, az: p.az + d, el, d: p.d, cx: p.cx, cy: p.cy });
+      if (q[1] > q[3]) return null;
+      L[0] = Math.min(L[0], q[0]); L[1] = Math.min(L[1], q[1]); L[2] = Math.max(L[2], q[2]); L[3] = Math.max(L[3], q[3]);
+    }
+    return L;
   }
   // The outline of a shape is flat: it does not know that a bead near the eye is drawn lower than a far one. Here the beads are seen from where the eye stands.
   // A shape that would go past the bottom or the top of what is seen of the canvas is moved back, 6px inside. A street is longer than the screen: its part between the two sides counts.
@@ -1021,10 +1026,14 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
   const ptr = { x: 0, y: 0, on: false, pick: false }, par = { x: 0, y: 0 }, parV = { x: 0, y: 0 }, tilt = { x: 0, y: 0, on: false, sx: 0, sy: 0 }, tiltV = { sx: 0, sy: 0 };
   const cam = { tx: 0, ty: 0, tz: 0, ld: 5, az: 0, el: 0.2, cx: 0.5, cy: 0.5, r: 60 }, camV = { tx: 0, ty: 0, tz: 0, ld: 0, az: 0, el: 0, cx: 0, cy: 0, r: 0 };
   // hold: how far the eye steps back (k, a logarithm) and how far the picture is moved (x, y) to keep a turned shape in its place. turn: how far the eye is turned.
-  // LEAN: how far the body leans with the device for each unit of height, across and to the eye, at the end of the tilt.
-  const hold = { k: 0, x: 0, y: 0 }, holdV = { k: 0, x: 0, y: 0 }, turn = [0, 0], LEAN = [0.2, 0.15];
+  // holdFrom, holdMix, holdAt: when another stop comes on stage, the hold goes over from the one of the stop before.
+  // LEAN: how far the body leans with the device for each unit of height, across and to the eye, at the end of the tilt. DRIFT: how far the eye sways by itself.
+  const hold = { k: 0, x: 0, y: 0 }, holdFrom = { k: 0, x: 0, y: 0 }, turn = [0, 0], LEAN = [0.2, 0.15], DRIFT = 0.02;
   // altAt: the one of its two shapes at which a form that goes between two is kept (0, 1); null: it goes between them
-  let altAt = null;
+  let altAt = null, holdMix = 1, holdAt = -1;
+  // LEANS: the lean that the beads have now. Each bead comes to the lean of the device on a spring of its own; the softest and the stiffest
+  // of those springs are followed here (for each: across, to the eye, and the two speeds), and the others lie between them.
+  const LEANS = new Float32Array(8);
   // BAS: the right and the up of the camera, and the lean of the body, as in the last frame
   const VP = new Float32Array(16), BAS = new Float32Array(7), api = { bg: '#0d3b32', theme: 'pine' }, T3 = [0, 0, 0];
   // where a bead belongs in a shape at this moment: its place, opened or closed, turned with the shape, and adrift if it is loose
@@ -1110,18 +1119,33 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
     dampO(cam, camV, 'tx', mixP(pa.tx, nb.tx), oc); dampO(cam, camV, 'ty', mixP(pa.ty, nb.ty), oc); dampO(cam, camV, 'tz', mixP(pa.tz, nb.tz), oc);
     dampO(cam, camV, 'ld', Math.log(pa.d), oc); dampO(cam, camV, 'az', mixP(pa.az, nb.az), oc); dampO(cam, camV, 'el', mixP(pa.el, nb.el), oc);
     dampO(cam, camV, 'cx', pa.cx, oc); dampO(cam, camV, 'cy', pa.cy, oc); dampO(cam, camV, 'r', pa.r, oc);
-    const az = cam.az + par.x * 0.1 + tilt.sx * 0.24 + Math.sin(time * 0.17) * 0.02, el = clamp(cam.el - par.y * 0.05 - tilt.sy * 0.1, 0.03, 1.4), ce = Math.cos(el), se = Math.sin(el), sa = Math.sin(az), ca = Math.cos(az), rr = cam.r;
+    const az = cam.az + par.x * 0.1 + tilt.sx * 0.24 + Math.sin(time * 0.17) * DRIFT, el = clamp(cam.el - par.y * 0.05 - tilt.sy * 0.1, 0.03, 1.4), ce = Math.cos(el), se = Math.sin(el), sa = Math.sin(az), ca = Math.cos(az), rr = cam.r;
     // The hand and the device turn the eye about the shape. What is seen of the shape stays in the place that the page gave it:
     // the eye steps back as far as it must, and the picture is moved back into the place. It is worked out for the stop as it stands at rest, so a flight is not held back.
     turn[0] = az - cam.az; turn[1] = el - cam.el;
     let holdK = 0, holdX = 0, holdY = 0;
+    // the lean of the device, and how far the two springs have come to it (the beads take the same step below)
+    const leanX = ca * tilt.sx * LEAN[0] + sa * tilt.sy * LEAN[1], leanZ = -sa * tilt.sx * LEAN[0] + ca * tilt.sy * LEAN[1];
+    for (let j = 0; j < 2; j++) {
+      const o = j * 4, ks = 52 + j * 22, kd = 7.5 + j * 3;
+      if (snapped) { LEANS[o] = leanX; LEANS[o + 1] = leanZ; LEANS[o + 2] = LEANS[o + 3] = 0; continue; }
+      LEANS[o + 2] += ((leanX - LEANS[o]) * ks - LEANS[o + 2] * kd) * dt; LEANS[o + 3] += ((leanZ - LEANS[o + 1]) * ks - LEANS[o + 3] * kd) * dt;
+      LEANS[o] += LEANS[o + 2] * dt; LEANS[o + 1] += LEANS[o + 3] * dt;
+    }
     if (St.lim === undefined) St.lim = limits(St, pa);
     if (St.lim) {
       const Lm = St.lim, street = !!F.extent, hp = { tx: pa.tx, ty: pa.ty, tz: pa.tz, az: pa.az + turn[0], el: clamp(pa.el + turn[1], 0.03, 1.4), d: pa.d, cx: pa.cx, cy: pa.cy };
-      // the body leans with the device, as it is drawn below
-      { const sx = tilt.sx * LEAN[0], sy = tilt.sy * LEAN[1], c = Math.cos(hp.az), s = Math.sin(hp.az); hp.lx = c * sx + s * sy; hp.lz = -s * sx + c * sy; }
-      for (let i = 0; i < 3; i++) {
+      // the body leans with the device, as it is drawn below: the names at once, the beads as far as their springs have come
+      hp.nx = leanX; hp.nz = leanZ;
+      const two = Math.abs(LEANS[4] - LEANS[0]) + Math.abs(LEANS[5] - LEANS[1]) > 1e-4;
+      const box = () => {
+        hp.lx = LEANS[0]; hp.lz = LEANS[1];
         const q = seenBox(St, hp);
+        if (two) { hp.lx = LEANS[4]; hp.lz = LEANS[5]; const o = seenBox(St, hp); q[0] = Math.min(q[0], o[0]); q[1] = Math.min(q[1], o[1]); q[2] = Math.max(q[2], o[2]); q[3] = Math.max(q[3], o[3]); }
+        return q;
+      };
+      for (let i = 0; i < 3; i++) {
+        const q = box();
         if (q[1] > q[3]) break;
         const k = Math.max(street ? 0 : (q[2] - q[0]) / (Lm[2] - Lm[0]), (q[3] - q[1]) / (Lm[3] - Lm[1]));
         if (k > 1.0005 && i < 2) { hp.d *= k; holdK += Math.log(k); continue; }
@@ -1130,8 +1154,13 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
         break;
       }
     }
-    if (snapped) { hold.k = holdK; hold.x = holdX; hold.y = holdY; holdV.k = holdV.x = holdV.y = 0; }
-    else { dampO(hold, holdV, 'k', holdK, 36); dampO(hold, holdV, 'x', holdX, 36); dampO(hold, holdV, 'y', holdY, 36); }
+    // The hold follows the turn frame by frame: a shape that is turned fast does not leave its place for a moment.
+    // Only when another stop comes on stage does it go over from the hold of the stop before, as the flight starts.
+    if (snapped || holdAt < 0) holdMix = 1;
+    else if (holdAt !== cur) { holdFrom.k = hold.k; holdFrom.x = hold.x; holdFrom.y = hold.y; holdMix = 0; }
+    holdAt = cur;
+    if (holdMix < 1) holdMix = Math.min(1, holdMix + dt / 0.4);
+    { const u = ease(holdMix); hold.k = holdFrom.k + (holdK - holdFrom.k) * u; hold.x = holdFrom.x + (holdX - holdFrom.x) * u; hold.y = holdFrom.y + (holdY - holdFrom.y) * u; }
     const dist = Math.exp(cam.ld + hold.k);
     const ex = cam.tx + dist * ce * sa, ey = cam.ty + dist * se, ez = cam.tz + dist * ce * ca, fx = -ce * sa, fy = -se, fz = -ce * ca, ux = -sa * se, uy = ce, uz = -ca * se, offX = 2 * (cam.cx + hold.x - 0.5), offY = -2 * (cam.cy + hold.y - 0.5);
     const rx = ca, rz = -sa, bx = sa, bz = ca;
@@ -1167,7 +1196,7 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
     if (F.spin) F.ang += F.spin * dt * ease(F.easeIn);
     if (F.altFn) F.altNow = altAt == null ? F.altFn(Math.max(0, time - retAt - flyT)) : altAt;
     // the whole body leans with the device, more the higher a bead is
-    const sx = tilt.sx * LEAN[0], sy = tilt.sy * LEAN[1], lx = rx * sx + bx * sy, lz = rz * sx + bz * sy;
+    const lx = leanX, lz = leanZ;
     BAS[0] = rx; BAS[1] = rz; BAS[2] = ux; BAS[3] = uy; BAS[4] = uz; BAS[5] = lx; BAS[6] = lz;
     // the pointer: a line from the eye into the scene. The beads near it step aside; the nearest one on it is the one that is meant.
     const pdx = fx + rx * (ptr.x - offX) * tanF * aspect + ux * (-ptr.y - offY) * tanF, pdy = fy + uy * (-ptr.y - offY) * tanF, pdz = fz + rz * (ptr.x - offX) * tanF * aspect + uz * (-ptr.y - offY) * tanF, pl = Math.hypot(pdx, pdy, pdz), dx0 = pdx / pl, dy0 = pdy / pl, dz0 = pdz / pl;
@@ -1195,6 +1224,8 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
       if (jolt) { const hw = (0.3 + Math.min(1, y / 14)) * (0.6 + RN[i] * 0.8); OFV[i3] += (kxw + js * (z - cam.tz) * 0.5) * hw; OFV[i3 + 1] += (jy + jr * (x - cam.tx) * 0.2) * hw; OFV[i3 + 2] += (kzw - js * (x - cam.tx) * 0.5) * hw; }
       if (pop) { const cx0 = x - F.c[0], cy0 = y - F.c[1] * 0.4, cz0 = z - F.c[2], cl = Math.hypot(cx0, cy0, cz0) || 1, pw = pop * (0.5 + RN[i] * 1.3); OFV[i3] += (cx0 / cl) * pw; OFV[i3 + 1] += (cy0 / cl) * pw + pop * 0.5; OFV[i3 + 2] += (cz0 / cl) * pw; }
       const ks = 52 + RN[i] * 22, kd = 7.5 + RN[i] * 3;
+      // shown at once (for the tests): the bead stands where its spring comes to rest
+      if (snapped) { OFF[i3] = gx; OFF[i3 + 1] = gy; OFF[i3 + 2] = gz; OFV[i3] = OFV[i3 + 1] = OFV[i3 + 2] = 0; }
       OFV[i3] += ((gx - OFF[i3]) * ks - OFV[i3] * kd) * dt; OFV[i3 + 1] += ((gy - OFF[i3 + 1]) * ks - OFV[i3 + 1] * kd) * dt; OFV[i3 + 2] += ((gz - OFF[i3 + 2]) * ks - OFV[i3 + 2] * kd) * dt;
       OFF[i3] += OFV[i3] * dt; OFF[i3 + 1] += OFV[i3 + 1] * dt; OFF[i3 + 2] += OFV[i3 + 2] * dt;
       const rad0 = 0.493 * (F.scl[i] + (F.altScl - F.scl[i]) * sclAlt);
@@ -1338,7 +1369,8 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
       s.bare = was;
       return w > 0 && h > 0 ? w / h : 0;
     },
-    // For the tests: the stop on stage is shown as it stands at the end of its flight, with no flight, and the eye is turned at once as far as the hand and the device say. The next frame draws it so.
+    // For the tests: the stop on stage is shown as it stands at the end of its flight, with no flight, and the eye is turned at once as far as the hand and the device say:
+    // the body leans as far as it comes to lean, and the beads that the pointer pushes stand where it pushes them to. The next frame draws it so.
     snap() {
       const p = poses[cur], F = S[cur].form;
       for (const j of ['tx', 'ty', 'tz', 'az', 'el', 'cx', 'cy', 'r']) { cam[j] = p[j]; camV[j] = 0; }
