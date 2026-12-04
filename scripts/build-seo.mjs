@@ -37,6 +37,8 @@ for (const e of DATA.experience) { e.current = e === JOB; e.next = !begun(e); }
 const fromYm = (e) => e.from.slice(0, 7).replace('-', '.');
 
 const L = (v, lang) => (v && typeof v === 'object' && !Array.isArray(v) && ('ko' in v || 'en' in v) ? (v[lang] || v.ko || '') : (v || ''));
+// what an employer is described with: before the day of joining, the line for what is to come
+const sumOf = (e, lang) => L(e.next && e.soon ? e.soon : e.summary, lang);
 const strip = (s) => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const esc = (s) => strip(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const t = (k, lang) => strip((STR[lang] && STR[lang][k]) || STR.ko[k] || '');
@@ -104,7 +106,7 @@ const section = (lang) => {
     const period = e.current ? (lang === 'ko' ? '재직중' : 'Current') : e.next ? (lang === 'ko' ? `${fromYm(e)} 합류 예정` : `Joining ${fromYm(e)}`) : e.period;
     const role = L(e.role, lang);
     const projects = projList(e, lang);
-    return `<li><strong>${esc(name)}</strong>${alt ? ` (${esc(alt)})` : ''} · ${esc(period)}${role ? ` · ${esc(role)}` : ''}${L(e.summary, lang) ? ` — ${esc(L(e.summary, lang))}` : ''}${projects.length ? `<br>${esc(projects.join(', '))}` : ''}</li>`;
+    return `<li><strong>${esc(name)}</strong>${alt ? ` (${esc(alt)})` : ''} · ${esc(period)}${role ? ` · ${esc(role)}` : ''}${sumOf(e, lang) ? ` — ${esc(sumOf(e, lang))}` : ''}${projects.length ? `<br>${esc(projects.join(', '))}` : ''}</li>`;
   }).join('\n');
   const N = DATA.now;
   const now = [
@@ -161,7 +163,7 @@ const md = (lang) => {
     const period = e.current ? T('재직중', 'Current') : e.next ? T(`${fromYm(e)} 합류 예정`, `joining ${fromYm(e)}`) : e.period;
     const role = L(e.role, lang);
     const projects = projList(e, lang);
-    lines.push(`- **${strip(L(e.name, lang))}** (${period}${role ? `, ${strip(role)}` : ''})${L(e.summary, lang) ? `: ${strip(L(e.summary, lang))}` : ''}${projects.length ? `. ${T('프로젝트', 'Projects')}: ${projects.map(strip).join(', ')}` : ''}`);
+    lines.push(`- **${strip(L(e.name, lang))}** (${period}${role ? `, ${strip(role)}` : ''})${sumOf(e, lang) ? `: ${strip(sumOf(e, lang))}` : ''}${projects.length ? `. ${T('프로젝트', 'Projects')}: ${projects.map(strip).join(', ')}` : ''}`);
   }
   const N = DATA.now;
   lines.push('', `## ${T('최근 작업 — Oprimed', 'Most recent work — Oprimed')}`, `${t('now.lead', lang)} ${t('now.sub', lang)}`, '');
@@ -177,7 +179,7 @@ const md = (lang) => {
 // a role that has no field with it is the name of a position
 const post = (e) => (L(e.domain, 'en') ? '' : strip(L(e.role, 'en')));
 const inRole = (e) => (post(e) ? ` in an ${post(e)} role` : '');
-const fact = (e, tail) => `${strip(L(e.name, 'en'))}${post(e) ? ` — ${post(e)}` : ''}${tail}${L(e.summary, 'en') ? ` — ${strip(L(e.summary, 'en'))}` : ''}`;
+const fact = (e, tail) => `${strip(L(e.name, 'en'))}${post(e) ? ` — ${post(e)}` : ''}${tail}${sumOf(e, 'en') ? ` — ${strip(sumOf(e, 'en'))}` : ''}`;
 const nowLine = NEXT ? `currently at ${strip(L(JOB.name, 'en'))}, joining ${strip(L(NEXT.name, 'en'))}${inRole(NEXT)} in ${fromYm(NEXT)}` : `currently at ${strip(L(JOB.name, 'en'))}${inRole(JOB)}`;
 const llms = `# Yeongyu Yang (양연규) — Full-Stack Engineer
 

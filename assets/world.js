@@ -115,19 +115,16 @@ function finish(b, N, o = {}) {
     occ: touch(pos, scl, N), occ2: anyAlt ? touch(altA, null, N) : null,
     c, lift, anchors, marks: o.marks || [],
     spin: o.spin || 0, axis: o.axis || 'y', pivot: o.pivot ? [o.pivot[0], o.pivot[1] + lift, o.pivot[2]] : c,
-    altFn: o.altFn || null, altScl: o.altScl || 0, altNow: 0, ang: 0, easeIn: 0, hover: -1, sel: null, pick: !!o.pick, push: o.push == null ? 0.9 : o.push,
+    altFn: o.altFn || null, altScl: o.altScl || 0, altNow: 0, ang: 0, easeIn: 0, hover: -1, sel: null, pick: !!o.pick, push: o.push == null ? 0.9 : o.push, reach: o.reach || 3.4,
     dim: !!o.dim, solo: !!o.solo, calm: !!o.calm, used: M, spare: extras,
   };
 }
 
-// hero: every day so far, stacked into one block. The newest days hover before they land.
+// hero: every day so far, laid into one block: bead by bead, row by row, layer on layer. The bead of today is the last one laid.
 function fBlock(N) {
   const b = builder(), S = 15, h = (S - 1) / 2;
-  for (let i = 0, y = 0; i < N; y++) for (let z = 0; z < S && i < N; z++) for (let x = 0; x < S && i < N; x++, i++) {
-    const fl = i >= N - 9 ? (i - (N - 10)) * 0.55 : 0;
-    b.add(x - h, y + 0.5 + fl, z - h, BASE, 0);
-  }
-  return finish(b, N, { sort: 'none', spin: 0.12, pick: true, push: 1.7, calm: true });
+  for (let i = 0, y = 0; i < N; y++) for (let z = 0; z < S && i < N; z++) for (let x = 0; x < S && i < N; x++, i++) b.add(x - h, y + 0.5, z - h, BASE, 0);
+  return finish(b, N, { sort: 'none', spin: 0.12, pick: true, push: 0.65, reach: 4.8, calm: true });
 }
 
 // about: the same block pulled apart into six slabs, one for each domain
@@ -430,18 +427,18 @@ const ICONS = [
   ['.###########.', '#############', '###.#########', '###..########', '###...#######', '###....######', '###.....#####', '###....######', '###...#######', '###..########', '###.#########', '#############', '.###########.'],
 ];
 function fLab(N, count, mobile) {
-  const b = builder(), anchors = {}, icons = ICONS.slice(0, count), cell = 18;
+  const b = builder(), anchors = {}, icons = ICONS.slice(0, count), cell = 18, cellY = 21;
   const total = icons.reduce((s, ic) => s + ic.join('').replace(/\./g, '').length, 0), T = clamp(Math.floor((N * 0.9) / total), 1, 3);
   const rows = Math.ceil(icons.length / 3);
   icons.forEach((ic, k) => {
-    const ox = ((k % 3) - 1) * cell, oy = (rows - 1 - Math.floor(k / 3)) * cell + 3;
+    const ox = ((k % 3) - 1) * cell, oy = (rows - 1 - Math.floor(k / 3)) * cellY + 3;
     ic.forEach((line, r) => { for (let c = 0; c < line.length; c++) if (line[c] === '#') for (let z = 0; z < T; z++) b.add(ox + c - 6, oy + (ic.length - 1 - r) + 0.5, z - (T - 1) / 2, BASE, k); });
     anchors['lab.' + k] = { p: [ox, oy - 1.6, 1.5], size: 1.5, grp: k, top: true };
   });
   // the days left over become the shelves
   let left = N - b.count;
-  for (let d = 0; left > 0 && d < 40; d++) for (let row = 0; row < rows && left > 0; row++) for (let x = -25; x <= 25 && left > 0; x++, left--) b.add(x, row * cell + 2.5 - Math.floor(d / 4), (d % 4) - 1.5, PLINTH, -1, 0.95);
-  return finish(b, N, { anchors, sort: 'none', pick: true, push: 0.6, solo: !!mobile, c: [0, rows * cell * 0.5 + 1, 0] });
+  for (let d = 0; left > 0 && d < 40; d++) for (let row = 0; row < rows && left > 0; row++) for (let x = -25; x <= 25 && left > 0; x++, left--) b.add(x, row * cellY + 2.5 - Math.floor(d / 4), (d % 4) - 1.5, PLINTH, -1, 0.95);
+  return finish(b, N, { anchors, sort: 'none', pick: true, push: 0.6, solo: !!mobile, c: [0, rows * cellY * 0.5 + 1, 0] });
 }
 
 // every project as a bar on a calendar: one row for each year, twelve months across
@@ -482,7 +479,10 @@ function fStack(N, groups, mobile, perRow) {
       for (let l = 0; l < th; l++) for (let z = 0; z < SZ; z++) for (let x = 0; x < SZ; x++) b.add(X[gi] + x - h, y + l + 0.5, ZR[gi] + z - h, w === 2 ? ACCENT : w === 1 ? BASE : SOFT, id);
       y += th + 0.34; id++;
     });
-    anchors['stk.' + gi] = { p: [X[gi], y + 0.9 + (gi % 2 ? 3.3 : 0), ZR[gi]], size: mobile ? 1.4 : 1.7 };
+    // In two rows, a name above a column of the front row would lie across the columns behind it: there the name stands at the foot of its own column.
+    // A name is wider than the step from column to column: every second name stands a step higher.
+    const two = rowsN > 1, front = two && Math.floor(gi / per) === rowsN - 1, odd = (gi % per) % 2 === 1, size = two ? (mobile ? 1.35 : 1.5) : mobile ? 1.4 : 1.7;
+    anchors['stk.' + gi] = front ? { p: [X[gi], layers + 1.2 + (odd ? 2.8 : 0), ZR[gi] + h + 1.2], size } : { p: [X[gi], y + 0.9 + (odd ? 3.3 : 0), ZR[gi]], size };
   });
   return Object.assign(finish(b, N, { anchors, sort: 'none', strip: true, pick: true, push: 0.35 }), { X: X.slice(0, per), rows: rowsN, colHalf: SZ / 2 });
 }
@@ -906,14 +906,14 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
   }
   // The beads leave for the shape of a stop: each from where it is now, in its own time, on an arc as high as its way is long.
   function launch(dur) {
-    const F = S[cur].form;
+    const F = S[cur].form, low = /^[STF]$/.test(S[cur].lay) ? 0.4 : 1;
     for (let i = 0; i < N; i++) {
       const i3 = i * 3;
       FROM[i3] = NOWP[i3]; FROM[i3 + 1] = NOWP[i3 + 1]; FROM[i3 + 2] = NOWP[i3 + 2];
       OFF[i3] = OFF[i3 + 1] = OFF[i3 + 2] = 0; OFV[i3] = OFV[i3 + 1] = OFV[i3 + 2] = 0;
       home(F, i, time, T3);
       const dist = Math.hypot(T3[0] - FROM[i3], T3[1] - FROM[i3 + 1], T3[2] - FROM[i3 + 2]);
-      ARC[i] = dist < 0.6 ? 0 : Math.min(15, 1.5 + dist * 0.16) * (0.55 + RN[i] * 0.9);
+      ARC[i] = dist < 0.6 ? 0 : Math.min(15, 1.5 + dist * 0.16) * (0.55 + RN[i] * 0.9) * low;
     }
     retAt = time; flyT = dur; arrived = false; F.easeIn = 0;
   }
@@ -982,8 +982,10 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
     const bg = [0, 0, 0], deco = [0, 0, 0], PAL = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]];
     let shadeK = 0;
     for (const n of TN) { const t = TS[n], k = Math.max(0, t.w) / (ws || 1); for (let j = 0; j < 3; j++) { bg[j] += t.bg[j] * k; deco[j] += t.deco[j] * k; for (let c = 0; c < 6; c++) PAL[c][j] += t.pal[c][j] * k; } shadeK += t.shade * k; }
-    const hex = '#' + bg.map((c) => Math.round(Math.pow(c, 1 / 2.2) * 255).toString(16).padStart(2, '0')).join(''), name = TS[St.theme.name].w > 0.34 ? St.theme.name : api.theme;
-    if (hex !== api.bg || name !== api.theme) { api.bg = hex; api.theme = name; if (onTheme) onTheme(hex, name); }
+    const hexOf = (v) => '#' + v.map((c) => Math.round(Math.pow(c, 1 / 2.2) * 255).toString(16).padStart(2, '0')).join('');
+    // end: the colour the backdrop is turning to. The page takes it at once, for what the browser tints around the page.
+    const hex = hexOf(bg), name = TS[St.theme.name].w > 0.34 ? St.theme.name : api.theme, end = hexOf(St.theme.bg);
+    if (hex !== api.bg || name !== api.theme || end !== api.end) { api.bg = hex; api.theme = name; api.end = end; if (onTheme) onTheme(hex, name, end); }
 
     /* The device is thrown or turned: the beads stay behind, the more the higher they stand. A quick hand on the pointer stirs them the same way. */
     if (time - mot.at > 0.25) mot.x = mot.y = mot.z = mot.s = mot.r = 0;
@@ -1006,7 +1008,7 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
     const sx = tilt.sx * 0.2, sy = tilt.sy * 0.15, lx = rx * sx + bx * sy, lz = rz * sx + bz * sy;
     // the pointer: a line from the eye into the scene. The beads near it step aside; the nearest one on it is the one that is meant.
     const pdx = fx + rx * (ptr.x - offX) * tanF * aspect + ux * (-ptr.y - offY) * tanF, pdy = fy + uy * (-ptr.y - offY) * tanF, pdz = fz + rz * (ptr.x - offX) * tanF * aspect + uz * (-ptr.y - offY) * tanF, pl = Math.hypot(pdx, pdy, pdz), dx0 = pdx / pl, dy0 = pdy / pl, dz0 = pdz / pl;
-    const pushOn = ptr.on && arrived && F.push > 0, PR = 3.4, pick = ptr.on && ptr.pick && arrived && F.pick;
+    const pushOn = ptr.on && arrived && F.push > 0, PR = F.reach, pick = ptr.on && ptr.pick && arrived && F.pick;
     let hitT = 1e9, hit = -1, speed = 0;
     const kc = 1 - Math.exp(-dt * 9), kz = 1 - Math.exp(-dt * 7), altK = F.alt ? Math.abs(1 - 2 * F.altNow) : 1, aoAll = arrived ? Math.min(1, (time - retAt - flyT) / 0.5) : 0;
     const occ = F.alt && F.altNow > 0.5 ? F.occ2 : F.occ, sclAlt = F.altScl ? F.altNow : 0, turnsY = F.axis === 'y';
@@ -1089,7 +1091,7 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
     const drawSlots = (kind) => {
       for (const s of slots.values()) {
         if (s.kind !== kind) continue;
-        let target = s.form === F && arrived ? 1 : 0;
+        let target = s.form === F && (arrived || m > 0.78) ? 1 : 0;
         if (target && St.hide && !St.loose && s.id.startsWith(St.hide)) target = 0;
         if (target && F.labelOn && !F.labelOn(s.id, F)) target = 0;
         if (target && s.grp >= 0) { const on = s.grp === St.focus || s.grp === F.hover || (F.sel && F.sel.has(s.grp)); target = on ? 1 : F.solo ? 0 : F.sel && F.sel.size ? 0.62 : 0.9; }

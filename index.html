@@ -442,7 +442,7 @@ window.track = function (name, params) { if (window.gtag) window.gtag('event', n
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){const l=document.createElement('link');l.rel='modulepreload';l.href='./assets/world.js?v=9cce0bcddd';document.head.appendChild(l)}</script>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){const l=document.createElement('link');l.rel='modulepreload';l.href='./assets/world.js?v=e9cc70b85d';document.head.appendChild(l)}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Unbounded:wght@500..800&display=swap">
 <script>
@@ -472,7 +472,7 @@ html[data-theme="ember"]{--ink:#0b2a24;--ink-2:rgba(11,42,36,.9);--ink-3:rgba(11
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:dark}
 html[data-theme="ivory"],html[data-theme="ember"]{color-scheme:light}
 html.stage-on{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--f-sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip;transition:color .45s}
+body{margin:0;background:var(--page,var(--bg));color:var(--ink);font:400 16px/1.6 var(--f-sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip;transition:color .45s}
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
 ul,ol{list-style:none}
 a{color:inherit}
@@ -579,10 +579,13 @@ html.pick,html.pick body{cursor:pointer}
 .copy.on>*{opacity:1;transform:none;transition:opacity .5s cubic-bezier(.2,.7,.2,1),transform .65s cubic-bezier(.2,.7,.2,1);transition-delay:calc(.17s + var(--i,0)*.055s)}
 /* the scenes of the career are passed quickly: their words come at once */
 .step[data-ch="exp"] .copy.on>*{transition-delay:calc(.04s + var(--i,0)*.03s)}
+.step[data-ch="exp"] .copy.on{transition:opacity .16s .02s linear,visibility 0s .02s}
 .copy>*:nth-child(2){--i:1}.copy>*:nth-child(3){--i:2}.copy>*:nth-child(4){--i:3}.copy>*:nth-child(5){--i:4}.copy>*:nth-child(6){--i:5}.copy>*:nth-child(7){--i:6}
-.kick{display:flex;align-items:center;gap:10px;font:500 11.5px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
+.kick{display:flex;flex-wrap:wrap;align-items:center;gap:7px 21px;overflow-x:clip;font:500 11.5px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
 .kick i{font:600 11px/1 var(--f-disp);font-style:normal;letter-spacing:.02em;color:var(--acc)}
-.kick em{padding-left:10px;border-left:1px solid var(--line);color:var(--ink-3)}
+.kick i,.kick .dot{margin-right:-11px}
+.kick em{margin-left:-11px;padding-left:10px;border-left:1px solid var(--line);color:var(--ink-3)}
+.kick.k-dot{overflow-x:visible}
 .kick .dot{width:8px;height:8px;border-radius:50%;background:var(--ember);box-shadow:0 0 0 0 rgba(255,106,43,.6);animation:ping 2.2s infinite}
 @keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,106,43,.55)}80%,100%{box-shadow:0 0 0 10px rgba(255,106,43,0)}}
 .h-xl{font:800 clamp(72px,12.4vw,216px)/.9 var(--f-sans);letter-spacing:-.055em;margin:2px 0 0 -.04em}
@@ -599,9 +602,9 @@ html.en .h-xl{font-size:clamp(54px,8.2vw,150px);letter-spacing:-.05em}
 .live::before{content:"";width:6px;height:6px;border-radius:50%;background:#0b2a24}
 .live.soon{background:none;box-shadow:inset 0 0 0 1.5px var(--ember);color:var(--ink)}
 .live.soon::before{background:var(--ember)}
-.kick.then{margin-top:-8px;padding-left:18px}
+.kick.then{margin:-8px 0 0 18px}
 .place{display:inline-flex;align-items:center;gap:8px;padding:5px 11px 5px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink);font:700 11.5px/1 var(--f-sans);letter-spacing:0}
-.place::before{content:"";width:8px;height:8px;border-radius:50% 50% 50% 0;transform:rotate(135deg);background:var(--acc)}
+.place::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips li{padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:var(--chip);font:500 12px/1.2 var(--f-mono);letter-spacing:.01em}
 .chips li.n{border-style:dashed;color:var(--ink-3)}
@@ -611,7 +614,7 @@ html.en .h-xl{font-size:clamp(54px,8.2vw,150px);letter-spacing:-.05em}
 .more b{font:400 17px/1 var(--f-mono)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .day{display:flex;align-items:flex-end;gap:16px;margin-top:6px}
-.day-n{font:700 clamp(38px,4.6vw,76px)/.92 var(--f-disp);letter-spacing:-.045em;color:var(--acc);font-variant-numeric:tabular-nums}
+.day-n{flex:none;white-space:nowrap;font:700 clamp(38px,4.6vw,76px)/.92 var(--f-disp);letter-spacing:-.045em;color:var(--acc);font-variant-numeric:tabular-nums}
 .day-c{padding-bottom:4px;font:500 12.5px/1.55 var(--f-mono);letter-spacing:.03em;color:var(--ink-2)}
 .day-c b{color:var(--ink);font-weight:500}
 .cue{display:flex;align-items:center;gap:10px;font:500 10.5px/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3)}
@@ -633,8 +636,8 @@ html.en .h-xl{font-size:clamp(54px,8.2vw,150px);letter-spacing:-.05em}
 .stages span{font:450 13.5px/1.4 var(--f-sans);color:var(--ink-2)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:580px}
 .tiles li{padding:16px 16px 14px;border:1px solid var(--line);border-radius:16px;background:var(--chip)}
-.tiles b{display:block;font:700 clamp(26px,2.8vw,44px)/1 var(--f-disp);letter-spacing:-.045em}
-.tiles b small{font:600 .42em/1 var(--f-sans);letter-spacing:0;margin-left:5px;color:var(--ink-2)}
+.tiles b{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 5px;font:700 clamp(26px,2.8vw,44px)/1 var(--f-disp);letter-spacing:-.045em}
+.tiles b small{font:600 .42em/1 var(--f-sans);letter-spacing:0;white-space:nowrap;color:var(--ink-2)}
 .tiles span{display:block;margin-top:10px;font:450 13px/1.45 var(--f-sans);color:var(--ink-2)}
 .swap{display:flex;align-items:baseline;gap:14px;font:700 clamp(30px,4.2vw,62px)/1 var(--f-disp);letter-spacing:-.05em;white-space:nowrap}
 .swap s{text-decoration:none;color:var(--ink-3);transition:color .5s}
@@ -756,8 +759,14 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain;background:rgba(4,2
 /* phones and narrow windows: the sculpture takes the top, the words the bottom */
 @media (max-width:760px),(max-aspect-ratio:3/4){
   .bar{height:58px}
+  .kick{letter-spacing:.1em}
   .bar{gap:10px}
-  .rail{display:none}
+  /* which chapter is on stage: the steps of the page, small, under the menu button. They are shown here, not pressed: the menu is for that. */
+  .rail{right:max(3px,env(safe-area-inset-right));top:74px;transform:none;pointer-events:none}
+  .rail button{width:16px;height:12px;padding:0}
+  .rail button span{display:none}
+  .rail button::after{width:6px}
+  .rail button[aria-current="true"]::after{width:14px}
   .mark span{display:none}
   .bar-mid{position:static;transform:none;margin-right:auto;gap:7px;font-size:10.5px;letter-spacing:.1em;white-space:nowrap}
   .lang button{height:34px}
@@ -780,7 +789,7 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain;background:rgba(4,2
   .cue i{height:18px}
   .dots{gap:2px}.dots button{height:40px}.dots .arr{width:40px;height:40px}
   .more,.btn{height:40px;padding:0 15px;font-size:13px}
-  .day-n{font-size:40px}
+  .day-n{font-size:clamp(30px,10.6vw,40px)}
   .copy[data-id="flow"],.copy[data-id="stack"]{left:var(--gx);width:auto!important}
   .step[data-ch="exp"] .copy,.step[data-ch="arc"] .copy{display:flex}
   .step[data-ch="exp"] .copy::before,.step[data-ch="arc"] .copy::before{display:block}
@@ -788,9 +797,10 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain;background:rgba(4,2
   .side{display:contents}
   .stages{grid-template-columns:1fr}
   .stages li{grid-template-columns:34px 4.4em 1fr;align-items:baseline;gap:8px;padding:7px 0;border-top-width:1px}
+  html.en .stages li{grid-template-columns:34px 6.2em 1fr}
   .stages b{font-size:15px}.stages span{font-size:12.5px}
   .step[data-ch="work"] .lede,.step[data-ch="lab"] .lede{-webkit-line-clamp:2}
-  .tiles{gap:8px}.tiles li{padding:11px 12px 10px;border-radius:13px}.tiles b{font-size:24px}.tiles span{margin-top:6px;font-size:11.5px;line-height:1.35}
+  .tiles{gap:8px}.tiles li{padding:11px 12px 10px;border-radius:13px}.tiles b{font-size:clamp(19px,6.5vw,24px)}.tiles span{margin-top:6px;font-size:11.5px;line-height:1.35}
   .swap{font-size:clamp(26px,8.6vw,40px);gap:9px}
   .ptab{font-size:11.5px}.ptab td{padding:5px 0}
   .note{display:none}
@@ -859,7 +869,7 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <p>Java와 Spring Boot를 중심으로 Kotlin, Go, Python, TypeScript로도 서비스를 만들었고, 백엔드부터 프론트엔드, AWS 인프라까지 직접 설계하고 구현해 왔습니다.</p>
 <h3>경력</h3>
 <ul>
-<li><strong>BioNexus</strong> (바이오넥서스) · 2027.01 합류 예정 · FDE · AX</li>
+<li><strong>BioNexus</strong> (바이오넥서스) · 2027.01 합류 예정 · FDE · AX — FDE(Forward Deployed Engineer) · AX(AI Transformation)로 일할 예정입니다.</li>
 <li><strong>Oprimed</strong> (오프리메드) · 재직중 · 3인 팀 · 구현 담당 — 가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 비식별하고, CDISC SDTM 국제 표준으로 바꾸는 플랫폼 개발<br>임상 원본 데이터 플랫폼, 의학 용어 통합검색 MVP, PubMed 전체 정형 파싱</li>
 <li><strong>THERAGEN BIO</strong> (테라젠바이오) · 2023.07 — 2026.03 — DNA/RNA 실험 및 분석에 대한 플랫폼 개발<br>DEEPOMICS FFPE Plus · PL, TheraSTRAND P1 · PL, TheraRADIANT, TheraMARINA, Celleb</li>
 <li><strong>KIDB자금중개</strong> · 2023.03 — 2023.06 — 증권사·은행 간 채권·자금을 중개하는 시스템 유지보수와, ProC/Delphi 레거시를 웹으로 바꾸는 차세대 시스템 POC/MVP<br>차세대 시스템 프로젝트</li>
@@ -869,7 +879,7 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <li><strong>CJ DBASE&amp;</strong> (디베이스앤) · 2020.12 — 2022.01 · Tech팀 · 대리(G4) · 시스템개발 Sr.Analyst — 검색 광고 마케팅 대행사에서 마케팅 리포트 생성 솔루션과 사내 플랫폼 개발<br>OAuth2 사내 통합 인증, Report Data Mail Sender, SMS 전송 솔루션, TikTok · GA Data Fetcher, eBase, PRBase_COMMON, 사내 공통 모듈 (React), AWS 인프라 관리</li>
 <li><strong>Illuminarean LLC</strong> (일루미나리안) · 2019.09 — 2020.11 · Software Engineer — 신재생 에너지 펀딩 플랫폼 개발<br>EnergyShares JP · Admin PL</li>
 <li><strong>임플릿</strong> · 2017.06 — 2019.08 · 개발팀 · 연구원 — 방송 컨텐츠 솔루션 개발 — CJ 헬로비전 방송 관리·광고 청약·미디어 커머스 시스템 (CJ Hello 외주)<br>CJ 광고 종량제 UI Platform, 광고 청약 시스템 고도화, CJ Hello SmBot, CJ 8VSB Tcomm, CJ DBBP UI · P2 · Media Commerce, CJ Hello B2B 사업</li>
-<li><strong>리치온</strong> · 2016.12 — 2017.02 — 사내 ERP 연동을 고려한 홈페이지 개발<br>리치온 홈페이지</li>
+<li><strong>리치온</strong> · 2016.12 — 2017.05 — 사내 ERP 연동을 고려한 홈페이지 개발<br>리치온 홈페이지</li>
 </ul>
 <h3>최근 작업 — Oprimed</h3>
 <p>가상 임상시험 AI를 위해 임상 원본 데이터를 비식별하고 국제 표준으로 바꿨습니다. 3인 팀의 구현 담당. AI로 개발하고, 다른 AI로 검증했습니다.</p>
@@ -965,7 +975,7 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <p>Centered on Java and Spring Boot, I’ve also built services in Kotlin, Go, Python and TypeScript, designing and implementing everything from the back end to the front end and AWS infrastructure myself.</p>
 <h3>Experience</h3>
 <ul>
-<li><strong>BioNexus</strong> (바이오넥서스) · Joining 2027.01 · FDE · AX</li>
+<li><strong>BioNexus</strong> (바이오넥서스) · Joining 2027.01 · FDE · AX — Joining as FDE (Forward Deployed Engineer) · AX (AI Transformation).</li>
 <li><strong>Oprimed</strong> (오프리메드) · Current · Team of three · Builder — Built the platform that de-identifies clinical source data and converts it to the CDISC SDTM international standard, for AI that runs virtual clinical trials<br>Clinical Source Data Platform, Medical-Term Unified Search MVP, Full PubMed Structured Parsing</li>
 <li><strong>THERAGEN BIO</strong> (테라젠바이오) · 2023.07 — 2026.03 — Building platforms for DNA/RNA experiments and analysis<br>DEEPOMICS FFPE Plus · PL, TheraSTRAND P1 · PL, TheraRADIANT, TheraMARINA, Celleb</li>
 <li><strong>KIDB</strong> · 2023.03 — 2023.06 — Maintained the bond &amp; money brokerage system between securities firms and banks, plus a next-generation POC/MVP moving the ProC/Delphi legacy to the web<br>Next-Generation System Project</li>
@@ -975,7 +985,7 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <li><strong>CJ DBASE&amp;</strong> (디베이스앤) · 2020.12 — 2022.01 · Tech Team · Assistant Manager (G4) · Systems Development Sr. Analyst — Marketing-report solutions and internal platforms at a search-ad marketing agency<br>OAuth2 internal SSO, Report Data Mail Sender, SMS delivery solution, TikTok · GA data fetchers, eBase, PRBase_COMMON, Internal common modules (React), AWS infrastructure management</li>
 <li><strong>Illuminarean LLC</strong> (일루미나리안) · 2019.09 — 2020.11 · Software Engineer — Built a renewable-energy funding platform<br>EnergyShares JP · Admin PL</li>
 <li><strong>Implit</strong> · 2017.06 — 2019.08 · Development Team · Researcher — Broadcast content solutions — broadcast management, ad booking and media-commerce systems for CJ HelloVision (outsourced)<br>CJ Usage-Based Ad UI Platform, Ad booking system upgrade, CJ Hello SmBot, CJ 8VSB Tcomm, CJ DBBP UI · P2 · Media Commerce, CJ Hello B2B project</li>
-<li><strong>Richôn</strong> · 2016.12 — 2017.02 — Built the company website with in-house ERP integration in mind<br>Company website</li>
+<li><strong>Richôn</strong> · 2016.12 — 2017.05 — Built the company website with in-house ERP integration in mind<br>Company website</li>
 </ul>
 <h3>Most recent work — Oprimed</h3>
 <p>For AI that runs virtual clinical trials, I de-identified clinical source data and converted it to an international standard. Builder on a team of three. Built with AI, verified with a different AI.</p>
@@ -1094,7 +1104,7 @@ const root = document.documentElement, clamp = (v, a, b) => Math.min(b, Math.max
 const ESC = new Map([['&', '&amp;'], ['<', '&lt;'], ['>', '&gt;'], ['"', '&quot;'], ["'", '&#39;']]);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ESC.get(c));
 const track = (n, p) => { try { if (window.track) window.track(n, p); } catch (e) { /* stats never break the page */ } };
-const MAIL = 'mail@yeongyu.me', WORLD_URL = './assets/world.js?v=9cce0bcddd';
+const MAIL = 'mail@yeongyu.me', WORLD_URL = './assets/world.js?v=e9cc70b85d';
 
 // ?probe= turns parts of the stage off or on, to find what a device does with them: nogl (no stage at all), noshadow, low | mid | high (force a quality tier), tilt (a slow tilt without a sensor)
 const QS = new URLSearchParams(location.search), PROBE = QS.get('probe') || '';
@@ -1203,7 +1213,7 @@ const STR = {
 
 const DATA = {
   experience: [
-    { name: 'BioNexus', alt: { ko: '바이오넥서스', en: '' }, period: '2027.01 —', year: '2027', from: '2027-01-04', domain: '', role: 'FDE · AX', summary: '', projects: [] },
+    { name: 'BioNexus', alt: { ko: '바이오넥서스', en: '' }, period: '2027.01 —', year: '2027', from: '2027-01-04', domain: '', role: 'FDE · AX', summary: { ko: 'FDE(Forward Deployed Engineer) · AX(AI Transformation)로 일하고 있습니다.', en: 'Working as FDE (Forward Deployed Engineer) · AX (AI Transformation).' }, soon: { ko: 'FDE(Forward Deployed Engineer) · AX(AI Transformation)로 일할 예정입니다.', en: 'Joining as FDE (Forward Deployed Engineer) · AX (AI Transformation).' }, projects: [] },
     { name: 'Oprimed', alt: { ko: '오프리메드', en: '' }, period: '2026 — 2026.12', year: '2026', domain: { ko: '임상 데이터', en: 'Clinical data' },
       role: { ko: '3인 팀 · 구현 담당', en: 'Team of three · Builder' },
       summary: { ko: '가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 비식별하고, CDISC SDTM 국제 표준으로 바꾸는 플랫폼 개발', en: 'Built the platform that de-identifies clinical source data and converts it to the CDISC SDTM international standard, for AI that runs virtual clinical trials' },
@@ -1234,7 +1244,7 @@ const DATA = {
       summary: { ko: '방송 컨텐츠 솔루션 개발 — CJ 헬로비전 방송 관리·광고 청약·미디어 커머스 시스템 (CJ Hello 외주)', en: 'Broadcast content solutions — broadcast management, ad booking and media-commerce systems for CJ HelloVision (outsourced)' },
       projects: { ko: ['CJ 광고 종량제 UI Platform', '광고 청약 시스템 고도화', 'CJ Hello SmBot', 'CJ 8VSB Tcomm', 'CJ DBBP UI · P2 · Media Commerce', 'CJ Hello B2B 사업'],
                   en: ['CJ Usage-Based Ad UI Platform', 'Ad booking system upgrade', 'CJ Hello SmBot', 'CJ 8VSB Tcomm', 'CJ DBBP UI · P2 · Media Commerce', 'CJ Hello B2B project'] } },
-    { name: { ko: '리치온', en: 'Richôn' }, alt: '', period: '2016.12 — 2017.02', year: '2016', domain: '', role: '',
+    { name: { ko: '리치온', en: 'Richôn' }, alt: '', period: '2016.12 — 2017.05', year: '2016', domain: '', role: '',
       summary: { ko: '사내 ERP 연동을 고려한 홈페이지 개발', en: 'Built the company website with in-house ERP integration in mind' }, projects: { ko: ['리치온 홈페이지'], en: ['Company website'] } }
   ],
 
@@ -1579,7 +1589,7 @@ const DATA = {
 // words that only this layout needs
 const X = {
   ko: {
-    'x.name': '양연규', 'x.day1': '일 · 2016.12부터', 'x.day2': '구슬 하나가 하루입니다.', 'x.cue': '아래로', 'x.more': '자세히', 'x.close': '닫기', 'x.prev': '이전 장면', 'x.next': '다음 장면', 'x.index': '목차', 'x.tilt': '센서', 'x.tilt.no': '브라우저가 센서 거부를 기억하고 있습니다. 브라우저를 완전히 종료하고 다시 열면 다시 묻습니다.', 'pl.lab': '실험실', 'pl.bank': '거래소', 'pl.air': '방송국', 'pl.shop': '장터', 'pl.desk': '창구', 'pl.lot': '예정 부지', 'pl.rise': '짓는 중', 'x.exp.hint': '구슬 하나가 하루입니다. 회사마다 다닌 날만큼의 구슬로 공간을 지었습니다.',
+    'x.name': '양연규', 'x.day1': '일 · 2016.12부터', 'x.day2': '구슬 하나가 하루입니다.', 'x.cue': '아래로', 'x.more': '자세히', 'x.close': '닫기', 'x.prev': '이전 장면', 'x.next': '다음 장면', 'x.index': '목차', 'x.tilt': '센서', 'x.tilt.no': '브라우저가 센서 거부를 기억하고 있습니다. 브라우저를 완전히 종료하고 다시 열면 다시 묻습니다.', 'pl.lab': '실험실', 'pl.bank': '거래소', 'pl.air': '방송국', 'pl.shop': '장터', 'pl.desk': '창구', 'pl.lot': '예정 부지', 'pl.rise': '짓는 중',
     'ch.intro': '시작', 'ch.about': '소개', 'ch.exp': '경력', 'ch.now': '최근 작업', 'ch.work': '대표 프로젝트', 'ch.lab': '오픈소스', 'ch.arc': '전체 프로젝트', 'ch.stack': '기술 스택', 'ch.contact': '연락처',
     'x.exp.more': '프로젝트 %n개', 'x.exp.one': '프로젝트 1개', 'x.exp.next': '예정', 'x.lead.next': '2027년부터 <em>FDE · AX</em>.', 'x.lead.now': '지금은 <em>FDE · AX</em>.', 'x.exp.from': '%s 합류 예정', 'x.about.next': '2027년 1월부터 BioNexus에서 FDE · AX를 맡습니다.', 'x.about.now': '지금은 BioNexus에서 FDE · AX를 맡고 있습니다.', 'x.flow.k': '데이터 흐름', 'x.zero.h': '불일치 <em>0</em>. 노출 <em>0</em>.',
     'x.arc.h': '프로젝트 <em>%n</em>개.<br>%a — %b.', 'x.arc.hint': '막대 하나가 프로젝트 하나입니다. 한 줄이 한 해입니다. 주황색은 PL로 이끈 프로젝트입니다.', 'x.arc.list': '전체 목록', 'x.arc.n': '%n개', 'x.arc.etc': '그 외',
@@ -1587,7 +1597,7 @@ const X = {
     'x.dom': ['방송', '광고', '이커머스', '금융', '바이오', '임상 데이터'], 'x.lock.k': '외부 서버 접속률', 'x.lock.cap': 'FTP 접속 방식 제거 · 납품 방식 문의 월 10건 → 2건', 'x.loop': '개발 루프', 'x.cmp.a': '원본 데이터',
   },
   en: {
-    'x.name': 'Yeongyu<br>Yang', 'x.day1': 'days since 2016.12', 'x.day2': 'One bead is one day.', 'x.cue': 'Scroll', 'x.more': 'Details', 'x.close': 'Close', 'x.prev': 'Previous scene', 'x.next': 'Next scene', 'x.index': 'Index', 'x.tilt': 'Sensors', 'x.tilt.no': 'The browser remembers that the sensors were refused. Close the browser completely and open it again: it asks again.', 'pl.lab': 'Lab', 'pl.bank': 'Exchange', 'pl.air': 'Station', 'pl.shop': 'Market', 'pl.desk': 'Front desk', 'pl.lot': 'Reserved lot', 'pl.rise': 'Being built', 'x.exp.hint': 'One bead is one day. Every employer has a place built from the days of the stay.',
+    'x.name': 'Yeongyu<br>Yang', 'x.day1': 'days since 2016.12', 'x.day2': 'One bead is one day.', 'x.cue': 'Scroll', 'x.more': 'Details', 'x.close': 'Close', 'x.prev': 'Previous scene', 'x.next': 'Next scene', 'x.index': 'Index', 'x.tilt': 'Sensors', 'x.tilt.no': 'The browser remembers that the sensors were refused. Close the browser completely and open it again: it asks again.', 'pl.lab': 'Lab', 'pl.bank': 'Exchange', 'pl.air': 'Station', 'pl.shop': 'Market', 'pl.desk': 'Front desk', 'pl.lot': 'Reserved lot', 'pl.rise': 'Being built',
     'ch.intro': 'Intro', 'ch.about': 'About', 'ch.exp': 'Career', 'ch.now': 'Recent work', 'ch.work': 'Selected work', 'ch.lab': 'Open source', 'ch.arc': 'All projects', 'ch.stack': 'Stack', 'ch.contact': 'Contact',
     'x.exp.more': '%n projects', 'x.exp.one': '1 project', 'x.exp.next': 'Upcoming', 'x.lead.next': 'From 2027 — <em>FDE · AX</em>.', 'x.lead.now': 'Now — <em>FDE · AX</em>.', 'x.exp.from': 'Joining %s', 'x.about.next': 'From January 2027 I join BioNexus in an FDE · AX role.', 'x.about.now': 'Today I work at BioNexus in an FDE · AX role.', 'x.flow.k': 'Data flow', 'x.zero.h': '<em>Zero</em> mismatches. <em>Zero</em> exposures.',
     'x.arc.h': '<em>%n</em> projects.<br>%a — %b.', 'x.arc.hint': 'One bar is one project. One row is one year. Orange marks the ones led as PL.', 'x.arc.list': 'Full list', 'x.arc.n': '%n', 'x.arc.etc': 'Other',
@@ -1716,7 +1726,7 @@ const labMeta = (l) => (l.meta || []).map((m, i) => { const key = l.gh && l.gh.k
 const filterBtns = (cur, attr) => [['all', t('arc.all')], ...PILL.map((k) => [k, coName(k)]), ['etc', coName('etc')]].map(([k, n]) => [k, n, PJ.filter((p) => inCo(p, k)).length]).filter((f) => f[2]).map(([k, n, c]) => `<button type="button" ${attr}="${k}" aria-pressed="${k === cur}">${esc(n)}<i>${c}</i></button>`).join('');
 
 const COPY = {
-  hero: () => `<p class="kick"><span class="dot" aria-hidden="true"></span><span>${esc(t('hero.now'))}</span><em>${esc(jobName(JOB))}</em></p>${NEXT ? `<p class="kick then"><span>${esc(t('x.exp.from').replace('%s', fromYm(NEXT)))}</span><em>${esc(jobName(NEXT))}</em></p>` : ''}
+  hero: () => `<p class="kick k-dot"><span class="dot" aria-hidden="true"></span><span>${esc(t('hero.now'))}</span><em>${esc(jobName(JOB))}</em></p>${NEXT ? `<p class="kick then"><span>${esc(t('x.exp.from').replace('%s', fromYm(NEXT)))}</span><em>${esc(jobName(NEXT))}</em></p>` : ''}
     <h1 class="h-xl">${t('x.name')}</h1><p class="role">Full-Stack Engineer</p><p class="lede">${t('hero.quote')}</p>
     <div class="day"><b class="day-n">${N.toLocaleString('en-US')}</b><p class="day-c"><b>${esc(t('x.day1'))}</b><br>${esc(t('x.day2'))}</p></div><p class="cue" aria-hidden="true"><i></i>${esc(t('x.cue'))}</p>`,
   about: () => `${kick('02', t('about.r'))}<h2 class="h-m">${aboutLead()}</h2>
@@ -1724,10 +1734,10 @@ const COPY = {
     <ul class="nums"><li><b>${PJ.length}</b><span>Projects</span></li><li><b>${PJ.filter((p) => p.pl).length}</b><span>Project Lead</span></li><li><b>10<small>×</small></b><span>Throughput</span></li></ul>
     ${moreBtn(t('x.more'), 'data-open="about"', t('ch.about'))}`,
   exp: (i) => {
-    const e = E[i], name = L(e.name), alt = L(e.alt), projs = (L(e.projects) || []), co = EXPCO[i], cnt = co ? PJ.filter((p) => p.co === co).length : 0, pos = EXP.findIndex((x) => x.i === i), sp = SPANS[pos], brief = sp.kind === 'short';
+    const e = E[i], name = L(e.name), alt = L(e.alt), projs = (L(e.projects) || []), co = EXPCO[i], cnt = co ? PJ.filter((p) => p.co === co).length : 0, pos = EXP.findIndex((x) => x.i === i), sp = SPANS[pos], brief = sp.kind === 'short', sum = L(e.next && e.soon ? e.soon : e.summary);
     return `${kick('03', t('ch.exp'), `${pad2(pos + 1)} / ${pad2(EXP.length)}`)}<h2 class="h-l">${esc(name)}${alt && alt !== name ? `<small>${esc(alt)}</small>` : ''}</h2>
       <p class="meta"><span class="place">${esc(t(sp.lot ? (e.next ? 'pl.lot' : 'pl.rise') : 'pl.' + sp.cat))}</span>${e.current ? `<span class="live">${esc(t('exp.live'))}</span>` : e.next ? `<span class="live soon">${esc(t('x.exp.next'))}</span><span>${esc(fromYm(e))} —</span>` : `<span>${esc(e.period)}</span>`}${[L(e.domain), L(e.role)].filter(Boolean).map((x, k) => `<span>${k || !e.current ? '· ' : ''}${esc(x)}</span>`).join('')}</p>
-      <div class="side">${L(e.summary) ? `<p class="lede">${esc(L(e.summary))}</p>` : ''}${projs.length && !brief ? chips(projs) : ''}${cnt ? moreBtn(cnt === 1 ? t('x.exp.one') : t('x.exp.more').replace('%n', cnt), `data-open="arc" data-co="${co}"`, name) : ''}${pos === 0 ? `<p class="hint only3d">${esc(t('x.exp.hint'))}</p>` : ''}</div>`;
+      <div class="side">${sum ? `<p class="lede">${esc(sum)}</p>` : ''}${projs.length && !brief ? chips(projs) : ''}${cnt ? moreBtn(cnt === 1 ? t('x.exp.one') : t('x.exp.more').replace('%n', cnt), `data-open="arc" data-co="${co}"`, name) : ''}</div>`;
   },
   now: () => `${kick('04', t('now.r'))}<h2 class="h-m">${t('now.lead')}</h2><p class="lede">${esc(t('now.sub'))}</p>${moreBtn(t('x.exp.more').replace('%n', NOW.projects.length), 'data-open="now"', t('ch.now'))}`,
   flow: () => `${kick('04', t('x.flow.k'), 'Oprimed · 2026')}<h2 class="h-m">${esc(t('now.flow'))}</h2><ol class="stages">${NOW.stages.map((s) => `<li><i>${esc(s.k)}</i><b>${esc(L(s.name))}</b><span>${esc(L(s.head))}</span></li>`).join('')}</ol>`,
@@ -1987,15 +1997,19 @@ function act(h) {
   else if (h.key === 'archive') { track('archive_open', { project: String(L(PJ[h.grp].title)) }); openSheet('arc', { co: inCo(PJ[h.grp], arcCo) ? arcCo : 'all', i: h.grp }); }
   else if (h.key === 'at') copyMail();
 }
-function onTheme(bg, theme) {
+// A browser tints its own bars, and the area around the page, from the colour of the page. Safari 26 reads it from the background of the body,
+// and it does not follow a colour that changes with every frame: it stayed on a step between two scenes. So the page takes the colour of a scene once, when the scene is set.
+// --bg goes on with the canvas, frame by frame: the shade behind the words is made of it.
+let pageBg = '', metaT = 0;
+function onTheme(bg, theme, end) {
   root.style.setProperty('--bg', bg);
   if (root.dataset.theme !== theme) root.dataset.theme = theme;
-  if (themeMeta) themeMeta.content = bg;
+  if (end && end !== pageBg) { pageBg = end; root.style.setProperty('--page', end); clearTimeout(metaT); metaT = setTimeout(() => { if (themeMeta) themeMeta.content = pageBg; }, 160); }
 }
 function flat() {
   root.classList.remove('stage-on'); root.classList.add('flat', 'ready');
   copies.forEach((c) => { c.style.minHeight = ''; });
-  root.style.removeProperty('--bg'); root.dataset.theme = 'ivory';
+  clearTimeout(metaT); pageBg = ''; root.style.removeProperty('--page'); root.style.removeProperty('--bg'); root.dataset.theme = 'ivory';
   if (themeMeta) themeMeta.content = '#f1ebdd';
   copies.forEach((c) => { c.inert = false; });
   hideTip();
