@@ -613,7 +613,7 @@ html.en .h-xl{font-size:clamp(54px,8.2vw,150px);letter-spacing:-.05em}
 .tiles b{display:block;font:700 clamp(26px,2.8vw,44px)/1 var(--f-disp);letter-spacing:-.045em}
 .tiles b small{font:600 .42em/1 var(--f-sans);letter-spacing:0;margin-left:5px;color:var(--ink-2)}
 .tiles span{display:block;margin-top:10px;font:450 13px/1.45 var(--f-sans);color:var(--ink-2)}
-.swap{display:flex;align-items:baseline;gap:14px;font:700 clamp(30px,4.4vw,72px)/1 var(--f-disp);letter-spacing:-.05em}
+.swap{display:flex;align-items:baseline;gap:14px;font:700 clamp(30px,4.2vw,62px)/1 var(--f-disp);letter-spacing:-.05em;white-space:nowrap}
 .swap s{text-decoration:none;color:var(--ink-3);transition:color .5s}
 .swap i{font-style:normal;font-size:.5em;color:var(--ink-3)}
 .swap b{font-weight:700;color:var(--ink-3);transition:color .5s}
@@ -1852,15 +1852,22 @@ async function drawLabels() {
 }
 // The shape of a stop takes the part of the screen its words leave free. The words are measured: a long text gets a smaller shape, never a shape behind it.
 function frameStage() {
-  const H = innerHeight, m = mobileQ.matches, rects = copies.map((c) => c.getBoundingClientRect());
-  // the employers share one frame, so the line of time does not move up and down between them
-  let expTop = 1e9, expBot = 0;
-  SECTIONS.forEach((s, i) => { if (s.ch === 'exp') { expTop = Math.min(expTop, rects[i].top); expBot = Math.max(expBot, rects[i].bottom); } });
+  const H = innerHeight, m = mobileQ.matches, SAME = ['exp', 'work'];
+  // On a phone the scenes of one chapter take the height of their tallest text: a title stays where it was from one scene to the next, and so does the shape.
+  copies.forEach((c) => { if (c.style.minHeight) c.style.minHeight = ''; });
+  let rects = copies.map((c) => c.getBoundingClientRect());
+  if (m) {
+    for (const ch of SAME) { let hi = 0; SECTIONS.forEach((s, i) => { if (s.ch === ch) hi = Math.max(hi, rects[i].height); }); SECTIONS.forEach((s, i) => { if (s.ch === ch) copies[i].style.minHeight = Math.ceil(hi) + 'px'; }); }
+    rects = copies.map((c) => c.getBoundingClientRect());
+  }
+  // on a wide screen the employers share one frame, so the line of time does not move up and down between them
+  let expBot = 0;
+  SECTIONS.forEach((s, i) => { if (s.ch === 'exp') expBot = Math.max(expBot, rects[i].bottom); });
   STOPS.forEach((st) => {
-    const r = rects[st.sec], exp = st.ch === 'exp';
+    const r = rects[st.sec];
     let box = null;
-    if (m) { const y0 = 64, y1 = Math.max(y0 + 140, (exp ? expTop : r.top) - H * 0.03); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, w: 0.9, h: ((y1 - y0) / H) * 0.94 }; }
-    else if (st.lay === 'T') { const y0 = (exp ? expBot : r.bottom) + 26, y1 = Math.max(y0 + 160, H - 56); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, h: ((y1 - y0) / H) * 0.9 }; }
+    if (m) { const y0 = 64, y1 = Math.max(y0 + 140, r.top - H * 0.03); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, w: 0.9, h: ((y1 - y0) / H) * 0.94 }; }
+    else if (st.lay === 'T') { const y0 = (st.ch === 'exp' ? expBot : r.bottom) + 26, y1 = Math.max(y0 + 160, H - 56); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, h: ((y1 - y0) / H) * 0.9 }; }
     world.frame(st.id, box);
   });
 }
@@ -1917,6 +1924,7 @@ function onTheme(bg, theme) {
 }
 function flat() {
   root.classList.remove('stage-on'); root.classList.add('flat', 'ready');
+  copies.forEach((c) => { c.style.minHeight = ''; });
   root.style.removeProperty('--bg'); root.dataset.theme = 'ivory';
   if (themeMeta) themeMeta.content = '#f1ebdd';
   copies.forEach((c) => { c.inert = false; });
