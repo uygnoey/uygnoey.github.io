@@ -419,7 +419,9 @@
 <!-- /seo:jsonld -->
 <meta name="theme-color" content="#0d3b32">
 <meta name="color-scheme" content="dark light">
-<!-- Google tag (gtag.js): production hosts only, so local previews stay out of the stats -->
+<!-- Google tag (gtag.js): production hosts only, so local previews stay out of the stats.
+     Visit statistics are on from the start. The advertising signals start as denied on every visit:
+     only the OK of the cookie notice allows them, and they go back to denied with its other button. -->
 <script>
 (function () {
   var host = location.hostname;
@@ -430,9 +432,7 @@
   document.head.appendChild(s);
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { dataLayer.push(arguments); };
-  var choice = null;
-  try { choice = localStorage.getItem('yy-consent'); } catch (e) {}
-  gtag('consent', 'default', { analytics_storage: choice === 'denied' ? 'denied' : 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+  gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
   gtag('js', new Date());
   gtag('config', 'G-49HR6H9XNZ');
 })();
@@ -770,13 +770,17 @@ dialog[data-leaving]::backdrop{opacity:0}
 .index li button[aria-current="true"]{color:#ff7a3d}
 
 /* consent */
-.consent{position:fixed;z-index:110;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:min(400px,calc(100vw - 32px));display:grid;gap:12px;padding:18px;border-radius:18px;background:#f6f1e6;color:#0b2a24;box-shadow:0 18px 50px rgba(3,18,14,.34);transform:translateY(24px);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}
-.consent.in{transform:none;opacity:1}
-.consent[hidden]{display:none}
+/* A modal in the middle of the screen, there at once on every visit. Its veil has no blur: it is up while the page starts. */
+.consent{position:fixed;inset:0;margin:auto;width:min(400px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;gap:12px;padding:18px;border:0;border-radius:18px;background:#f6f1e6;color:#0b2a24;box-shadow:0 18px 50px rgba(3,18,14,.34)}
+.consent[open]{display:grid}
+.consent::backdrop{background:rgba(4,22,18,.6);backdrop-filter:none;-webkit-backdrop-filter:none;transition:none}
+.consent-k:focus{outline:none}
+/* the page behind the notice does not scroll; the room of the scrollbar stays, so nothing moves sideways when the notice goes */
+html.ask{overflow:hidden;scrollbar-gutter:stable}
 .consent p{font:450 13.5px/1.6 var(--f-sans)}
 .consent-k{font:500 10.5px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(11,42,36,.56)}
 .consent-a{display:flex;gap:8px;justify-content:flex-end}
-.consent-a button{height:38px;padding:0 18px;border:1px solid rgba(11,42,36,.26);border-radius:999px;background:none;font:600 12.5px/1 var(--f-sans);cursor:pointer;color:#0b2a24}
+.consent-a button{height:44px;padding:0 18px;border:1px solid rgba(11,42,36,.26);border-radius:999px;background:none;font:600 12.5px/1 var(--f-sans);cursor:pointer;color:#0b2a24}
 .consent-a .ok{background:#0b2a24;border-color:#0b2a24;color:#f6f1e6}
 
 @media (max-width:1100px){.stk{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -852,7 +856,6 @@ dialog[data-leaving]::backdrop{opacity:0}
   .sheet.drag .sheet-bar{cursor:grabbing}
   .plist summary{grid-template-columns:1fr auto}
   .plist summary time{grid-column:1/-1}
-  .consent{bottom:auto;top:66px}
 }
 
 /* without the stage: the same words as an ordinary page */
@@ -1129,7 +1132,7 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <div class="flash" id="hint" role="status" hidden></div>
 <dialog class="sheet" id="sheet" closedby="any" aria-labelledby="sheetTitle"><div class="sheet-bar"><span id="sheetK" tabindex="-1" autofocus></span><button class="x" type="button" data-close>×</button></div><div class="sheet-in" id="sheetIn"></div></dialog>
 <dialog class="index" id="index" closedby="any" aria-labelledby="indexTitle"><h1 class="sr-only" id="indexTitle" tabindex="-1" autofocus>Index</h1><button class="x" type="button" data-close>×</button><ol id="indexList"></ol></dialog>
-<div class="consent" id="consent" hidden><span class="consent-k">Cookies</span><p id="consentMsg"></p><div class="consent-a"><button type="button" id="consentNo"></button><button type="button" class="ok" id="consentOk"></button></div></div>
+<dialog class="consent" id="consent" closedby="none" aria-labelledby="consentK" aria-describedby="consentMsg"><span class="consent-k" id="consentK" tabindex="-1" autofocus>Cookies</span><p id="consentMsg"></p><div class="consent-a"><button type="button" id="consentNo"></button><button type="button" class="ok" id="consentOk"></button></div></dialog>
 <script type="module">
 /* yeongyu.me — the page. The words are here; the beads are in assets/world.js. */
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1187,7 +1190,7 @@ const STR = {
     'lab.intro': 'GitHub에서 직접 만들고 기여한 것들.',
     'arc.all': '전체', 'arc.contrib': '참여 · 기여도', 'arc.tasks': '주요 업무', 'arc.results': '성과', 'arc.tech': '사용 기술', 'arc.tools': '사용 도구',
     'stack.r': '기술 스택',
-    'contact.r': '연락처', 'contact.copy': '메일 주소 복사', 'contact.copied': '복사했습니다 ✓', 'contact.notion': 'Notion 경력기술서', 'cookie.msg': '방문 통계를 위해 Google Analytics 쿠키를 써요. 원하지 않으면 거절할 수 있고, 사이트는 똑같이 동작해요.', 'cookie.ok': '확인', 'cookie.no': '거절', 'cookie.settings': '쿠키 설정',
+    'contact.r': '연락처', 'contact.copy': '메일 주소 복사', 'contact.copied': '복사했습니다 ✓', 'contact.notion': 'Notion 경력기술서', 'cookie.msg': '방문\u00a0통계(Google\u00a0Analytics)는 필수예요. <span class="nw">광고\u00a0쿠키는\u00a0거절할\u00a0수\u00a0있고, 확인을\u00a0누를\u00a0때만\u00a0써요.</span>', 'cookie.ok': '확인', 'cookie.no': '필수 외 거절', 'cookie.settings': '쿠키 설정',
     'ld.profile': 'profile ....... 양연규 · Full-Stack Engineer',
     'pet.pill1': '세션 <b class="g">42%</b> · 주간 <b class="g">17%</b> · Fable <b class="g">12%</b>',
     'pet.pill2': '리셋 세션 3시간 42분 후 · 주간 2일 3시간 후',
@@ -1229,7 +1232,7 @@ const STR = {
     'lab.intro': 'Things I built and contributed on GitHub.',
     'arc.all': 'All', 'arc.contrib': 'Role · Contribution', 'arc.tasks': 'Key work', 'arc.results': 'Results', 'arc.tech': 'Tech', 'arc.tools': 'Tools',
     'stack.r': 'Tech stack',
-    'contact.r': 'Contact', 'contact.copy': 'Copy email', 'contact.copied': 'Copied ✓', 'contact.notion': 'Notion career doc', 'cookie.msg': 'This site uses Google Analytics cookies to count visits. You can decline, and the site works the same.', 'cookie.ok': 'OK', 'cookie.no': 'Decline', 'cookie.settings': 'Cookie settings',
+    'contact.r': 'Contact', 'contact.copy': 'Copy email', 'contact.copied': 'Copied ✓', 'contact.notion': 'Notion career doc', 'cookie.msg': 'Visit\u00a0statistics\u00a0(Google\u00a0Analytics) are\u00a0required. <span class="nw">You can decline advertising cookies.</span> <span class="nw">They are used only if you press OK.</span>', 'cookie.ok': 'OK', 'cookie.no': 'Required only', 'cookie.settings': 'Cookie settings',
     'ld.profile': 'profile ....... Yeongyu Yang · Full-Stack Engineer',
     'pet.pill1': 'Session <b class="g">42%</b> · Weekly <b class="g">17%</b> · Fable <b class="g">12%</b>',
     'pet.pill2': 'reset Session in 3h 42m · Weekly in 2d 3h',
@@ -2068,7 +2071,7 @@ function chrome() {
   idxBtns = $$('#indexList button');
   $('#prev').setAttribute('aria-label', t('x.prev')); $('#next').setAttribute('aria-label', t('x.next'));
   $$('[data-close]').forEach((b) => b.setAttribute('aria-label', t('x.close')));
-  $('#consentMsg').textContent = t('cookie.msg'); tidy($('#consentMsg').parentElement); $('#consentOk').textContent = t('cookie.ok'); $('#consentNo').textContent = t('cookie.no');
+  $('#consentMsg').innerHTML = t('cookie.msg'); tidy($('#consentMsg').parentElement); $('#consentOk').textContent = t('cookie.ok'); $('#consentNo').textContent = t('cookie.no');
 }
 function applyGh(scope = document) {
   if (!GH) return;
@@ -2102,9 +2105,6 @@ function setActive(k) {
   const st = STOPS[k], ci = CHAPTERS.indexOf(st.ch);
   copies.forEach((c, i) => { const on = i === st.sec; if (c.classList.contains('on') !== on) { c.classList.toggle('on', on); c.inert = !on; } });
   copies[st.sec].dataset.st = st.id;
-  // When the words of the new scene are shown, Safari reads the edge once more. In a quick pass over two scenes the words of both are still
-  // too faint to count when the colour changes, and Safari then keeps the colour before.
-  clearTimeout(edgeT); edgeT = setTimeout(() => { if (edgeEl) edgeEl.classList.toggle('f'); }, 450);
   if (ci !== chap) {
     chap = ci; $('#chNo').textContent = pad2(ci + 1); $('#chName').textContent = t('ch.' + st.ch);
     railBtns.forEach((b, i) => b.setAttribute('aria-current', String(i === ci)));
@@ -2268,7 +2268,7 @@ function act(h) {
 // from its background colour or, if it has none, from a sample of its pixels, taken once and kept. That sample fell in the middle of a turn of colour.
 // So the words have a background colour: the colour of the page, too thin to see. Safari reads it again only when a fixed element comes or goes; #edge does, at each new colour.
 const edgeEl = $('#edge');
-let pageBg = '', metaT = 0, edgeT = 0;
+let pageBg = '', metaT = 0;
 function onTheme(bg, theme, end) {
   root.style.setProperty('--bg', bg);
   if (root.dataset.theme !== theme) root.dataset.theme = theme;
@@ -2471,16 +2471,43 @@ function setLang(l) {
 }
 // moves the reader to the scene on stage
 function focusScene() { const c = isFlat() || active < 0 ? main : copies[STOPS[active].sec], h = $('h1,h2', c); if (h) { h.tabIndex = -1; h.focus({ preventScroll: !isFlat() }); } }
+// The cookie notice is a modal. It is there on every visit, from the start, over the screen shown while the page starts.
+// Until one of its two buttons is pressed the page behind it cannot be used: Esc and a press outside do not close it.
+// Visit statistics are always on (the head of the page starts them). The advertising signals start as denied on every visit:
+// OK allows them, the other button puts them back to denied. No answer is stored: the next visit asks again.
 function setupConsent() {
   const box = $('#consent');
-  let saved = null;
-  try { saved = localStorage.getItem('yy-consent'); } catch (e) { saved = null; }
-  const open = () => { box.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('in'))); };
-  const close = (v) => { try { localStorage.setItem('yy-consent', v); } catch (e) { /* private mode */ } if (window.gtag) window.gtag('consent', 'update', { analytics_storage: v }); box.classList.remove('in'); setTimeout(() => { box.hidden = true; }, 500); };
-  $('#consentOk').addEventListener('click', () => close('granted'));
-  $('#consentNo').addEventListener('click', () => close('denied'));
-  // a first visit: the notice is there from the start, over the screen shown while the page starts. It does not come in later.
-  if (saved !== 'granted' && saved !== 'denied') { box.hidden = false; box.classList.add('in'); }
+  let must = true; // no answer yet in this visit
+  const ads = (v) => { if (window.gtag) window.gtag('consent', 'update', { ad_storage: v, ad_user_data: v, ad_personalization: v }); };
+  const open = () => {
+    if (box.open) return;
+    // with an answer the notice is a setting like any other: Esc or a press outside closes it and keeps the answer
+    box.setAttribute('closedby', must ? 'none' : 'any');
+    root.classList.add('ask');
+    box.showModal();
+    // the focus goes to the label, not to a button: one press of Enter does not answer
+    const f = $('[autofocus]', box); if (f && document.activeElement !== f) f.focus({ preventScroll: true });
+  };
+  const answer = (v) => { must = false; ads(v); box.close(); };
+  $('#consentOk').addEventListener('click', () => answer('granted'));
+  $('#consentNo').addEventListener('click', () => answer('denied'));
+  box.addEventListener('cancel', (e) => { if (must) e.preventDefault(); });
+  // a browser that closes it all the same (Esc, when the page has had no press yet) gets it back: there is no answer
+  box.addEventListener('close', () => { if (must) open.again(); else root.classList.remove('ask'); });
+  open.again = () => { box.showModal(); const f = $('[autofocus]', box); if (f) f.focus({ preventScroll: true }); };
+  // the page behind does not move under the notice: not by wheel, not by finger, not by key
+  const stay = (e) => { if (e.cancelable && box.scrollHeight <= box.clientHeight + 1) e.preventDefault(); };
+  box.addEventListener('wheel', stay, { passive: false });
+  box.addEventListener('touchmove', stay, { passive: false });
+  box.addEventListener('keydown', (e) => { if (/^(Arrow|Page|Home$|End$)/.test(e.key) || (e.key === ' ' && e.target.tagName !== 'BUTTON')) e.preventDefault(); });
+  // closedby="any" closes on a press outside; browsers without it get the same from the pointer, once there is an answer
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    let down = false;
+    const out = (e) => { const r = box.getBoundingClientRect(); return e.target === box && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); };
+    box.addEventListener('pointerdown', (e) => { down = out(e); });
+    box.addEventListener('pointerup', (e) => { if (!must && down && out(e)) box.close(); down = false; });
+  }
+  open();
   return open;
 }
 function setup() {

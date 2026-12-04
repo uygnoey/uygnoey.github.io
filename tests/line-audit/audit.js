@@ -116,6 +116,10 @@
   window.__collect = async (part) => {
     still(); await settle();
     const out = [], sheet = Q('#sheet'), lab = '.copy[data-id="lab"]';
+    // The cookie notice is a modal on every visit. Its lines are read first; then it is answered with the button that allows nothing more,
+    // so that the page behind it can be read.
+    const ask = Q('#consent');
+    if (ask && ask.open) { out.push(window.__audit(ask, 'notice')); Q('#consentNo').click(); await S(60); await settle(); }
     const dot = (k) => Q(`${lab} .dots button[data-lab="${k}"][aria-pressed]`), nLab = QA(`${lab} .dots button[aria-pressed]`).length;
     const open = async (sel, name, all) => {
       const b = Q(sel); if (!b) { out.push({ name, flags: ['missing ' + sel] }); return; }
@@ -141,8 +145,6 @@
       await open('.copy[data-id="archive"] [data-open="arc"]', 'sheet:arc:rows-open', true);
     } else if (part === 'index') {
       const d = Q('#index'); Q('#idxBtn').click(); await S(80); await settle(); out.push(window.__audit(d, 'index')); d.close();
-      // the cookie notice, when it is shown (a first visit)
-      const c = Q('#consent'); if (c && !c.hidden) out.push(window.__audit(c, 'notice'));
     }
     return out;
   };
