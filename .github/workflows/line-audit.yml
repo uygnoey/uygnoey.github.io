@@ -2,13 +2,16 @@ name: Line audit
 
 # Reads every line of text of the page in WebKit and in Chromium, and fails when a line breaks where it must not:
 # a date cut in two, a mark left at the end or at the start of a line, a word cut, a last line of one short word.
+# With it: the cookie notice, what the page says about the employers on a given day, and the text that no script writes.
 on:
   push:
     branches: [feat/3d-site, main]
     paths:
       - index.html
+      - llms.txt
       - assets/**
       - data/**
+      - scripts/**
       - tests/line-audit/**
       - .github/workflows/line-audit.yml
   workflow_dispatch:
@@ -24,7 +27,7 @@ jobs:
   audit:
     # macOS: its WebKit sets text the way Safari does
     runs-on: macos-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -54,3 +57,18 @@ jobs:
         if: ${{ !cancelled() }}
         working-directory: tests/line-audit
         run: node cookie-notice.mjs http://127.0.0.1:4173/ ${{ matrix.engine }}
+
+      # The employer of the day changes on 4 January 2027. The page is read today, the day before that day and on it: the first screen
+      # names the employer of the day, and every employer has a scene of one size, with its months and the names of its projects.
+      # The day cannot be set from outside on the site itself.
+      - name: Read the page on the day of joining
+        if: ${{ !cancelled() }}
+        working-directory: tests/line-audit
+        run: node dates.mjs http://127.0.0.1:4173/ ${{ matrix.engine }}
+
+      # The head, the structured data, the résumé without JavaScript and llms.txt are read on any day: nothing in them says what is so
+      # "now", every period has its months, and the page of the site is not marked noindex. No browser is needed.
+      - name: Check the text that no script writes
+        if: ${{ !cancelled() }}
+        working-directory: tests/line-audit
+        run: node static-text.mjs
