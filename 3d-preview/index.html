@@ -698,7 +698,7 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain;background:rgba(4,2
 .sheet{--bg:#f6f1e6;--ink:#0b2a24;--ink-2:rgba(11,42,36,.84);--ink-3:rgba(11,42,36,.66);--line:rgba(11,42,36,.2);--chip:rgba(11,42,36,.05);--acc:#b83705;--on-acc:#fff6ea;position:fixed;inset:0 0 0 auto;margin:0;width:min(620px,100vw);height:100vh;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#f6f1e6;color:#0b2a24;transform:translateX(100%);transition-property:transform,overlay,display;transition-duration:.5s;transition-timing-function:cubic-bezier(.2,.8,.2,1);transition-behavior:allow-discrete}
 .sheet[open]{transform:none}
 @starting-style{.sheet[open]{transform:translateX(100%)}}
-.sheet-bar{position:sticky;z-index:2;top:0;display:flex;align-items:center;justify-content:space-between;padding:16px clamp(20px,3vw,34px);background:rgba(246,241,230,.94);border-bottom:1px solid rgba(11,42,36,.12);font:500 11.5px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(11,42,36,.62)}
+.sheet-bar{position:sticky;z-index:2;top:0;display:flex;align-items:center;justify-content:space-between;padding:16px clamp(20px,3vw,34px);background:#f6f1e6;border-bottom:1px solid rgba(11,42,36,.12);font:500 11.5px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(11,42,36,.62)}
 .x{width:40px;height:40px;border:1px solid rgba(11,42,36,.22);border-radius:50%;background:none;font:400 20px/1 var(--f-sans);cursor:pointer;color:#0b2a24}
 .x:hover{background:#0b2a24;color:#f6f1e6}
 .sheet-in{padding:26px clamp(20px,3vw,34px) 64px}
@@ -761,11 +761,12 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain;background:rgba(4,2
   .bar{height:58px}
   .kick{letter-spacing:.1em}
   .bar{gap:10px}
-  /* which chapter is on stage: the steps of the page, small, under the menu button. They are shown here, not pressed: the menu is for that. */
-  .rail{right:max(3px,env(safe-area-inset-right));top:74px;transform:none;pointer-events:none}
+  /* which chapter is on stage: the steps of the page, small, under the menu button. They are shown here, not pressed: the menu is for that.
+     A hidden element is out of the order of the Tab key and out of what a screen reader reads; the mark of each step is drawn all the same. */
+  .rail{right:max(3px,env(safe-area-inset-right));top:74px;transform:none;pointer-events:none;visibility:hidden}
   .rail button{width:16px;height:12px;padding:0}
   .rail button span{display:none}
-  .rail button::after{width:6px}
+  .rail button::after{width:6px;visibility:visible}
   .rail button[aria-current="true"]::after{width:14px}
   .mark span{display:none}
   .bar-mid{position:static;transform:none;margin-right:auto;gap:7px;font-size:10.5px;letter-spacing:.1em;white-space:nowrap}
@@ -817,7 +818,11 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain;background:rgba(4,2
   .mail{font-size:clamp(26px,8.4vw,44px)}
   .sheet{inset:auto 0 0 0;width:100%;height:90vh;height:90dvh;border-radius:22px 22px 0 0;transform:translateY(100%)}
   @starting-style{.sheet[open]{transform:translateY(100%)}}
-  .sheet-bar{border-radius:22px 22px 0 0}
+  /* The bar of the sheet is its handle: pulled down, the sheet goes with the finger and closes. The mark above the title says so. */
+  .sheet-bar{border-radius:22px 22px 0 0;padding-top:24px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .sheet-bar::before{content:"";position:absolute;left:50%;top:9px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgba(11,42,36,.3)}
+  .sheet.drag{transition:none;will-change:transform}
+  .sheet.drag .sheet-bar{cursor:grabbing}
   .plist summary{grid-template-columns:1fr auto}
   .plist summary time{grid-column:1/-1}
   .consent{bottom:auto;top:66px}
@@ -1790,7 +1795,7 @@ const SHEET = {
   arc: ({ co = 'all', i = -1 }) => {
     const list = PJ.map((p, k) => [p, k]).filter(([p]) => inCo(p, co));
     return ['ch.arc', `<h1 id="sheetTitle">${esc(co === 'all' ? t('ch.arc') : coName(co))} · ${list.length}</h1><div class="filters" role="group" aria-label="${esc(t('aria.filter'))}">${filterBtns(co, 'data-sheet-co')}</div>
-      <div class="plist">${list.map(([p, k]) => `<details name="proj" data-k="${k}"${k === i ? ' open' : ''}><summary><time>${esc(p.period)}</time><b>${esc(L(p.title))}${p.pl ? '<i>PL</i>' : ''}</b><span>${esc(coName(p.co))}</span></summary><div class="pd">${projBody(p)}</div></details>`).join('')}</div>`];
+      <div class="plist">${list.map(([p, k]) => `<details data-k="${k}"${k === i ? ' open' : ''}><summary><time>${esc(p.period)}</time><b>${esc(L(p.title))}${p.pl ? '<i>PL</i>' : ''}</b><span>${esc(coName(p.co))}</span></summary><div class="pd">${projBody(p)}</div></details>`).join('')}</div>`];
   },
 };
 
@@ -2128,13 +2133,13 @@ function setupTilt() {
 let touch = false;
 const overUI = (el) => !!(el && el.closest && el.closest('.copy.on, .bar, .rail, .pager, dialog, .consent'));
 const ndc = (e) => [(e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1];
-function setLab(k, focus) { labSel = k; const c = copies[STOPS[stopOf('lab')].sec]; c.innerHTML = COPY.lab(); applyGh(c); applySel(); if (world && mobileQ.matches) frameStage(); if (focus) { const b = $(`[data-lab="${k}"][aria-pressed]`, c); if (b) b.focus(); } }
+function setLab(k, focus) { labSel = k; const c = copies[STOPS[stopOf('lab')].sec]; c.innerHTML = COPY.lab(); applyGh(c); applySel(); if (world && mobileQ.matches) frameStage(); if (focus) { const b = $(`[data-lab="${k}"][aria-pressed]`, c); if (b) b.focus({ preventScroll: true }); } }
 function setArc(co, focus) {
   arcCo = co;
   const c = copies[STOPS[stopOf('archive')].sec];
   c.innerHTML = COPY.archive(); applySel();
   if (co !== 'all') $('#arcHint').innerHTML = `<b>${esc(coName(co))}</b> · ${esc(t('x.arc.n').replace('%n', PJ.filter((p) => inCo(p, co)).length))}`;
-  if (focus) { const b = $(`[data-co="${co}"]`, c); if (b) b.focus(); }
+  if (focus) { const b = $(`[data-co="${co}"]`, c); if (b) b.focus({ preventScroll: true }); }
 }
 let skipK = -1; // the project a sheet opens on is counted where it was picked, not again when its row unfolds
 function openSheet(kind, arg = {}) {
@@ -2144,8 +2149,9 @@ function openSheet(kind, arg = {}) {
   $('#sheetK').textContent = t(ch); sheetIn.innerHTML = html; sheet.dataset.kind = kind; applyGh(sheetIn);
   if (!sheet.open) sheet.showModal();
   sheet.scrollTop = 0;
+  // the row a sheet opens on stands just under the bar, its title first. Only the sheet is moved: the page under it stays where it is.
   const open = $('details[open]', sheetIn);
-  if (open) open.scrollIntoView({ block: 'center' });
+  if (open) sheet.scrollTop += open.getBoundingClientRect().top - $('.sheet-bar', sheet).getBoundingClientRect().bottom - 8;
 }
 async function copyMail() {
   const b = $('#copyMail');
@@ -2215,7 +2221,7 @@ function setup() {
     else if (el.dataset.lang) setLang(el.dataset.lang);
     else if (el.dataset.lab != null) setLab(+el.dataset.lab, true);
     else if (el.dataset.co) setArc(el.dataset.co, true);
-    else if (el.dataset.sheetCo) { setArc(el.dataset.sheetCo); openSheet('arc', { co: el.dataset.sheetCo }); const b = $(`[data-sheet-co="${el.dataset.sheetCo}"]`, sheetIn); if (b) b.focus(); }
+    else if (el.dataset.sheetCo) { setArc(el.dataset.sheetCo); openSheet('arc', { co: el.dataset.sheetCo }); const b = $(`[data-sheet-co="${el.dataset.sheetCo}"]`, sheetIn); if (b) b.focus({ preventScroll: true }); }
     else if (el.dataset.close != null) el.closest('dialog').close();
     else if (el.id === 'copyMail') copyMail();
     else if (el.id === 'cookieSettings') openConsent();
@@ -2252,6 +2258,41 @@ function setup() {
       d.addEventListener('pointerdown', (e) => { down = out(e); });
       d.addEventListener('pointerup', (e) => { if (down && out(e)) d.close(); down = false; });
     }
+  }
+  // Where the sheet comes up from below, its bar is a handle: pulled down, the sheet goes with the finger.
+  // Let go far down, or at the end of a quick pull, and the sheet closes. Let go sooner, and it comes back. The × and Esc close it without a pull.
+  {
+    const bar = $('.sheet-bar', sheet);
+    let held = false, y0 = 0, dy = 0, v = 0, ly = 0, lt = 0, leaving = null;
+    const rest = () => { if (leaving) { leaving.cancel(); leaving = null; } held = false; sheet.classList.remove('drag'); sheet.style.transform = ''; };
+    bar.addEventListener('pointerdown', (e) => {
+      if (!mobileQ.matches || e.button !== 0 || !e.isPrimary || leaving || e.target.closest('button,a')) return;
+      held = true; y0 = ly = e.clientY; lt = e.timeStamp; dy = 0; v = 0;
+      bar.setPointerCapture(e.pointerId);
+    });
+    bar.addEventListener('pointermove', (e) => {
+      if (!held || !sheet.open || !bar.hasPointerCapture(e.pointerId)) return;
+      const dt = e.timeStamp - lt;
+      if (dt > 0) { v = 0.5 * v + 0.5 * ((e.clientY - ly) / dt); ly = e.clientY; lt = e.timeStamp; }
+      dy = Math.max(0, e.clientY - y0);
+      // a press that does not move is not a pull
+      if (dy > 4) sheet.classList.add('drag');
+      if (sheet.classList.contains('drag')) sheet.style.transform = `translateY(${dy.toFixed(1)}px)`;
+    });
+    bar.addEventListener('pointerup', (e) => {
+      if (!held || !sheet.classList.contains('drag')) return;
+      // a finger that rested before it let go did not flick
+      const h = sheet.offsetHeight, quick = e.timeStamp - lt < 90 && v > 0.45 && dy > 20;
+      if (dy < h * 0.28 && !quick) return; // the capture ends right after this, and the sheet comes back
+      held = false;
+      // The sheet goes on down from where the finger let go. It stays on top of the page until it is out of sight, and then it closes.
+      sheet.style.transform = 'translateY(100%)';
+      if (!sheet.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { sheet.close(); return; }
+      leaving = sheet.animate([{ transform: `translateY(${dy.toFixed(1)}px)` }, { transform: 'translateY(100%)' }], { duration: clamp((h - dy) / Math.max(v, 1.3), 120, 320), easing: 'cubic-bezier(.3,.3,.5,1)' });
+      leaving.onfinish = () => { leaving = null; sheet.close(); };
+    });
+    bar.addEventListener('lostpointercapture', () => { if (held) rest(); });
+    sheet.addEventListener('close', rest);
   }
   mobileQ.addEventListener('change', () => dispatchEvent(new Event('resize')));
 }
