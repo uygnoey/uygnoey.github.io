@@ -1,7 +1,8 @@
 // Every scene is set in the same frame. No script runs the page here: index.html is read as text.
 //   No rule of the style names one scene: a selector with [data-id="…"], [data-st="…"] or #s-… . A selector with [data-ch="…"] names
 //   a chapter: it is let be for a chapter whose scenes are the entries of one list (one scene for each employer or project, all
-//   alike), and it is wrong for any other chapter.
+//   alike), and it is wrong for any other chapter. Such a chapter has two scenes at the least: the line audit holds that (its rule run).
+//   What a scene is made of is held by the line audit too, on the page as it is drawn (its rules cap and part).
 //   The function that gives each shape its place (frameStage) names no scene and no chapter.
 // It ends with an error when one of these is not so.
 // Usage: node one-template.mjs [path to index.html]

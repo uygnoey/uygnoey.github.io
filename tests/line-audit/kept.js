@@ -1,15 +1,17 @@
 // The probe of the text that left a scene for its sheet. The driver (kept.mjs) puts it into the page before the page starts.
 (() => {
   const S = (ms) => new Promise((r) => setTimeout(r, ms));
-  // a text without its spaces and its marks: the letters and the digits are left, in small letters
-  window.__bare = (s) => String(s || '').normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, '').toLowerCase();
-  // the runs of text of an element: each is what stands between two tags, bare
-  window.__runs = (e) => {
-    const out = [], w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
-    for (let t = w.nextNode(); t; t = w.nextNode()) { const s = window.__bare(t.nodeValue); if (s) out.push(s); }
+  // a text as its words: the letters and the digits in small letters, with one space where anything else stood
+  window.__words = (s) => String(s || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  // The text of an element, with a space between two pieces of text that a tag parts: a number and the unit that a tag sets
+  // beside it are two words, as they are for the eye.
+  window.__text = (e) => {
+    const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    let out = '';
+    for (let n = w.nextNode(); n; n = w.nextNode()) out += ' ' + n.nodeValue;
     return out;
   };
-  // All that a scene says, and the sheet that it opens: bare, in one piece. The stage goes to the scene first, as a visitor does
+  // All that a scene says, and the sheet that it opens: its words, in one piece. The stage goes to the scene first, as a visitor does
   // who presses its control: a sheet can say what the shape behind it is.
   window.__said = async (id) => {
     const c = document.querySelector('.copy[data-id="' + id + '"]'), sheet = document.querySelector('#sheet'), st = window.__stage;
@@ -21,10 +23,10 @@
       for (let i = 0; i < 160 && !c.classList.contains('on'); i++) await S(50);
       if (!c.classList.contains('on')) return null;
     }
-    let text = c.textContent;
+    let text = window.__text(c);
     const b = c.querySelector('[data-open]');
-    if (b && sheet) { b.click(); await S(250); text += ' ' + sheet.textContent; if (sheet.open) sheet.close(); await S(80); }
-    return window.__bare(text);
+    if (b && sheet) { b.click(); await S(250); text += ' ' + window.__text(sheet); if (sheet.open) sheet.close(); await S(80); }
+    return window.__words(text);
   };
   window.__asked = () => { const d = document.querySelector('#consent'); return !!(d && d.open); };
 })();

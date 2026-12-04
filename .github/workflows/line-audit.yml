@@ -6,9 +6,12 @@ name: Line audit
 # lie under the bar or past the bottom of the screen, when two lines stand on each other, and when a phone and a wide screen
 # do not say the same words. A phone on its side is read too: four low, wide screens.
 # Every stop of the stage is shown in turn on every screen: it fails when a shape or a name on a shape leaves the screen or stands on the words,
-# and when the page does not tell the browser the colour of the scene. One screen is read with the bars of the browser out.
+# at rest and with the eye turned as far as a tilted device or the pointer turns it, when a turned shape does not turn or steps back too far,
+# and when the page does not tell the browser the colour of the scene. One screen is read with the bars of the browser out, and two tablets
+# are read as touched screens too.
 # A scene holds a summary: it fails when a table, a list or a group of cards stands in a scene, when a scene has more to press or more
-# letters than was set, and when a text that left a scene is not in the sheet that the scene opens.
+# letters than was set, when a scene is not made of the parts of the frame or does not open one sheet, and when a text that left a scene
+# is not in the sheet that the scene opens.
 # With it: the steps at the edge of the screen, the cookie notice, what the page says about the employers on a given day,
 # the text that no script writes, and the frame of the scenes: no scene has one of its own.
 on:
@@ -35,11 +38,15 @@ jobs:
   audit:
     # macOS: its WebKit sets text the way Safari does
     runs-on: macos-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
+    name: audit (${{ matrix.engine }}, ${{ matrix.part }})
     strategy:
       fail-fast: false
       matrix:
         engine: [webkit, chromium]
+        # The lines are read in two jobs, one for each language: each holds its widths against the wide screen in its own language.
+        # The other checks run in a third job. Chromium draws the stage in software here, and one job for all of it took 47 minutes.
+        part: [ko, en, rest]
     steps:
       - uses: actions/checkout@v5
 
@@ -56,14 +63,15 @@ jobs:
           curl -sf http://127.0.0.1:4173/ >/dev/null
 
       - name: Audit every line
+        if: ${{ matrix.part != 'rest' }}
         working-directory: tests/line-audit
-        run: node run.mjs http://127.0.0.1:4173/ ${{ matrix.engine }}
+        run: node run.mjs http://127.0.0.1:4173/ ${{ matrix.engine }} --lang ${{ matrix.part }}
 
       # The steps at the edge of the screen, one for each chapter: a press goes to the chapter, with a finger on a phone and on a tablet,
       # with a pointer on a wide screen, and with the keys. A step takes 24px by 24px at the least, has a name, and its mark is as
       # large as was set for the screen. Nothing else that is pressed lies where a step is pressed.
       - name: Press every step
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.part == 'rest' }}
         working-directory: tests/line-audit
         run: node rail.mjs http://127.0.0.1:4173/ ${{ matrix.engine }}
 
@@ -71,7 +79,7 @@ jobs:
       # before an answer. It has two screens: what is used, then a switch for each kind of cookie. Visit statistics are on from the
       # start; the advertising signals are denied until an answer allows them. Only a button that answers asks for the motion sensors.
       - name: Ask about cookies on every visit
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.part == 'rest' }}
         working-directory: tests/line-audit
         run: node cookie-notice.mjs http://127.0.0.1:4173/ ${{ matrix.engine }}
 
@@ -80,27 +88,28 @@ jobs:
       # its projects.
       # The day cannot be set from outside on the site itself.
       - name: Read the page on the day of joining
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.part == 'rest' }}
         working-directory: tests/line-audit
         run: node dates.mjs http://127.0.0.1:4173/ ${{ matrix.engine }}
 
       # The head, the structured data, the résumé without JavaScript and llms.txt are read on any day: nothing in them says what is so
       # "now", every period has its months, and the page of the site is not marked noindex. No browser is needed.
       - name: Check the text that no script writes
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.part == 'rest' }}
         working-directory: tests/line-audit
         run: node static-text.mjs
 
       # A scene holds a summary, and what it left out is in the sheet that it opens. The text that went from a scene into its sheet
-      # (a table, a list of names, a row of filters, a group of cards) is looked for in the scene and in its sheet, letter for letter.
+      # (a table, a list of names, a row of filters, a group of cards) is looked for in the scene and in its sheet, as whole words and
+      # as often as it stood there.
       - name: Find in the sheets the text that left the scenes
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.part == 'rest' }}
         working-directory: tests/line-audit
         run: node kept.mjs http://127.0.0.1:4173/ ${{ matrix.engine }}
 
       # Every scene is set in the same frame: no rule of the style names one scene, and the code that gives each shape its place names
-      # no scene and no chapter. No browser is needed.
+      # no scene and no chapter. No browser is needed. (What a scene is made of is read on the drawn page, by the line audit.)
       - name: Check that no scene has a frame of its own
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.part == 'rest' }}
         working-directory: tests/line-audit
         run: node one-template.mjs

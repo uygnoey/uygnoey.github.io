@@ -8,6 +8,8 @@
 //   hyph      a word is cut at its hyphen
 //   cut       a line is cut inside a word, where there is no space
 //   orphan    the last line of a block is three letters or less
+//   unit      a line ends with a number, and the word that it counts starts the next line (32만 ⏎ 행). A date or a year counts nothing,
+//             and two items of a row are not such a pair.
 //   over      a line goes past the edge of the screen;  spill: past the edge of its block
 //   dotend    a dot between two items shows at the end of a line;  dotlost: it is hidden inside a line
 //   rowstart, rowend   the same marks at the two ends of a line of a row that folds
@@ -24,8 +26,11 @@
 //   small     a shape, with the names on it, is less than 80% as wide as the largest place of its form that the scene leaves free on the side of the words
 //   The rules out, tag and rail hold too while the eye is turned about the shape, at the four ends of the turn: with the device tilted,
 //   on a screen that is touched; with the pointer in a corner of the screen, on any other.
-//   still     at an end of that turn the eye is not turned about the shape: the shape is kept in its place, and it must turn all the same
+//   still     at an end of that turn the eye is not turned about the shape, or at no end is it turned up or down: the shape is kept in
+//             its place, and it must turn all the same
 //   far       at an end of that turn the shape stands more than one and a half times as far as at rest: it is kept in its place, and it must stay large
+//   held      at rest, with nobody turning the eye, the shape is held: it stands further than its pose says, or it is moved. The eye
+//             sways a little by itself, and that is no turn to hold a shape for.
 //   A form that goes between two shapes is kept at each of them in turn and read at both, so that the moment of reading does not decide
 //   what is found; what small measures is the two together.
 //             where the shape stands: the screen from the block of the words on, less the bar, the steps and the pager. A street has no place to fill.
@@ -34,37 +39,44 @@
 //   list      a table or a list stands in a scene (table, ul, ol, dl)
 //   card      a group of cards stands in a scene: more than one block with a frame (a border on three sides or more, or a ground
 //             of its own) that holds two parts or more. What is pressed is not a card.
-//   cap       a scene has more than 6 things that are pressed, or more than one of them opens a sheet, or it has more letters than
-//             200 in Korean and 340 in English (spaces are not counted)
+//   cap       a scene has more than 6 things that are pressed, or not one and only one of them opens a sheet, or it has more letters
+//             than 200 in Korean and 340 in English (spaces are not counted). The scenes that open no sheet are listed, with the reason.
+//   part      a scene is not made of the parts of the frame: kick, title, meta, figure, lede, control, in this order, each once at the
+//             most, the first two always. The scenes with a make-up of their own are listed, with the reason.
+//   run       a chapter is said to go through one list (one scene for each entry, all alike), and it has one scene
 // A line that the text ends on purpose (<br>) is not counted. A colon may end a line.
 // Each part comes back with the number of lines that were read in it. The driver fails where that number is 0.
 // With it, __texts gives the words that show, scene by scene: the driver holds a phone against a wide screen with it.
 (() => {
   const END = /(?:[·—–\/→←(\[{+]|\s&)$/, START = /^[·—–\/)\]},.;:!?%×→]/;
+  // a number at the end of a line, as the page knows a number that counts the word after it; a date and a year count nothing
+  const NUM = /(?:^|[\s(])(\d(?:[\d,.]*\d)?)[kKM+%×만천억조]?$/, DATED = /^(?:\d{4}\.\d{2}(?:\.\d{2})?|(?:19|20)\d{2})$/;
   // Every line of text under root, as the browser set it: one entry for a block, with its lines.
   const read = (root) => {
     const blocks = new Map();
     const blockOf = (el) => { let e = el; while (e && e !== root) { const d = getComputedStyle(e).display; if (!d.startsWith('inline') && d !== 'contents') return e; e = e.parentElement; } return root; };
     const w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
     const rg = document.createRange();
-    let n, gap = true, br = false, last = null;
+    let n, gap = true, br = false, sep = false, last = null;
     while ((n = w.nextNode())) {
       if (n.nodeType === 1) { if (n.tagName === 'BR') { gap = true; br = true; } continue; }
       const p = n.parentElement; if (!p || !p.getClientRects().length) continue;
       // what a closed row keeps folded is not drawn; one engine still gives it a place when it is asked
       if (p.checkVisibility && !p.checkVisibility()) continue;
       // a dot that the page hides where its line ends is not on the line; other marks for the eye only are not read
-      if (p.closest('.sr-only,script,style,noscript,svg,.sp.eol')) continue;
+      // (such a dot still parts the two items it stands between)
+      const off = p.closest('.sr-only,script,style,noscript,svg,.sp.eol');
+      if (off) { if (off.matches('.sp.eol')) sep = true; continue; }
       const hid = p.closest('[aria-hidden="true"]'); if (hid && !hid.classList.contains('sp')) continue;
       const s = n.nodeValue, blk = blockOf(p);
-      if (blk !== last) { gap = true; br = false; last = blk; }
+      if (blk !== last) { gap = true; br = false; sep = false; last = blk; }
       for (let i = 0; i < s.length; i++) {
         if (/\s/.test(s[i])) { gap = true; continue; }
         rg.setStart(n, i); rg.setEnd(n, i + 1);
         const b = rg.getBoundingClientRect(); if (!b.width && !b.height) continue;
         if (!blocks.has(blk)) blocks.set(blk, []);
-        blocks.get(blk).push({ c: s[i], l: b.left, r: b.right, t: b.top, b: b.bottom, gap, br });
-        gap = false; br = false;
+        blocks.get(blk).push({ c: s[i], l: b.left, r: b.right, t: b.top, b: b.bottom, gap, br, sep });
+        gap = false; br = false; sep = false;
       }
     }
     const out = [];
@@ -73,7 +85,7 @@
       for (const ch of cs) {
         const cur = lines[lines.length - 1], mid = (ch.t + ch.b) / 2;
         if (cur && !ch.br && ((mid > cur.t && mid < cur.b) || ((cur.t + cur.b) / 2 > ch.t && (cur.t + cur.b) / 2 < ch.b)) && ch.l >= cur.lastL - 1) { cur.text += (ch.gap ? ' ' : '') + ch.c; cur.r = Math.max(cur.r, ch.r); cur.l = Math.min(cur.l, ch.l); cur.t = Math.min(cur.t, ch.t); cur.b = Math.max(cur.b, ch.b); cur.lastL = ch.l; }
-        else lines.push({ text: ch.c, l: ch.l, r: ch.r, t: ch.t, b: ch.b, lastL: ch.l, cut: !!cur && !ch.gap, br: ch.br });
+        else lines.push({ text: ch.c, l: ch.l, r: ch.r, t: ch.t, b: ch.b, lastL: ch.l, cut: !!cur && !ch.gap, br: ch.br, sep: ch.sep });
       }
       out.push({ el, lines });
     }
@@ -99,6 +111,9 @@
         else if (/-$/.test(ln.text) && nx.cut) flags.push(`hyph ${who}: ${pair}`);
         if (START.test(nx.text)) flags.push(`start ${who}: ${pair}`);
         if (nx.cut && !/[-\/—–·]$/.test(ln.text)) flags.push(`cut ${who}: ${pair}`);
+        // a number stays with the word that it counts; two items of a row are not such a pair
+        const num = NUM.exec(ln.text);
+        if (num && !DATED.test(num[1]) && !nx.cut && !nx.sep && /^\p{L}/u.test(nx.text)) flags.push(`unit ${who}: ${pair}`);
       });
       if (lines.length > 1 && !lines[lines.length - 1].br) {
         const lastLn = lines[lines.length - 1].text, bare = lastLn.replace(/[\s.,·:;!?"'“”‘’()\[\]—–-]/g, '');
@@ -273,10 +288,16 @@
   // fly: the flight to the stop is waited for, as a visitor sees it. Without it the stop is shown at once as it stands at the end of its flight.
   // A little later the page has told the browser the colour of the scene.
   // TURN: how far the eye turns about a shape at the least, in radians, with the device tilted as far as it counts and with the pointer in a corner
+  // RISE: how far it turns up or down at the least, at one of the ends
   // FAR: how many times as far as at rest a shape may stand at the most, to stay in its place at an end of that turn
-  const SMALL = 0.8, PRESSED = 6, LETTERS = { ko: 200, en: 340 }, TURN = [0.19, 0.075], FAR = 1.5;
+  const SMALL = 0.8, PRESSED = 6, LETTERS = { ko: 200, en: 340 }, TURN = [0.19, 0.075], RISE = [0.08, 0.04], FAR = 1.5;
+  // NONE: the scenes that open no sheet. OWN: the scenes that are not made of the parts of the frame. Each stands here with its reason.
+  const NONE = { hero: 'the first scene leads to the scenes after it', contact: 'the last scene holds the ways to write', 'exp-0': 'this employer has no project to list yet' };
+  const OWN = { hero: 'it holds the name, the role and the count of the days', contact: 'it holds the address and the ways to write' };
+  // the parts of the frame, in their order; a scene has the first two
+  const PARTS = [['kick', 'p.kick', 1], ['title', 'h2', 1], ['meta', 'p.meta'], ['figure', 'div.fig'], ['lede', 'p.lede'], ['control', 'button.more']];
   window.__frame = (c) => {
-    const flags = [], drawn = (e) => e.getClientRects().length > 0;
+    const flags = [], drawn = (e) => e.getClientRects().length > 0, id = c.dataset.id;
     for (const e of c.querySelectorAll('table, ul, ol, dl')) if (drawn(e)) flags.push(`list: a ${e.tagName.toLowerCase()}${e.classList[0] ? '.' + e.classList[0] : ''} stands in the scene`);
     const solid = (v) => { const m = String(v).match(/[\d.]+/g) || []; return m.length < 4 || +m[3] > 0.02; };
     const cards = [...c.querySelectorAll('*')].filter((e) => {
@@ -287,7 +308,15 @@
     if (cards.length > 1) flags.push(`card: ${cards.length} framed blocks stand in the scene (${[...new Set(cards.map((e) => e.tagName.toLowerCase() + (e.classList[0] ? '.' + e.classList[0] : '')))].join(', ')})`);
     const pressed = [...c.querySelectorAll('button, a[href], summary, input, select, [role="button"]')].filter(drawn), opens = pressed.filter((e) => e.matches('[data-open]'));
     if (pressed.length > PRESSED) flags.push(`cap: ${pressed.length} things are pressed in the scene, more than ${PRESSED}`);
-    if (opens.length > 1) flags.push(`cap: ${opens.length} controls of the scene open a sheet, more than 1`);
+    if (id in NONE) { if (opens.length) flags.push(`cap: ${opens.length} of the controls of the scene open a sheet; the audit lists it as a scene that opens none (${NONE[id]})`); }
+    else if (opens.length !== 1) flags.push(opens.length ? `cap: ${opens.length} controls of the scene open a sheet, more than 1` : 'cap: no control of the scene opens a sheet');
+    // the parts of a scene are the parts of the frame, in its order, each once at the most; a block that only groups parts is looked into
+    if (!(id in OWN)) {
+      const got = [], walk = (e) => { for (const k of e.children) { if (!drawn(k)) continue; const p = PARTS.findIndex((x) => k.matches(x[1])); if (p >= 0) got.push(p); else if (k.tagName === 'DIV' && k.children.length) walk(k); else flags.push(`part: ${tag(k)} is no part of the frame of a scene`); } };
+      walk(c);
+      PARTS.forEach((x, p) => { const n = got.filter((g) => g === p).length; if (n > 1) flags.push(`part: the scene has ${n} parts "${x[0]}"`); else if (!n && x[2]) flags.push(`part: the scene has no ${x[0]}`); });
+      for (let i = 1; i < got.length; i++) if (got[i] < got[i - 1]) { flags.push(`part: the ${PARTS[got[i]][0]} stands after the ${PARTS[got[i - 1]][0]}`); break; }
+    }
     let n = 0;
     const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
     for (let t = w.nextNode(); t; t = w.nextNode()) { const p = t.parentElement; if (p && drawn(p) && !p.closest('.sr-only')) n += t.nodeValue.replace(/\s+/g, '').length; }
@@ -347,12 +376,15 @@
         let v = b;
         if (ph) { W.alt(ph); W.snap(); await frames(2); v = W.bounds(); }
         judge(v, at);
+        // nobody turns the eye: the shape is not held, so it stands as large as its pose says, at whatever moment it is read
+        { const h = W.stats().hold; if (h && (h[0] > 1.002 || Math.abs(h[1]) + Math.abs(h[2]) > 0.002)) flags.push(`held: ${at}at rest the shape stands ${h[0].toFixed(3)} times as far as its pose says, and is moved by ${(Math.abs(h[1]) + Math.abs(h[2])).toFixed(4)} of the screen`); }
         const bd = street ? v.mid : v.beads;
         if (bd[0] <= bd[2]) grow(bd);
         for (const t of v.tags) if (t.on) grow(t.box);
         // The eye turns about the shape with the device, and with the pointer: the same holds at the four ends of that turn.
         // An engine that cannot turn the eye at once is given the time to turn it.
         if (fly || !W.tilt || !W.pointer) continue;
+        let rise = -1;
         for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
           if (touch) W.tilt(x, y, true); else W.pointer(x, y, true, false);
           W.snap();
@@ -361,9 +393,12 @@
           judge(W.bounds(), how);
           // the shape is kept in its place, and the eye still turns about it
           if (turn && Math.abs(turn[0]) < TURN[touch ? 0 : 1]) flags.push(`still: ${how}the eye is turned ${Math.abs(turn[0]).toFixed(3)} about the shape, less than ${TURN[touch ? 0 : 1]}`);
+          if (turn) rise = Math.max(rise, Math.abs(turn[1]));
           // and it is kept there by a step back that leaves it large
           if (hold && hold[0] > FAR) flags.push(`far: ${how}the shape stands ${hold[0].toFixed(2)} times as far as at rest, more than ${FAR} times`);
         }
+        // up or down the eye turns at one of those ends at the least: at the other it may stand as low or as high as it can
+        if (rise >= 0 && rise < RISE[touch ? 0 : 1]) flags.push(`still: ${at}with the ${touch ? 'device tilted' : 'pointer'} to an end, the eye is turned ${rise.toFixed(3)} up or down at the most, less than ${RISE[touch ? 0 : 1]}`);
         if (touch) W.tilt(0, 0, false); else W.pointer(0, 0, false, false);
         W.snap();
         if (eased) await S(900); else await frames(1);
@@ -416,6 +451,13 @@
     if (part === 'scenes') {
       const scene = (c, name) => { const r = window.__audit(c, name); r.flags.push(...window.__fits(c), ...window.__rail(c), ...window.__frame(c)); out.push(r); };
       for (const c of QA('.copy')) scene(c, c.dataset.id);
+      // a chapter whose scenes are the entries of one list has two scenes at the least: its style may name it (one-template.mjs)
+      const st = window.__stage, per = {};
+      if (st) {
+        for (const s of st.stops) if (s.run) per[s.ch] = (per[s.ch] || 0) + 1;
+        const one = Object.keys(per).filter((k) => per[k] < 2);
+        if (one.length) out.push({ name: 'chapters', lines: 1, flags: one.map((k) => `run: the chapter "${k}" is said to go through one list, and it has one scene`) });
+      }
     } else if (part === 'sheets') {
       // every sheet a scene opens, but the list of the projects (the part 'list' reads it)
       const seen = new Set();

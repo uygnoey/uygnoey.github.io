@@ -1,8 +1,11 @@
 // The text that left a scene is in the sheet that the scene opens.
 //   A scene holds a summary. What it held besides (a table, a list of names, a row of filters, a group of cards) went into its sheet.
-//   kept.json has, for each such scene and each language, the text that those parts showed before they moved: one entry for each run
-//   of text between two tags, without its spaces and its marks.
-//   Every entry is said by the scene or by its sheet now, letter for letter (a capital letter and a small one are the same letter).
+//   kept.json has, for each such scene and each language, the text that those parts showed before they moved: one entry for each
+//   block of text, and for each item that a dot parts inside a block, as its words (letters and digits in small letters). A number
+//   that stood alone is one entry with the text it counts.
+//   Every entry is said by the scene or by its sheet now as whole words: "go" is not found in "gorm", nor "svelte" in "sveltekit".
+//   It is said as often as before: an entry that is also a part of other entries ("claude" in "claude code") is looked for once for
+//   itself and once for each of them. The spaces inside an entry are not held against the page: a tag or a mark may part two words.
 //   What was left out on purpose is listed in kept.json, with the reason. When the data of the page changes, the entries of that
 //   scene change with it.
 //   The stage goes to each scene before its sheet is opened, as a visitor does: the page is read with the stage on.
@@ -21,6 +24,10 @@ const ENGINES = [
   ['chromium', chromium, [[], ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']]],
 ].filter((e) => !only.length || only.includes(e[0]));
 const say = (s) => process.stdout.write(s + '\n');
+// a text of words: its letters in one piece, and the places in it where a word starts or ends
+const index = (words) => { let bare = ''; const edge = new Set([0]); for (const w of words.split(' ')) { if (!w) continue; bare += w; edge.add(bare.length); } return { bare, edge }; };
+// how often an entry stands in such a text as whole words
+const count = (hay, entry) => { const e = entry.split(' ').join(''); let n = 0; if (!e) return 0; for (let p = hay.bare.indexOf(e); p >= 0; p = hay.bare.indexOf(e, p + 1)) if (hay.edge.has(p) && hay.edge.has(p + e.length)) n++; return n; };
 const first = (e) => String((e && e.message) || e).split('\n')[0];
 let bad = 0;
 
@@ -60,9 +67,10 @@ for (const [name, type, tries] of ENGINES) {
       for (const [id, words] of Object.entries(KEPT[lang])) {
         const said = await page.evaluate((x) => window.__said(x), id);
         if (said == null) { wrong++; lines.push(`     ${id}: the scene is not on the page, or the stage did not come to it`); continue; }
-        const gone = words.filter((w) => !said.includes(w));
+        const now = index(said), before = words.map(index), gone = [];
+        for (const w of new Set(words)) { const need = before.reduce((n, f) => n + count(f, w), 0), have = count(now, w); if (have < need) gone.push(`${w} (${have} of ${need})`); }
         read += words.length;
-        if (gone.length) { wrong += gone.length; lines.push(`     ${id}: ${gone.length} of its ${words.length} texts are in neither the scene nor its sheet: ${gone.slice(0, 12).join(' | ')}`); }
+        if (gone.length) { wrong += gone.length; lines.push(`     ${id}: ${gone.length} of its ${new Set(words).size} texts are said less often than before by the scene and its sheet: ${gone.slice(0, 12).join(' | ')}`); }
       }
       say(`${name} ${lang}: ${wrong} (${read} texts of ${Object.keys(KEPT[lang]).length} scenes looked for)`);
       if (lines.length) say(lines.join('\n'));

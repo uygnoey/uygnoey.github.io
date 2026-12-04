@@ -1,5 +1,5 @@
 // Runs the line audit (audit.js) in WebKit and in Chromium: eleven screens (four of them a phone on its side), two languages, and the flat page;
-// a wide screen that is touched, with the bars of the browser out and with them away;
+// a wide screen that is touched, with the bars of the browser out and with them away; two tablets, touched;
 // and, at three widths, the page as it will be on the day the next employer is joined.
 // On every screen with the stage it puts each stop on stage in turn: no shape and no name on a shape leaves the screen or stands on the words,
 // and the page tells the browser the colour of the scene.
@@ -8,7 +8,9 @@
 // It ends with an error when one line breaks where it must not, when words are cut or differ, when the page throws,
 // or when the page under test is not the one that was meant (the stage did not start, the web fonts did not come),
 // or when a part of the page gave no line to read.
-// Usage: node run.mjs [base url] [engine ...]   (no engine named: both)
+// Usage: node run.mjs [base url] [engine ...] [--lang ko|en]   (no engine named: both; no language named: both)
+// One language can be read alone: a width is held against the wide screen in its own language, so two runs of one language each
+// say what one run of both says.
 import { readFileSync } from 'node:fs';
 import { chromium, webkit } from 'playwright';
 
@@ -19,8 +21,12 @@ const SIDE = [[667, 375], [740, 360], [844, 390], [932, 430]]; // a phone on its
 // A wide screen that is touched, 964 wide. With the bars of the browser out it is 544 high, and the stage stays 631 high: as high as the screen is
 // with the bars away. With the bars away it is 631 high.
 const BARS = [[[964, 544], 631], [[964, 631], 0]];
+// A tablet is wide, and it is touched: there the device turns the eye, further than a pointer does. Its shapes are read once more so.
+const TABLET = [[820, 1180], [1024, 768]];
 const FLAT = [[367, 608], [1440, 900]]; // the page without the stage, as shown with reduced motion
-const LANGS = ['ko', 'en'];
+const ARGS = process.argv.slice(3), AT = ARGS.indexOf('--lang');
+const LANGS = AT < 0 ? ['ko', 'en'] : [ARGS[AT + 1]];
+if (!LANGS.every((l) => l === 'ko' || l === 'en')) { process.stdout.write(`--lang takes ko or en, not "${LANGS[0]}"\n`); process.exit(2); }
 const PARTS = ['scenes', 'sheets', 'list', 'index'];
 // On this day the employer of the day changes, and with it the words of the first screen, of two scenes and of two sheets.
 const LATER = '2027-01-04', LATER_SIZES = [[320, 568], [367, 608], [1440, 900]], LATER_PARTS = ['scenes', 'sheets'];
@@ -72,7 +78,7 @@ async function load(ctx, lang, at, opt) {
 let total = 0, fatal = 0;
 const say = (s) => process.stdout.write(s + '\n');
 
-const only = process.argv.slice(3);
+const only = ARGS.filter((a, i) => AT < 0 || (i !== AT && i !== AT + 1));
 for (const [name, type, tries] of ENGINES.filter((e) => !only.length || only.includes(e[0]))) {
   let browser = null;
   for (const args of tries) {
@@ -89,12 +95,13 @@ for (const [name, type, tries] of ENGINES.filter((e) => !only.length || only.inc
   const jobs = [
     ...[...SIZES, ...SIDE].flatMap((s) => LANGS.map((l) => [s, l, false, '', { shapes: true }])),
     ...BARS.flatMap(([s, stage]) => LANGS.map((l) => [s, l, false, '', { shapes: true, touch: true, stage, parts: ['scenes'] }])),
+    ...TABLET.flatMap((s) => LANGS.map((l) => [s, l, false, '', { shapes: true, touch: true, parts: ['scenes'], words: false }])),
     ...FLAT.flatMap((s) => LANGS.map((l) => [s, l, true, '', {}])),
     ...LATER_SIZES.flatMap((s) => LANGS.map((l) => [s, l, false, LATER, { parts: LATER_PARTS }])),
   ];
   const texts = {}; // language → size → scene → the words that show
   for (const [size, lang, flat, at, opt] of jobs) {
-    const id = `${name} ${size[0]}x${size[1]}${opt.stage ? ` (the stage ${opt.stage} high)` : ''} ${lang}${flat ? ' flat' : ''}${at ? ' on ' + at : ''}`;
+    const id = `${name} ${size[0]}x${size[1]}${opt.stage ? ` (the stage ${opt.stage} high)` : opt.touch ? ' touched' : ''} ${lang}${flat ? ' flat' : ''}${at ? ' on ' + at : ''}`;
     let t = null;
     try {
       t = await open(browser, size, lang, flat, at, opt);
@@ -117,7 +124,7 @@ for (const [name, type, tries] of ENGINES.filter((e) => !only.length || only.inc
       };
       for (const part of opt.parts || PARTS) take(await t.page.evaluate((p) => window.__collect(p), part));
       if (opt.shapes) take(await t.page.evaluate(() => window.__shapes()), true);
-      if (!flat && !at) (texts[lang] ||= {})[size.join('x')] = await t.page.evaluate(() => window.__texts());
+      if (!flat && !at && opt.words !== false) (texts[lang] ||= {})[size.join('x')] = await t.page.evaluate(() => window.__texts());
       for (const e of t.errs) { n++; lines.push('  page error: ' + e); }
       // a part that gave no line was not read: every rule passes on it, so the run is not a pass
       if (none.length) { fatal++; lines.unshift(`  NOT READ — no line was found in: ${none.join(', ')}`); }

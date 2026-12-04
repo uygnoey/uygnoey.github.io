@@ -1,5 +1,5 @@
 {
- "what": "The text that parts of a scene showed before those parts moved into the sheet of the scene: one entry for each run of text between two tags, without its spaces and its marks. kept.mjs looks for each entry in the scene and in its sheet. When the data of the page changes, the entries of that scene change with it.",
+ "what": "The text that parts of a scene showed before those parts moved into the sheet of the scene: one entry for each block of text, and for each item that a dot parts inside a block, as its words (letters and digits in small letters, one space where anything else stood). A number that stood alone is one entry with the text that it counts. kept.mjs looks for each entry, as whole words and as often as before, in the scene and in its sheet. When the data of the page changes, the entries of that scene change with it.",
  "left": [
   {
    "scene": "stack",
@@ -29,20 +29,20 @@
  "words": {
   "ko": {
    "stack": [
-    "backend",
+    "back end",
     "java",
     "kotlin",
     "python",
     "go",
     "node",
-    "springboot",
+    "spring boot",
     "jpa",
     "mybatis",
     "echo",
     "gorm",
     "fastapi",
     "bun",
-    "frontend",
+    "front end",
     "typescript",
     "javascript",
     "html",
@@ -64,9 +64,11 @@
     "ferretdb",
     "elasticsearch",
     "sqlite",
-    "infrapipeline",
-    "aws",
-    "s3rdsecrecs",
+    "infra pipeline",
+    "aws s3",
+    "rds",
+    "ecr",
+    "ecs",
     "nginx",
     "rabbitmq",
     "airflow",
@@ -79,169 +81,152 @@
     "confluence",
     "slack",
     "ai",
-    "claudecode",
-    "cursorai",
+    "claude code",
+    "cursor ai",
     "codex",
     "mcp",
-    "agentskills",
+    "agent skills",
     "chatgpt",
     "claude",
     "perplexity",
     "elevenlabs"
    ],
    "archive": [
-    "전체",
-    "31",
-    "오프리메드",
-    "3",
-    "테라젠바이오",
-    "5",
-    "kidb자금중개",
-    "1",
-    "유앤아이티소프트",
-    "mbi솔루션",
-    "에이코닉",
-    "cjdbase",
-    "9",
-    "illuminarean",
-    "임플릿",
-    "8",
-    "리치온",
-    "막대하나가프로젝트하나입니다한줄이한해입니다주황색은pl로이끈프로젝트입니다"
+    "전체 31",
+    "오프리메드 3",
+    "테라젠바이오 5",
+    "kidb자금중개 1",
+    "유앤아이티소프트 1",
+    "mbi솔루션 1",
+    "에이코닉 1",
+    "cj dbase 9",
+    "illuminarean 1",
+    "임플릿 8",
+    "리치온 1",
+    "막대 하나가 프로젝트 하나입니다 한 줄이 한 해입니다 주황색은 pl로 이끈 프로젝트입니다"
    ],
    "about": [
     "education",
-    "중부대학교컴퓨터학과",
-    "공학사",
-    "200903201502",
-    "languagestudy",
-    "newyork어학연수",
-    "201505201611",
+    "중부대학교 컴퓨터학과",
+    "공학사 2009 03 2015 02",
+    "language study",
+    "new york 어학연수 2015 05 2016 11",
     "career",
-    "201612now",
-    "6개분야",
-    "31",
-    "projects",
-    "3",
-    "projectlead",
-    "10",
-    "throughput"
+    "2016 12 now",
+    "6개 분야",
+    "31 projects",
+    "3 project lead",
+    "10 throughput"
    ],
    "exp-1": [
-    "임상원본데이터플랫폼",
-    "의학용어통합검색mvp",
-    "pubmed전체정형파싱"
+    "임상 원본 데이터 플랫폼",
+    "의학 용어 통합검색 mvp",
+    "pubmed 전체 정형 파싱"
    ],
    "exp-2": [
-    "deepomicsffpeplus",
+    "deepomics ffpe plus",
     "pl",
-    "therastrandp1",
+    "therastrand p1",
+    "pl",
     "theraradiant"
    ],
    "exp-3": [
-    "차세대시스템프로젝트"
+    "차세대 시스템 프로젝트"
    ],
    "exp-4": [
-    "lghellovision제철장터"
+    "lg hellovision 제철장터"
    ],
    "exp-5": [
-    "happytalkhappybot",
-    "코어"
+    "happytalk happybot 코어"
    ],
    "exp-6": [
-    "코니아플랫폼v2"
+    "코니아 플랫폼 v2"
    ],
    "exp-7": [
-    "oauth",
-    "2사내",
-    "통합인증",
-    "reportdatamailsender",
-    "sms전송솔루션"
+    "oauth 2 사내 통합 인증",
+    "report data mail sender",
+    "sms 전송 솔루션"
    ],
    "exp-8": [
-    "energysharesjp",
-    "adminpl"
+    "energyshares jp",
+    "admin pl"
    ],
    "exp-9": [
-    "cj광고종량제uiplatform",
-    "광고청약시스템고도화",
-    "cjhellosmbot"
+    "cj 광고 종량제 ui platform",
+    "광고 청약 시스템 고도화",
+    "cj hello smbot"
    ],
    "exp-10": [
-    "리치온홈페이지"
+    "리치온 홈페이지"
    ],
    "flow": [
     "in",
     "입수",
-    "형식이제각각인원본",
+    "형식이 제각각인 원본",
     "l1",
     "비식별",
-    "탐지는자동확정은사람",
+    "탐지는 자동 확정은 사람",
     "l2",
     "정리",
     "환자키",
-    "시간키공통형식",
+    "시간키 공통 형식",
     "l3",
     "표준화",
-    "cdiscsdtm국제표준",
+    "cdisc sdtm 국제 표준",
     "out",
     "내보내기",
     "분석",
-    "제출용데이터"
+    "제출용 데이터"
    ],
    "zero": [
-    "2899",
-    "만행",
-    "정답데이터와대조",
+    "2 899 만 행",
+    "정답 데이터와 대조",
     "204파일",
-    "불일치0",
-    "0",
-    "건",
-    "운영32만행점검",
-    "식별정보노출0건",
-    "215",
-    "api",
-    "화면57개",
-    "api215개서버",
+    "불일치 0",
+    "0 건",
+    "운영 32만 행 점검",
+    "식별 정보 노출 0건",
+    "215 api",
+    "화면 57개",
+    "api 215개 서버",
     "db",
+    "api",
     "화면",
-    "시험까지구현",
-    "340",
-    "ai테스터로21라운드에서0건"
+    "시험까지 구현",
+    "34 0 ai 테스터로 21라운드에서 0건"
    ],
    "perf": [
     "대상",
     "이전",
     "이후",
-    "롱폼필터조회",
-    "288초",
-    "0004초",
-    "대용량후보계산",
+    "롱폼 필터 조회",
+    "28 8초",
+    "0 004초",
+    "대용량 후보 계산",
     "54초",
-    "004초",
-    "데이터셋목록api",
-    "25초",
-    "0007초",
-    "값검색",
-    "로컬측정",
-    "215초",
-    "006초",
-    "키32회확정",
-    "1208초",
-    "27초",
-    "900만번째행조회",
-    "194초",
-    "09초",
-    "환자키조회",
-    "44초",
-    "035초",
-    "같은조건에서고치기전과뒤를잰값입니다"
+    "0 04초",
+    "데이터셋 목록 api",
+    "2 5초",
+    "0 007초",
+    "값 검색 로컬 측정",
+    "21 5초",
+    "0 06초",
+    "키 32회 확정",
+    "120 8초",
+    "2 7초",
+    "900만 번째 행 조회",
+    "19 4초",
+    "0 9초",
+    "환자키 조회",
+    "4 4초",
+    "0 35초",
+    "같은 조건에서 고치기 전과 뒤를 잰 값입니다"
    ],
    "loop": [
-    "만드는ai와판정하는ai를나눕니다",
-    "회의에서코드까지",
-    "이슈가0이될때까지도는ai테스터",
-    "같은기억을쓰는위키"
+    "만드는 ai와 판정하는 ai를 나눕니다",
+    "회의에서 코드까지",
+    "이슈가 0이 될 때까지 도는 ai 테스터",
+    "같은 기억을 쓰는 위키"
    ],
    "lab-0": [
     "python",
@@ -254,7 +239,7 @@
    "lab-1": [
     "javascript",
     "i18n",
-    "jsonschema",
+    "json schema",
     "github"
    ],
    "lab-2": [
@@ -265,57 +250,57 @@
    ],
    "lab-3": [
     "python",
-    "claudecode",
-    "agentskills",
+    "claude code",
+    "agent skills",
     "github"
    ],
    "lab-4": [
     "typescript",
     "mcp",
-    "agentskill",
+    "agent skill",
     "github"
    ],
    "lab-5": [
     "typescript",
     "mcp",
-    "claudecode",
+    "claude code",
     "github"
    ],
    "lab-6": [
     "python",
     "postgresql",
-    "agentskill",
+    "agent skill",
     "github"
    ],
    "lab-7": [
     "powershell",
     "n2n",
-    "p2pvpn",
+    "p2p vpn",
     "github"
    ],
    "lab-8": [
     "typescript",
     "bun",
-    "codexcli",
+    "codex cli",
     "사이트"
    ]
   },
   "en": {
    "stack": [
-    "backend",
+    "back end",
     "java",
     "kotlin",
     "python",
     "go",
     "node",
-    "springboot",
+    "spring boot",
     "jpa",
     "mybatis",
     "echo",
     "gorm",
     "fastapi",
     "bun",
-    "frontend",
+    "front end",
     "typescript",
     "javascript",
     "html",
@@ -337,9 +322,11 @@
     "ferretdb",
     "elasticsearch",
     "sqlite",
-    "infrapipeline",
-    "aws",
-    "s3rdsecrecs",
+    "infra pipeline",
+    "aws s3",
+    "rds",
+    "ecr",
+    "ecs",
     "nginx",
     "rabbitmq",
     "airflow",
@@ -352,180 +339,146 @@
     "confluence",
     "slack",
     "ai",
-    "claudecode",
-    "cursorai",
+    "claude code",
+    "cursor ai",
     "codex",
     "mcp",
-    "agentskills",
+    "agent skills",
     "chatgpt",
     "claude",
     "perplexity",
     "elevenlabs"
    ],
    "archive": [
-    "all",
-    "31",
-    "oprimed",
-    "3",
-    "theragenbio",
-    "5",
-    "kidb",
-    "1",
-    "uit",
-    "soft",
-    "mbisolution",
-    "aconic",
-    "cjdbase",
-    "9",
-    "illuminarean",
-    "implit",
-    "8",
-    "richôn",
-    "onebarisoneprojectonerowisoneyearorangemarkstheonesledaspl"
+    "all 31",
+    "oprimed 3",
+    "theragen bio 5",
+    "kidb 1",
+    "u it soft 1",
+    "mbi solution 1",
+    "aconic 1",
+    "cj dbase 9",
+    "illuminarean 1",
+    "implit 8",
+    "richôn 1",
+    "one bar is one project one row is one year orange marks the ones led as pl"
    ],
    "about": [
     "education",
-    "joongbuuniversitycomputerscience",
-    "beng",
-    "200903201502",
-    "languagestudy",
-    "languagestudyinnewyork",
-    "201505201611",
+    "joongbu university computer science",
+    "b eng 2009 03 2015 02",
+    "language study",
+    "language study in new york 2015 05 2016 11",
     "career",
-    "201612now",
-    "6fields",
-    "31",
-    "projects",
-    "3",
-    "projectlead",
-    "10",
-    "throughput"
+    "2016 12 now",
+    "6 fields",
+    "31 projects",
+    "3 project lead",
+    "10 throughput"
    ],
    "exp-1": [
-    "clinicalsourcedataplatform",
-    "medicalterm",
-    "unifiedsearchmvp",
-    "fullpubmedstructuredparsing"
+    "clinical source data platform",
+    "medical term unified search mvp",
+    "full pubmed structured parsing"
    ],
    "exp-2": [
-    "deepomicsffpeplus",
+    "deepomics ffpe plus",
     "pl",
-    "therastrandp1",
+    "therastrand p1",
+    "pl",
     "theraradiant"
    ],
    "exp-3": [
-    "nextgeneration",
-    "systemproject"
+    "next generation system project"
    ],
    "exp-4": [
-    "lghellovisionjecheoljangteo"
+    "lg hellovision jecheol jangteo"
    ],
    "exp-5": [
-    "happytalkhappybot",
-    "core"
+    "happytalk happybot core"
    ],
    "exp-6": [
-    "coniaplatformv2"
+    "conia platform v2"
    ],
    "exp-7": [
-    "oauth",
-    "2internal",
-    "sso",
-    "reportdatamailsender",
-    "smsdeliverysolution"
+    "oauth 2 internal sso",
+    "report data mail sender",
+    "sms delivery solution"
    ],
    "exp-8": [
-    "energysharesjp",
-    "adminpl"
+    "energyshares jp",
+    "admin pl"
    ],
    "exp-9": [
-    "cj",
-    "usagebased",
-    "aduiplatform",
-    "adbookingsystemupgrade",
-    "cjhellosmbot"
+    "cj usage based ad ui platform",
+    "ad booking system upgrade",
+    "cj hello smbot"
    ],
    "exp-10": [
-    "companywebsite"
+    "company website"
    ],
    "flow": [
     "in",
     "intake",
-    "sourcefilesineveryshape",
+    "source files in every shape",
     "l1",
-    "deidentify",
-    "detectionisautomaticconfirmationishuman",
+    "de identify",
+    "detection is automatic confirmation is human",
     "l2",
     "arrange",
-    "patientkey",
-    "timekeyonecommonshape",
+    "patient key",
+    "time key one common shape",
     "l3",
     "standardize",
-    "cdiscsdtmtheinternationalstandard",
+    "cdisc sdtm the international standard",
     "out",
     "export",
-    "dataforanalysisandsubmission"
+    "data for analysis and submission"
    ],
    "zero": [
-    "2899m",
+    "28 99m",
     "rows",
-    "checkedagainstanswer",
-    "data",
-    "204files",
-    "0mismatches",
-    "0",
-    "identifierexposuresfoundina",
-    "320krow",
-    "productioncheck",
-    "215",
-    "api",
-    "57screens",
-    "215apisbuilt",
-    "fromserveranddbtouiandtests",
-    "340",
-    "downtozerobyround",
-    "21with",
-    "anaitester"
+    "checked against answer data",
+    "204 files",
+    "0 mismatches",
+    "0 identifier exposures found in a 320k row production check",
+    "215 api",
+    "57 screens",
+    "215 apis built from server and db to ui and tests",
+    "34 0 down to zero by round 21 with an ai tester"
    ],
    "perf": [
     "target",
     "before",
     "after",
-    "longformat",
-    "filterquery",
-    "288s",
-    "0004s",
-    "largevolume",
-    "candidatecalculation",
-    "54s",
-    "004s",
-    "datasetlistapi",
-    "25s",
-    "0007s",
-    "valuesearch",
-    "measuredlocally",
-    "215s",
-    "006s",
-    "confirmingkeys",
-    "32times",
-    "1208s",
-    "27s",
-    "readingthe",
-    "9millionth",
-    "row",
-    "194s",
-    "09s",
-    "patientkey",
-    "lookup",
-    "44s",
-    "035s",
-    "beforeandafterunderthesameconditions"
+    "long format filter query",
+    "28 8 s",
+    "0 004 s",
+    "large volume candidate calculation",
+    "54 s",
+    "0 04 s",
+    "dataset list api",
+    "2 5 s",
+    "0 007 s",
+    "value search measured locally",
+    "21 5 s",
+    "0 06 s",
+    "confirming keys 32 times",
+    "120 8 s",
+    "2 7 s",
+    "reading the 9 millionth row",
+    "19 4 s",
+    "0 9 s",
+    "patient key lookup",
+    "4 4 s",
+    "0 35 s",
+    "before and after under the same conditions"
    ],
    "loop": [
-    "oneaibuildsanotherjudges",
-    "frommeetingtocode",
-    "anaitesterthatloopsuntilzeroissues",
-    "awikiassharedmemory"
+    "one ai builds another judges",
+    "from meeting to code",
+    "an ai tester that loops until zero issues",
+    "a wiki as shared memory"
    ],
    "lab-0": [
     "python",
@@ -538,7 +491,7 @@
    "lab-1": [
     "javascript",
     "i18n",
-    "jsonschema",
+    "json schema",
     "github"
    ],
    "lab-2": [
@@ -549,38 +502,38 @@
    ],
    "lab-3": [
     "python",
-    "claudecode",
-    "agentskills",
+    "claude code",
+    "agent skills",
     "github"
    ],
    "lab-4": [
     "typescript",
     "mcp",
-    "agentskill",
+    "agent skill",
     "github"
    ],
    "lab-5": [
     "typescript",
     "mcp",
-    "claudecode",
+    "claude code",
     "github"
    ],
    "lab-6": [
     "python",
     "postgresql",
-    "agentskill",
+    "agent skill",
     "github"
    ],
    "lab-7": [
     "powershell",
     "n2n",
-    "p2pvpn",
+    "p2p vpn",
     "github"
    ],
    "lab-8": [
     "typescript",
     "bun",
-    "codexcli",
+    "codex cli",
     "site"
    ]
   }
