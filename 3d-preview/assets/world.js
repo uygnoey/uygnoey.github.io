@@ -815,7 +815,8 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
   }
 
   /* camera */
-  let VW = 2, VH = 2, CW = 2, CH = 2, aspect = 1, force = true, dprK = 1, warm = 0;
+  // seen: how much of the height of the canvas is on the screen. The canvas is as high as the screen is with the bars of the browser away; with the bars out, only its top part is seen.
+  let VW = 2, VH = 2, CW = 2, CH = 2, aspect = 1, seen = 1, force = true, dprK = 1, warm = 0;
   const poses = [], RING = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [Math.cos((k * TAU) / 8), Math.sin((k * TAU) / 8)]);
   // everything a shape can reach: where it stands, where it turns to, where it opens to
   function outline(F, s, eat) {
@@ -831,7 +832,8 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
   }
   // Solves the camera for a stop: the shape is projected on the camera plane, and the distance and the target are chosen so that its outline fills the frame of the layout.
   function solve(s, hide) {
-    const L0 = LAYOUT[s.lay], Lf = s.box ? { cx: s.box.cx, cy: s.box.cy, w: s.box.w || L0.w, h: s.box.h } : L0, ce = Math.cos(s.el), se = Math.sin(s.el), sa = Math.sin(s.az), ca = Math.cos(s.az), F = s.fitForm;
+    // a frame is a part of what is seen of the canvas: its middle and its height are counted from the top of the canvas, over the part that is seen
+    const L0 = LAYOUT[s.lay], Lb = s.box ? { cx: s.box.cx, cy: s.box.cy, w: s.box.w || L0.w, h: s.box.h } : L0, Lf = { cx: Lb.cx, cy: Lb.cy * seen, w: Lb.w, h: Lb.h * seen }, ce = Math.cos(s.el), se = Math.sin(s.el), sa = Math.sin(s.az), ca = Math.cos(s.az), F = s.fitForm;
     let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9, w0 = 1e9, w1 = -1e9;
     const eat = (x, y, z, pad) => {
       const u = x * ca - z * sa, v = -x * se * sa + y * ce - z * se * ca, w = x * ce * sa + y * se + z * ce * ca;
@@ -872,7 +874,7 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
     if (w * h * dpr * dpr > budget) dpr = Math.sqrt(budget / (w * h));
     const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
-    CW = cw; CH = ch; VW = w; VH = h; aspect = w / h;
+    CW = cw; CH = ch; VW = w; VH = h; aspect = w / h; seen = clamp((window.innerHeight || h) / h, 0.4, 1);
     poses.length = 0;
     for (const s of S) poses.push(pose(s));
     force = true;
