@@ -916,7 +916,67 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
   function pose(s) {
     const p = solve(s, s.hide);
     if (s.box && s.box.fit && !s.fitForm.extent) fill(s, p, s.hide);
+    // where the shape may stand while the eye is turned is found when the stop comes on stage
+    s.lim = undefined;
     return keep(s, p);
+  }
+  // The beads of a shape that can stand at the edge of what is seen of it, from whatever side the eye looks: in a row of beads of one size,
+  // only the two at its ends. What outline() gives is taken, each place once, and the rows are looked for along the three axes.
+  function rim(F, s) {
+    if (F.rim) return F.rim;
+    const once = new Set(), q = (v) => Math.round(v * 16) + 4096;
+    let live = [];
+    outline(F, s, (x, y, z, r) => { const key = ((q(x) * 8192 + q(y)) * 8192 + q(z)) * 128 + Math.round(r * 40); if (!once.has(key)) { once.add(key); live.push([x, y, z, r]); } });
+    for (const [a, b, c] of [[0, 1, 2], [2, 0, 1], [1, 0, 2]]) {
+      const rows = new Map();
+      for (const p of live) {
+        const key = (q(p[b]) * 8192 + q(p[c])) * 128 + Math.round(p[3] * 40), row = rows.get(key);
+        if (!row) rows.set(key, [p, p]); else if (p[a] < row[0][a]) row[0] = p; else if (p[a] > row[1][a]) row[1] = p;
+      }
+      live = [];
+      for (const row of rows.values()) { live.push(row[0]); if (row[1] !== row[0]) live.push(row[1]); }
+    }
+    const out = new Float32Array(live.length * 4);
+    live.forEach((p, i) => out.set(p, i * 4));
+    return (F.rim = out);
+  }
+  // What the eye sees from a camera of all that a stop can show: its box on the canvas, as parts of the width and of the height.
+  // It is sight() over the beads that can stand at an edge, so it can be asked on every frame. Of a street, what stands between the two sides counts.
+  // p.lx, p.lz: how far the body leans with the device for each unit of height, as the frame draws it.
+  function seenBox(s, p) {
+    const ce = Math.cos(p.el), se = Math.sin(p.el), sa = Math.sin(p.az), ca = Math.cos(p.az), k = 1 / (2 * tanF), ex = p.tx + p.d * ce * sa, ey = p.ty + p.d * se, ez = p.tz + p.d * ce * ca, q = [1e9, 1e9, -1e9, -1e9], street = !!s.form.extent;
+    const lx = p.lx || 0, lz = p.lz || 0, up = (y) => (y > 0.5 ? y - 0.5 : 0);
+    const eat = (x, y, z, r) => {
+      const ax = x - ex, ay = y - ey, az = z - ez, dep = -(ax * ce * sa + ay * se + az * ce * ca);
+      if (dep < 0.1) return;
+      const X = p.cx + ((ax * ca - az * sa) * k) / (aspect * dep);
+      if (street && (X < 0 || X > 1)) return;
+      const Y = p.cy - ((-ax * sa * se + ay * ce - az * ca * se) * k) / dep, ry = (r * k) / dep, rw = ry / aspect;
+      if (X - rw < q[0]) q[0] = X - rw; if (Y - ry < q[1]) q[1] = Y - ry; if (X + rw > q[2]) q[2] = X + rw; if (Y + ry > q[3]) q[3] = Y + ry;
+    };
+    for (const t of s.mates || [s]) {
+      const G = t.form, off = t === s ? s.hide : t.hide;
+      if (G.extent) { const P = G.pos; for (let i = 0; i < N; i++) if (G.scl[i] > 0.05) { const h = up(P[i * 3 + 1]); eat(P[i * 3] + lx * h, P[i * 3 + 1], P[i * 3 + 2] + lz * h, 0.5 * G.scl[i]); } }
+      else { const R = rim(G, t); for (let i = 0; i < R.length; i += 4) { const h = up(R[i + 1]); eat(R[i] + lx * h, R[i + 1], R[i + 2] + lz * h, R[i + 3]); } }
+      if (s.bare) continue;
+      for (const id in G.anchors) {
+        const a = G.anchors[id];
+        if (a.kind === 'decal' || (off && id.startsWith(off))) continue;
+        if (a.grp != null && G.solo && t.focus >= 0 && t.focus !== a.grp) continue;
+        // a name leans with the bead it stands on
+        const lw = a.lw || a.wide || 5.2, lh = a.lh || 3.2, ox = a.align === 'left' ? 0 : a.align === 'right' ? 1 : 0.5, oy = a.top ? 1 : a.align ? 0.5 : 0, h = up(a.p[1]), px = a.p[0] + lx * h, pz = a.p[2] + lz * h;
+        for (const qx of [-ox, 1 - ox]) for (const qy of [-oy, 1 - oy]) eat(px + ca * lw * qx - se * sa * lh * qy, a.p[1] + ce * lh * qy, pz - sa * lw * qx - se * ca * lh * qy, 0);
+      }
+    }
+    return q;
+  }
+  // The place a stop keeps its shape in while the hand or the device turns the eye: the place that the page gave it, and where the shape stands at rest.
+  function limits(s, p) {
+    const b = s.box;
+    if (!b) return null;
+    const q = seenBox(s, p), w = b.w || 1;
+    if (q[1] > q[3]) return null;
+    return [Math.min(b.cx - w / 2, q[0]), Math.min((b.cy - b.h / 2) * seen, q[1]), Math.max(b.cx + w / 2, q[2]), Math.max((b.cy + b.h / 2) * seen, q[3])];
   }
   // The outline of a shape is flat: it does not know that a bead near the eye is drawn lower than a far one. Here the beads are seen from where the eye stands.
   // A shape that would go past the bottom or the top of what is seen of the canvas is moved back, 6px inside. A street is longer than the screen: its part between the two sides counts.
@@ -960,6 +1020,11 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
   const mot = { x: 0, y: 0, z: 0, s: 0, r: 0, at: -9 }, shk = { x: 0, y: 0, z: 0, s: 0, r: 0, px: 0, py: 0, pz: 0, ps: 0, pr: 0, hit: -9 };
   const ptr = { x: 0, y: 0, on: false, pick: false }, par = { x: 0, y: 0 }, parV = { x: 0, y: 0 }, tilt = { x: 0, y: 0, on: false, sx: 0, sy: 0 }, tiltV = { sx: 0, sy: 0 };
   const cam = { tx: 0, ty: 0, tz: 0, ld: 5, az: 0, el: 0.2, cx: 0.5, cy: 0.5, r: 60 }, camV = { tx: 0, ty: 0, tz: 0, ld: 0, az: 0, el: 0, cx: 0, cy: 0, r: 0 };
+  // hold: how far the eye steps back (k, a logarithm) and how far the picture is moved (x, y) to keep a turned shape in its place. turn: how far the eye is turned.
+  // LEAN: how far the body leans with the device for each unit of height, across and to the eye, at the end of the tilt.
+  const hold = { k: 0, x: 0, y: 0 }, holdV = { k: 0, x: 0, y: 0 }, turn = [0, 0], LEAN = [0.2, 0.15];
+  // altAt: the one of its two shapes at which a form that goes between two is kept (0, 1); null: it goes between them
+  let altAt = null;
   // BAS: the right and the up of the camera, and the lean of the body, as in the last frame
   const VP = new Float32Array(16), BAS = new Float32Array(7), api = { bg: '#0d3b32', theme: 'pine' }, T3 = [0, 0, 0];
   // where a bead belongs in a shape at this moment: its place, opened or closed, turned with the shape, and adrift if it is loose
@@ -1045,8 +1110,30 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
     dampO(cam, camV, 'tx', mixP(pa.tx, nb.tx), oc); dampO(cam, camV, 'ty', mixP(pa.ty, nb.ty), oc); dampO(cam, camV, 'tz', mixP(pa.tz, nb.tz), oc);
     dampO(cam, camV, 'ld', Math.log(pa.d), oc); dampO(cam, camV, 'az', mixP(pa.az, nb.az), oc); dampO(cam, camV, 'el', mixP(pa.el, nb.el), oc);
     dampO(cam, camV, 'cx', pa.cx, oc); dampO(cam, camV, 'cy', pa.cy, oc); dampO(cam, camV, 'r', pa.r, oc);
-    const dist = Math.exp(cam.ld), az = cam.az + par.x * 0.1 + tilt.sx * 0.24 + Math.sin(time * 0.17) * 0.02, el = clamp(cam.el - par.y * 0.05 - tilt.sy * 0.1, 0.03, 1.4), ce = Math.cos(el), se = Math.sin(el), sa = Math.sin(az), ca = Math.cos(az), rr = cam.r;
-    const ex = cam.tx + dist * ce * sa, ey = cam.ty + dist * se, ez = cam.tz + dist * ce * ca, fx = -ce * sa, fy = -se, fz = -ce * ca, ux = -sa * se, uy = ce, uz = -ca * se, offX = 2 * (cam.cx - 0.5), offY = -2 * (cam.cy - 0.5);
+    const az = cam.az + par.x * 0.1 + tilt.sx * 0.24 + Math.sin(time * 0.17) * 0.02, el = clamp(cam.el - par.y * 0.05 - tilt.sy * 0.1, 0.03, 1.4), ce = Math.cos(el), se = Math.sin(el), sa = Math.sin(az), ca = Math.cos(az), rr = cam.r;
+    // The hand and the device turn the eye about the shape. What is seen of the shape stays in the place that the page gave it:
+    // the eye steps back as far as it must, and the picture is moved back into the place. It is worked out for the stop as it stands at rest, so a flight is not held back.
+    turn[0] = az - cam.az; turn[1] = el - cam.el;
+    let holdK = 0, holdX = 0, holdY = 0;
+    if (St.lim === undefined) St.lim = limits(St, pa);
+    if (St.lim) {
+      const Lm = St.lim, street = !!F.extent, hp = { tx: pa.tx, ty: pa.ty, tz: pa.tz, az: pa.az + turn[0], el: clamp(pa.el + turn[1], 0.03, 1.4), d: pa.d, cx: pa.cx, cy: pa.cy };
+      // the body leans with the device, as it is drawn below
+      { const sx = tilt.sx * LEAN[0], sy = tilt.sy * LEAN[1], c = Math.cos(hp.az), s = Math.sin(hp.az); hp.lx = c * sx + s * sy; hp.lz = -s * sx + c * sy; }
+      for (let i = 0; i < 3; i++) {
+        const q = seenBox(St, hp);
+        if (q[1] > q[3]) break;
+        const k = Math.max(street ? 0 : (q[2] - q[0]) / (Lm[2] - Lm[0]), (q[3] - q[1]) / (Lm[3] - Lm[1]));
+        if (k > 1.0005 && i < 2) { hp.d *= k; holdK += Math.log(k); continue; }
+        if (!street) holdX = q[0] < Lm[0] ? Lm[0] - q[0] : q[2] > Lm[2] ? Lm[2] - q[2] : 0;
+        holdY = q[1] < Lm[1] ? Lm[1] - q[1] : q[3] > Lm[3] ? Lm[3] - q[3] : 0;
+        break;
+      }
+    }
+    if (snapped) { hold.k = holdK; hold.x = holdX; hold.y = holdY; holdV.k = holdV.x = holdV.y = 0; }
+    else { dampO(hold, holdV, 'k', holdK, 36); dampO(hold, holdV, 'x', holdX, 36); dampO(hold, holdV, 'y', holdY, 36); }
+    const dist = Math.exp(cam.ld + hold.k);
+    const ex = cam.tx + dist * ce * sa, ey = cam.ty + dist * se, ez = cam.tz + dist * ce * ca, fx = -ce * sa, fy = -se, fz = -ce * ca, ux = -sa * se, uy = ce, uz = -ca * se, offX = 2 * (cam.cx + hold.x - 0.5), offY = -2 * (cam.cy + hold.y - 0.5);
     const rx = ca, rz = -sa, bx = sa, bz = ca;
     // the lamp stands to the left of the camera and above it; the hand and the device move it, and the shadows with it
     const la = az - 0.95 + par.x * 0.3 + tilt.sx * 0.5, lh = 1.25 - par.y * 0.22 - tilt.sy * 0.3, ll = Math.hypot(1, lh), Lx = Math.sin(la) / ll, Ly = lh / ll, Lz = Math.cos(la) / ll;
@@ -1078,9 +1165,9 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
     if (!flying && !arrived) arrived = true;
     if (arrived) F.easeIn = Math.min(1, F.easeIn + dt / 0.8);
     if (F.spin) F.ang += F.spin * dt * ease(F.easeIn);
-    if (F.altFn) F.altNow = F.altFn(Math.max(0, time - retAt - flyT));
+    if (F.altFn) F.altNow = altAt == null ? F.altFn(Math.max(0, time - retAt - flyT)) : altAt;
     // the whole body leans with the device, more the higher a bead is
-    const sx = tilt.sx * 0.2, sy = tilt.sy * 0.15, lx = rx * sx + bx * sy, lz = rz * sx + bz * sy;
+    const sx = tilt.sx * LEAN[0], sy = tilt.sy * LEAN[1], lx = rx * sx + bx * sy, lz = rz * sx + bz * sy;
     BAS[0] = rx; BAS[1] = rz; BAS[2] = ux; BAS[3] = uy; BAS[4] = uz; BAS[5] = lx; BAS[6] = lz;
     // the pointer: a line from the eye into the scene. The beads near it step aside; the nearest one on it is the one that is meant.
     const pdx = fx + rx * (ptr.x - offX) * tanF * aspect + ux * (-ptr.y - offY) * tanF, pdy = fy + uy * (-ptr.y - offY) * tanF, pdz = fz + rz * (ptr.x - offX) * tanF * aspect + uz * (-ptr.y - offY) * tanF, pl = Math.hypot(pdx, pdy, pdz), dx0 = pdx / pl, dy0 = pdy / pl, dz0 = pdz / pl;
@@ -1228,6 +1315,8 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
     jump(k) { begin(k); },
     pointer(x, y, onNow, pick) { ptr.x = x; ptr.y = y; ptr.on = !!onNow; ptr.pick = !!pick; },
     tilt(x, y, onNow) { tilt.x = clamp(x, -1, 1); tilt.y = clamp(y, -1, 1); tilt.on = !!onNow; },
+    // For the tests: a form that goes between two shapes is kept at the first (0) or at the second (1), until it is let go (null).
+    alt(v) { altAt = v == null ? null : clamp(+v, 0, 1); },
     // what the device does: how it is thrown along the screen (m/s²: x to the right, y up, z out of the screen), and how fast it turns (degrees a second) about its upright axis and about the line of sight
     shake(x, y, z, spin, roll) { mot.x = clamp(x || 0, -30, 30); mot.y = clamp(y || 0, -30, 30); mot.z = clamp(z || 0, -30, 30); mot.s = clamp(spin || 0, -400, 400); mot.r = clamp(roll || 0, -400, 400); mot.at = time; },
     select(k, set) { if (forms[k]) forms[k].sel = set && set.size ? set : null; },
@@ -1249,16 +1338,18 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
       s.bare = was;
       return w > 0 && h > 0 ? w / h : 0;
     },
-    // For the tests: the stop on stage is shown as it stands at the end of its flight, with no flight. The next frame draws it so.
+    // For the tests: the stop on stage is shown as it stands at the end of its flight, with no flight, and the eye is turned at once as far as the hand and the device say. The next frame draws it so.
     snap() {
       const p = poses[cur], F = S[cur].form;
       for (const j of ['tx', 'ty', 'tz', 'az', 'el', 'cx', 'cy', 'r']) { cam[j] = p[j]; camV[j] = 0; }
       cam.ld = Math.log(p.d); camV.ld = 0;
+      par.x = ptr.on ? ptr.x : 0; par.y = ptr.on ? ptr.y : 0; parV.x = parV.y = 0;
+      tilt.sx = tilt.on ? tilt.x : 0; tilt.sy = tilt.on ? tilt.y : 0; tiltV.sx = tiltV.sy = 0;
       OFF.fill(0); OFV.fill(0);
       retAt = time - flyT - 1; arrived = true; F.easeIn = 1; snapNow = true; force = true;
     },
     // For the tests: where the beads and the names of the stop on stage stand on the screen as they were last drawn, in CSS pixels from the top left of the canvas.
-    // tags: the names that can show at the stop; on: the ones that are shown now. beads: all of them. mid: the ones that stand between the left and the right edge of the canvas (a street is longer than the screen). rest: the camera has come to the stop.
+    // tags: the names that can show at the stop; on: the ones that are shown now. beads: all of them. mid: the ones that stand between the left and the right edge of the canvas (a street is longer than the screen). rest: the camera has come to the stop. alt: the form goes between two shapes.
     bounds() {
       const k = VH / (2 * tanF), p = [0, 0, 0], b = [1e9, 1e9, -1e9, -1e9], c = [1e9, 1e9, -1e9, -1e9], tags = [], St = S[cur], F = St.form, rx = BAS[0], rz = BAS[1], ux = BAS[2], uy = BAS[3], uz = BAS[4], lx = BAS[5], lz = BAS[6];
       const at = (x, y, z) => { const w = VP[3] * x + VP[7] * y + VP[11] * z + VP[15]; p[0] = ((VP[0] * x + VP[4] * y + VP[8] * z + VP[12]) / w + 1) * 0.5 * VW; p[1] = (1 - (VP[1] * x + VP[5] * y + VP[9] * z + VP[13]) / w) * 0.5 * VH; p[2] = w; };
@@ -1280,12 +1371,12 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
         tags.push({ id: s.id, box: q.map(r1), on: (s.goal || 0) >= 0.5 });
       }
       const rest = Math.abs(camV.tx) + Math.abs(camV.ty) + Math.abs(camV.tz) < 0.05 && Math.abs(camV.ld) < 0.002 && Math.abs(camV.cx) + Math.abs(camV.cy) < 0.001 && Math.abs(camV.az) + Math.abs(camV.el) < 0.002;
-      return { stop: S[cur].id, form: F.key, as: St.fitForm !== F ? St.fitForm.key : '', beads: b.map(r1), mid: c.map(r1), tags, w: VW, h: VH, seen, rest };
+      return { stop: S[cur].id, form: F.key, as: St.fitForm !== F ? St.fitForm.key : '', alt: !!F.altFn, beads: b.map(r1), mid: c.map(r1), tags, w: VW, h: VH, seen, rest };
     },
     relayout(m) { if (m === mobile) return false; mobile = m; buildForms(); resize(); launch(1); return true; },
     resize,
     setActive(v) { api.active = v; onVis(); },
-    stats() { const f = {}; for (const k in forms) f[k] = [forms[k].used, forms[k].spare]; return { ms: emaMs, dpr: CW / VW, w: VW, h: VH, beads: N, samples: SAMPLES, shadows: shadowsOn, stop: cur, moving, settled: arrived && time - retAt > flyT + 0.5 && moving < 0.5, forms: f, px: VH / (2 * Math.exp(cam.ld) * tanF), street: forms.street.plots.map((q) => [q.days, q.w, q.d, q.top]) }; },
+    stats() { const f = {}; for (const k in forms) f[k] = [forms[k].used, forms[k].spare]; return { turn: turn.slice(), hold: [Math.exp(hold.k), hold.x, hold.y], ms: emaMs, dpr: CW / VW, w: VW, h: VH, beads: N, samples: SAMPLES, shadows: shadowsOn, stop: cur, moving, settled: arrived && time - retAt > flyT + 0.5 && moving < 0.5, forms: f, px: VH / (2 * Math.exp(cam.ld) * tanF), street: forms.street.plots.map((q) => [q.days, q.w, q.d, q.top]) }; },
     dispose() {
       cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onVis);
       clearLabels();
