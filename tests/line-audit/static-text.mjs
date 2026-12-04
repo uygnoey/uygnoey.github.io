@@ -5,7 +5,8 @@
 //   - the titles outside the page are not the title of the first screen;
 //   - the structured data does not parse, or names an employer of the day;
 //   - the page of the site says noindex;
-//   - the folder of the old preview holds more than the one page that sends its readers on.
+//   - the folder of the old preview holds more than the one page that sends its readers on, or that page is not marked noindex
+//     or does not name the site as the address to keep.
 // It needs no browser. Usage: node static-text.mjs [folder of the site]
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -85,6 +86,11 @@ const old = join(root, '3d-preview');
 if (existsSync(old)) {
   const files = readdirSync(old, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => f.name);
   if (files.length !== 1 || files[0] !== 'index.html') wrong.push(`the folder of the old preview holds ${files.length} files (${files.slice(0, 6).join(', ')}), not the one page that sends its readers on`);
+  else {
+    const page = readFileSync(join(old, 'index.html'), 'utf8');
+    if (!/<meta name="robots" content="noindex\b/.test(page)) wrong.push('the page at the old address of the preview is not marked noindex');
+    if (!page.includes('<link rel="canonical" href="https://yeongyu.me/">')) wrong.push('the page at the old address of the preview does not name the site as the address to keep');
+  }
 }
 
 for (const w of wrong) say('WRONG — ' + w);

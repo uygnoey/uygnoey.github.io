@@ -86,14 +86,15 @@ jobs:
       # The employer of the day changes on 4 January 2027. The page is read today, the day before that day and on it: the first screen
       # names the employer of the day, and every employer has a scene of one size, with its months and the control that opens the list of
       # its projects.
-      # The day cannot be set from outside on the site itself.
+      # The day cannot be set from outside on the site itself. The address where the preview stood sends its readers on to the site.
       - name: Read the page on the day of joining
         if: ${{ !cancelled() && matrix.part == 'rest' }}
         working-directory: tests/line-audit
         run: node dates.mjs http://127.0.0.1:4173/ ${{ matrix.engine }}
 
       # The head, the structured data, the résumé without JavaScript and llms.txt are read on any day: nothing in them says what is so
-      # "now", every period has its months, and the page of the site is not marked noindex. No browser is needed.
+      # "now", every period has its months, and the page of the site is not marked noindex. The one page left where the preview stood is.
+      # No browser is needed.
       - name: Check the text that no script writes
         if: ${{ !cancelled() && matrix.part == 'rest' }}
         working-directory: tests/line-audit

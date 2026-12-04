@@ -5,7 +5,8 @@
 // On each of them the first screen names the employer of the day (and the one to come), and every employer has a scene of one size,
 // with its period written with its months and with the control that opens the list of its projects, all of it on the screen.
 // The list that the control opens has as many projects as the control says.
-// And the day cannot be set from outside on the site itself: `?at=` is taken by a local copy and by the preview, not by the site.
+// And the day cannot be set from outside on the site itself: `?at=` is taken by a local copy, not by the site.
+// The address where the preview of the site stood sends its readers on to the site, in the language that they asked for.
 // It ends with an error when one of these is not so.
 // Usage: node dates.mjs [base url] [engine ...]   (no engine named: both)
 //        node dates.mjs --want [page file]        (prints what is expected of the page, and starts no browser)
@@ -116,18 +117,36 @@ async function setting(browser, name, again) {
     await ctx.addInitScript({ content: PROBE });
     await ctx.route(/^https?:\/\/[^/]*(googletagmanager|google-analytics|analytics\.google|doubleclick|googleadservices|googlesyndication)\.[a-z.]+\//, (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
     await ctx.route(/^https:\/\/yeongyu\.me\//, async (route) => {
-      const u = new URL(route.request().url()), r = await fetch(base + u.pathname.replace(/^\/3d-preview\//, '/').slice(1) + u.search);
+      const u = new URL(route.request().url()), r = await fetch(base + u.pathname.slice(1) + u.search);
       return route.fulfill({ status: r.status, contentType: r.headers.get('content-type') || 'text/plain', body: Buffer.from(await r.arrayBuffer()) });
     });
     const count = async (url) => { const { page } = await open(ctx, url), n = await page.evaluate(() => window.__day()); await page.close(); return n; };
+    // The page at the old address of the preview sends its reader on before it has loaded: the wait is for the site to be there.
+    const sent = async (url) => {
+      const page = await ctx.newPage();
+      await page.goto(url, { waitUntil: 'commit', timeout: 60000 });
+      let is = null;
+      if (await page.waitForURL((u) => u.pathname === '/', { timeout: 45000 }).then(() => true, () => false)) {
+        await page.waitForFunction(() => document.documentElement.classList.contains('ready'), null, { timeout: 45000 });
+        await page.evaluate(() => Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 5000))]));
+        await page.waitForTimeout(900);
+        is = await page.evaluate(() => ({ lang: document.documentElement.lang, days: window.__day() }));
+      }
+      await page.close();
+      return is;
+    };
     const local = await count(`${base}?lang=ko&at=${far}`);
     const site = await count('https://yeongyu.me/?lang=ko'), siteAt = await count(`https://yeongyu.me/?lang=ko&at=${far}`);
-    const preview = await count(`https://yeongyu.me/3d-preview/?lang=ko&at=${far}`);
+    const old = await sent(`https://yeongyu.me/3d-preview/?lang=en&at=${far}&v=0000000`);
     if (local !== days) wrong.push(`a local copy does not take ?at: it counts ${local} days on ${far}, not ${days}`);
     if (!site || site === days) wrong.push(`the site without ?at counts "${site}" days`);
     if (siteAt !== site) wrong.push(`the site takes ?at: it counts ${siteAt} days with it and ${site} without`);
-    if (preview !== days) wrong.push(`the preview does not take ?at: it counts ${preview} days on ${far}, not ${days}`);
-    say(`${id}: ${wrong.length ? 'WRONG — ' + wrong.join('; ') : 'ok'} (the site counts ${site} days with and without ?at; a local copy and the preview count ${local} and ${preview} on ${far})`);
+    if (!old) wrong.push('the old address of the preview does not send its readers on to the site');
+    else {
+      if (old.lang !== 'en') wrong.push(`the old address of the preview loses the language: the site is in "${old.lang}" after it, not in "en"`);
+      if (old.days !== site) wrong.push(`the old address of the preview sets the day: the site counts ${old.days} days after it, not ${site}`);
+    }
+    say(`${id}: ${wrong.length ? 'WRONG — ' + wrong.join('; ') : 'ok'} (the site counts ${site} days with and without ?at, and after the old address of the preview; a local copy counts ${local} on ${far})`);
   } catch (e) {
     if (again && slow(e)) { say(`${id}: a load did not end in time; the run is made once more`); return SLOW; }
     wrong.push('x'); say(`${id}: FAILED TO RUN — ${first(e)}`);
