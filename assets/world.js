@@ -25,8 +25,9 @@ const qTo = (dx, dy, dz) => {
    The liquid is a list of drops. A drop is a core with a skin of even thickness r round it: a point (a ball), a line (a rod), a box (a slab), a disc (a coin) or a circle (a hoop).
    a is its colour: 0 the liquid, 1 the accent, below 0 the soft tone. g is what it stands for under the pointer. kx is how readily it runs into its neighbours. */
 const newSet = () => ({ P: new Float32Array(K * 3), H: new Float32Array(K * 3), Q: new Float32Array(K * 4), R: new Float32Array(K), T: new Float32Array(K), A: new Float32Array(K), KX: new Float32Array(K), G: new Int16Array(K), TG: new Int16Array(K), FAST: new Uint8Array(K), n: 0 });
+// TINT: when it is set, every drop that follows has that colour.
 // OX, OS: where the drops that follow stand and how large they are. TAG: what they belong to; a drop whose tag changes does not fly to its new place, it goes into the ground and comes out there. GDEF: what they stand for under the pointer.
-let Wc = null, OX = 0, OS = 1, TAG = 0, GDEF = -1;
+let Wc = null, OX = 0, OS = 1, TAG = 0, GDEF = -1, TINT = null;
 function put(x, y, z, hx, hy, hz, r, type, q, a, g, kx, fast) {
   const W = Wc, i = W.n;
   if (i >= FINGER) return -1;
@@ -34,7 +35,7 @@ function put(x, y, z, hx, hy, hz, r, type, q, a, g, kx, fast) {
   q = q || QI;
   W.P[i3] = OX + x * OS; W.P[i3 + 1] = y * OS; W.P[i3 + 2] = z * OS; W.H[i3] = hx * OS; W.H[i3 + 1] = hy * OS; W.H[i3 + 2] = hz * OS;
   W.Q[i4] = q[0]; W.Q[i4 + 1] = q[1]; W.Q[i4 + 2] = q[2]; W.Q[i4 + 3] = q[3];
-  W.R[i] = r * OS; W.T[i] = type; W.A[i] = a || 0; W.G[i] = g == null ? GDEF : g; W.TG[i] = TAG; W.KX[i] = kx || 1; W.FAST[i] = fast ? 1 : 0;
+  W.R[i] = r * OS; W.T[i] = type; W.A[i] = TINT == null ? a || 0 : TINT; W.G[i] = g == null ? GDEF : g; W.TG[i] = TAG; W.KX[i] = kx || 1; W.FAST[i] = fast ? 1 : 0;
   W.n = i + 1;
   return i;
 }
@@ -98,7 +99,7 @@ function fStrata(az) {
     } });
 }
 /* The places of the career. A place is drawn at the origin, about twenty units high; put() moves it to its pond and makes it the size of the stay. */
-const QAWN = qAxis(1, 0, 0, 0.46);
+const QAWN = qAxis(1, 0, 0, 0.46), SOON = -0.7; // SOON: the colour of a place that is not begun yet
 const PLACES = {
   // a laboratory: a flask, half full, and a drop that comes down into it
   lab: { top: 25, make(t) {
@@ -140,22 +141,25 @@ function fShelf(M, spans, mobile) {
   const anchors = {}, x0 = -(M - 1) / 2, GR = 0.785;
   // a pond is the top of a long drop that lies in the ground: R its radius, GR * R its half-width where it meets the ground
   const P = spans.map((sp, k) => {
-    const ahead = sp.kind === 'now' && sp.a > M - 1, len = sp.b - sp.a + 1, pl = PLACES[sp.cat] || PLACES.desk, sc = sp.kind === 'long' ? 1 : sp.kind === 'now' ? 0.88 : 0.64;
-    const R = ahead ? 4.6 : Math.max(sp.kind === 'now' ? 2.8 : 0, Math.min(sp.kind === 'short' ? 3.6 : 5.8, (len / 2 - 0.25) / GR)), half = ahead ? 0 : Math.max(0, len / 2 - 0.3 - R * GR), cx = ahead ? x0 + M + 0.4 + R * GR : x0 + (sp.a + sp.b) / 2;
+    // soon: the employer that is not begun yet. Its pond lies past the end of the stream, and the stream has not come to it.
+    const soon = sp.kind === 'next', open = soon || sp.kind === 'now', ahead = open && sp.a > M - 1, len = sp.b - sp.a + 1, pl = PLACES[sp.cat] || PLACES.desk, sc = sp.kind === 'long' ? 1 : sp.kind === 'now' ? 0.88 : soon ? 0.8 : 0.64;
+    const R = ahead ? 4.6 : Math.max(open ? 2.8 : 0, Math.min(sp.kind === 'short' ? 3.6 : 5.8, (len / 2 - 0.25) / GR)), half = ahead ? 0 : Math.max(0, len / 2 - 0.3 - R * GR), cx = ahead ? x0 + M + (soon ? 2.8 : 0.4) + R * GR : x0 + (sp.a + sp.b) / 2;
     anchors['sky.' + k] = { p: [cx, pl.top * sc + 1.4, 0], size: mobile ? 1.5 : 1.7, grp: k };
-    return { cx, R, half, pl, sc, m: cx - x0 };
+    // the year that is past the end of the stream has its mark under the pond that lies there
+    if (ahead) anchors['yr.' + (Math.floor((M + 11) / 12) - 1)] = { kind: 'decal', p: [cx, 0.06, 9.8], w: 8.5, hgt: 2.4 };
+    return { cx, R, half, pl, sc, soon, m: cx - x0 };
   });
   for (let i = 1, y = 0; i + 5 < M; i += 12, y++) anchors['yr.' + y] = { kind: 'decal', p: [x0 + i + 5.5, 0.06, 9.8], w: 8.5, hgt: 2.4 };
-  const last = Math.max(M - 1, ...P.map((p) => p.m + p.half + p.R * GR));
+  const last = Math.max(M - 1, ...P.map((p) => p.m + p.half + p.R * GR)), reach = Math.max(M - 1, ...P.filter((p) => !p.soon).map((p) => p.m + p.half + p.R * GR));
   return form({ anchors, pick: true, solo: true, x0, P, last, k: 1.5, wob: 0.32, jit: 0.05,
     extent(s, eat) { const r = s.range || [0, M - 1]; eat(x0 + r[0], 0, -5, 0); eat(x0 + r[1], 27.5, 5, 0); eat(x0 + r[0], 0, 11.4, 0); eat(x0 + r[1], 0, 11.4, 0); },
     make(t, env, s) {
       const f = s && s.focus ? s.focus.k : -1;
-      rod(x0 - 2.5, -0.55, 0, x0 + last + 0.6, -0.55, 0, 1.1, 0, -1, 1);
-      for (let k = 0; k < P.length; k++) { const p = P[k], on = k === f, R = p.R * (on ? 1.14 : 1); rod(p.cx - p.half, -R * 0.62, 0, p.cx + p.half, -R * 0.62, 0, R, on ? 1 : 0, k, 0.8); }
+      rod(x0 - 2.5, -0.55, 0, x0 + reach + 0.6, -0.55, 0, 1.1, 0, -1, 1);
+      for (let k = 0; k < P.length; k++) { const p = P[k], on = k === f, R = p.R * (on ? 1.14 : 1); rod(p.cx - p.half, -R * 0.62, 0, p.cx + p.half, -R * 0.62, 0, R, on ? (p.soon ? SOON : 1) : 0, k, 0.8); }
       // time goes on: a swell runs down the stream
-      ball(x0 - 4 + ((t * 3.1) % (last + 8)), -0.5, 0, 1.75, 0, -1, 1, 1);
-      if (f >= 0) { const p = P[f]; OX = p.cx; OS = p.sc; TAG = 10 + f; GDEF = f; p.pl.make(t); OX = 0; OS = 1; TAG = 0; GDEF = -1; }
+      ball(x0 - 4 + ((t * 3.1) % (reach + 5.4)), -0.5, 0, 1.75, 0, -1, 1, 1);
+      if (f >= 0) { const p = P[f]; OX = p.cx; OS = p.sc; TAG = 10 + f; GDEF = f; TINT = p.soon ? SOON : null; p.pl.make(t); OX = 0; OS = 1; TAG = 0; GDEF = -1; TINT = null; }
     } });
 }
 // five steps, from a heap of raw files to one standard body. The drop of this month goes down the line.

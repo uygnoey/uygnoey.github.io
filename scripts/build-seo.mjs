@@ -29,6 +29,12 @@ const grab = (name) => {
 };
 const STR = Function(`return (${grab('STR')})`)();
 const DATA = Function(`return (${grab('DATA')})`)();
+// The employer of today, as the page finds it: an entry with a day of joining (`from`) that is still ahead is not begun,
+// and the newest entry that is begun is the current one. Run this script again after that day.
+const begun = (e) => !e.from || today >= e.from;
+const JOB = DATA.experience.find(begun), NEXT = DATA.experience.find((e) => !begun(e)) || null, PREV = DATA.experience[DATA.experience.indexOf(JOB) + 1] || null;
+for (const e of DATA.experience) { e.current = e === JOB; e.next = !begun(e); }
+const fromYm = (e) => e.from.slice(0, 7).replace('-', '.');
 
 const L = (v, lang) => (v && typeof v === 'object' && !Array.isArray(v) && ('ko' in v || 'en' in v) ? (v[lang] || v.ko || '') : (v || ''));
 const strip = (s) => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -95,7 +101,7 @@ const jsonld = `<script type="application/ld+json">\n${JSON.stringify(graph, nul
 const section = (lang) => {
   const exp = DATA.experience.map((e) => {
     const name = L(e.name, lang), alt = L(e.alt, lang);
-    const period = e.current ? (lang === 'ko' ? '재직중' : 'Current') : e.period;
+    const period = e.current ? (lang === 'ko' ? '재직중' : 'Current') : e.next ? (lang === 'ko' ? `${fromYm(e)} 합류 예정` : `Joining ${fromYm(e)}`) : e.period;
     const role = L(e.role, lang);
     const projects = projList(e, lang);
     return `<li><strong>${esc(name)}</strong>${alt ? ` (${esc(alt)})` : ''} · ${esc(period)}${role ? ` · ${esc(role)}` : ''}${L(e.summary, lang) ? ` — ${esc(L(e.summary, lang))}` : ''}${projects.length ? `<br>${esc(projects.join(', '))}` : ''}</li>`;
@@ -152,7 +158,7 @@ const md = (lang) => {
   const T = (ko, en) => (lang === 'ko' ? ko : en);
   lines.push(`## ${T('경력', 'Experience')}`);
   for (const e of DATA.experience) {
-    const period = e.current ? T('재직중', 'Current') : e.period;
+    const period = e.current ? T('재직중', 'Current') : e.next ? T(`${fromYm(e)} 합류 예정`, `joining ${fromYm(e)}`) : e.period;
     const role = L(e.role, lang);
     const projects = projList(e, lang);
     lines.push(`- **${strip(L(e.name, lang))}** (${period}${role ? `, ${strip(role)}` : ''})${L(e.summary, lang) ? `: ${strip(L(e.summary, lang))}` : ''}${projects.length ? `. ${T('프로젝트', 'Projects')}: ${projects.map(strip).join(', ')}` : ''}`);
@@ -168,9 +174,14 @@ const md = (lang) => {
   for (const l of DATA.lab) lines.push(`- ${l.url ? `[${l.title}](${l.url})` : `**${l.title}**`}: ${strip(L(l.desc, lang))}`);
   return lines.join('\n');
 };
+// a role that has no field with it is the name of a position
+const post = (e) => (L(e.domain, 'en') ? '' : strip(L(e.role, 'en')));
+const inRole = (e) => (post(e) ? ` in an ${post(e)} role` : '');
+const fact = (e, tail) => `${strip(L(e.name, 'en'))}${post(e) ? ` — ${post(e)}` : ''}${tail}${L(e.summary, 'en') ? ` — ${strip(L(e.summary, 'en'))}` : ''}`;
+const nowLine = NEXT ? `currently at ${strip(L(JOB.name, 'en'))}, joining ${strip(L(NEXT.name, 'en'))}${inRole(NEXT)} in ${fromYm(NEXT)}` : `currently at ${strip(L(JOB.name, 'en'))}${inRole(JOB)}`;
 const llms = `# Yeongyu Yang (양연규) — Full-Stack Engineer
 
-> ${t('hero.quote', 'en')} Korean software engineer working since 2016 across broadcasting, advertising, e-commerce, finance, bio and clinical data; currently at BioNexus in an FDE · AX role.
+> ${t('hero.quote', 'en')} Korean software engineer working since 2016 across broadcasting, advertising, e-commerce, finance, bio and clinical data; ${nowLine}.
 
 - Website: ${SITE}
 - GitHub: https://github.com/uygnoey
@@ -180,8 +191,8 @@ const llms = `# Yeongyu Yang (양연규) — Full-Stack Engineer
 
 ## Quick facts
 - Role: Full-Stack Engineer (Java · Spring Boot first; also Kotlin, Go, Python, TypeScript)
-- Current: BioNexus — FDE · AX (current employer)
-- Most recent before that: Oprimed (2026) — clinical source data platform: de-identification and CDISC SDTM standardization
+- Current: ${fact(JOB, ' (current employer)')}
+${NEXT ? `- Next: ${fact(NEXT, ` (joining ${fromYm(NEXT)})`)}` : PREV ? `- Most recent before that: ${fact(PREV, ` (${PREV.period})`)}` : ''}
 - Led as PL: DEEPOMICS FFPE Plus, TheraSTRAND P1 (THERAGEN BIO), EnergyShares JP Admin (Illuminarean)
 - Projects on record: ${DATA.projects.length}
 - Stack: ${stackText.join(' | ')}
