@@ -224,6 +224,31 @@
     }
     return out;
   };
+  // The room a scene leaves free for its shape. What takes room: every line of the words on stage and everything that is pressed there,
+  // the bar, the steps and the pager. The largest place a shape of the given width to height can take among them is looked for:
+  // every pair of left and right edges, and every gap from top to bottom between what stands in that strip.
+  window.__room = (ratio) => {
+    const on = Q('.copy.on'), W = innerWidth, H = innerHeight, O = [];
+    const add = (r) => { if (r.right - r.left > 0.5 && r.bottom - r.top > 0.5 && r.bottom > 0 && r.top < H && r.right > 0 && r.left < W) O.push({ l: r.left, t: r.top, r: r.right, b: r.bottom }); };
+    if (on) {
+      for (const x of read(on)) for (const ln of x.lines) add({ left: ln.l, top: ln.t, right: ln.r, bottom: ln.b });
+      for (const e of on.querySelectorAll('button, a[href], summary, input, [role="button"]')) if (e.getClientRects().length) add(e.getBoundingClientRect());
+    }
+    for (const sel of ['.bar', '.rail', '.pager']) { const e = Q(sel); if (e && e.getClientRects().length && getComputedStyle(e).visibility === 'visible') add(e.getBoundingClientRect()); }
+    const xs = [...new Set([0, W, ...O.flatMap((o) => [Math.max(0, o.l), Math.min(W, o.r)])])].sort((a, b) => a - b);
+    let best = { w: 0, h: 0, box: [0, 0, 0, 0] };
+    for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) {
+      const x0 = xs[i], x1 = xs[j]; if (x1 - x0 <= best.w) continue;
+      const cut = O.filter((o) => o.r > x0 + 0.5 && o.l < x1 - 0.5).sort((a, b) => a.t - b.t);
+      let y = 0;
+      for (const o of [...cut, { t: H, b: H }]) {
+        const gap = Math.min(o.t, H) - y;
+        if (gap > 1) { const w = Math.min(x1 - x0, gap * ratio); if (w > best.w) best = { w, h: w / ratio, box: [x0, y, x1, Math.min(o.t, H)] }; }
+        y = Math.max(y, o.b);
+      }
+    }
+    return { best, n: O.length };
+  };
   // The stage, stop by stop. A stop is put on stage; then the stage tells where it drew its beads and its names.
   // fly: the flight to the stop is waited for, as a visitor sees it. Without it the stop is shown at once as it stands at the end of its flight.
   // A little later the page has told the browser the colour of the scene.
@@ -274,7 +299,11 @@
       // the steps stand at the right edge on a phone: the same holds for their strip
       const rail = Q('.rail'), rc = rail ? getComputedStyle(rail).backgroundColor : '';
       if (rail && (nums(rc).length < 3 || nums(rc).some((v, i) => Math.abs(v - e3[i]) > 1))) flags.push(`tint: the strip of the steps has the colour ${rc || 'none'}, the scene turns to ${end}`);
-      out.push({ name: 'stage:' + st.stops[k].id, lines: 1, flags, box: body, tags: b.tags });
+      // the shape with the names that show on it, held against the largest place it could take
+      const whole = body.slice();
+      for (const t of b.tags) if (t.on) { whole[0] = Math.min(whole[0], t.box[0]); whole[1] = Math.min(whole[1], t.box[1]); whole[2] = Math.max(whole[2], t.box[2]); whole[3] = Math.max(whole[3], t.box[3]); }
+      const sw = whole[2] - whole[0], sh = whole[3] - whole[1], room = street || sw <= 0 || sh <= 0 ? null : (() => { try { return window.__room(sw / sh); } catch (e) { return null; } })();
+      out.push({ name: 'stage:' + st.stops[k].id, lines: 1, flags, box: body, tags: b.tags, whole, room: room ? { w: Math.round(room.best.w), h: Math.round(room.best.h), box: room.best.box.map(Math.round), fill: Math.round((sw / room.best.w) * 100) / 100 } : null });
     }
     if (to == null) { st.goTo(0); W.snap(); await frames(2); }
     return out;
