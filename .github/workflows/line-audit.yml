@@ -52,7 +52,8 @@ jobs:
         run: node run.mjs http://127.0.0.1:4173/ ${{ matrix.engine }}
 
       # The cookie notice is a modal on every visit: there as soon as the page script starts, and the page behind it cannot be used
-      # before an answer. Visit statistics are on from the start; the advertising signals are denied until OK is pressed.
+      # before an answer. It has two screens: what is used, then a switch for each kind of cookie. Visit statistics are on from the
+      # start; the advertising signals are denied until an answer allows them. Only a button that answers asks for the motion sensors.
       - name: Ask about cookies on every visit
         if: ${{ !cancelled() }}
         working-directory: tests/line-audit

@@ -3,6 +3,7 @@
 //   boot  the first frame in which the page script has started (window.__booted),
 //   seen  the first frame in which the notice is open, and what the page looked like then.
 // __state gives what a press must not change while the notice is up; __signals gives what was said to the statistics.
+// __screen gives the screen of the notice that is up, part by part; __reach says whether one of its buttons can be brought on screen.
 (() => {
   const N = { frames: 0, boot: null, seen: null };
   window.__notice = N;
@@ -23,7 +24,7 @@
           veil: corner === c, // the veil of the notice covers the page to its corner
           inView: r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight + 0.5 && r.right <= innerWidth + 0.5,
           edge: Math.round(Math.min(r.top, r.left, innerHeight - r.bottom, innerWidth - r.right)), // the nearest edge of the screen
-          words: [...c.querySelectorAll('p,button')].map((e) => e.textContent.trim().length),
+          words: [...c.querySelectorAll('h2,p,button')].map((e) => e.textContent.trim().length), // of both screens
           focus: document.activeElement ? document.activeElement.tagName.toLowerCase() : '',
           rect: [r.left, r.top, r.width, r.height].map(Math.round),
         };
@@ -36,6 +37,36 @@
   window.__state = () => {
     const c = document.getElementById('consent'), on = document.querySelector('.copy.on');
     return { open: !!(c && c.open), y: Math.round(scrollY), on: on ? on.dataset.st || '' : '' };
+  };
+  // The screen of the notice that is up: where its parts stand, what its buttons and switches say, where the focus is.
+  window.__screen = () => {
+    const c = document.getElementById('consent'), box = c.getBoundingClientRect(), cs = getComputedStyle(c), left = box.left + parseFloat(cs.paddingLeft), right = box.right - parseFloat(cs.paddingRight);
+    const shown = (e) => e.getClientRects().length > 0, said = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : '');
+    const at = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
+    const parts = [...c.querySelectorAll('h2, p, button, b, small')].filter(shown), title = [...c.querySelectorAll('h2')].find(shown);
+    return {
+      screen: c.dataset.screen || '',
+      inner: c.scrollWidth, card: c.clientWidth,
+      // nothing makes the card wider inside than it is, and every part stays between its paddings
+      out: parts.filter((e) => { const b = e.getBoundingClientRect(); return b.right > right + 0.5 || b.left < left - 0.5; }).map((e) => e.id || e.tagName.toLowerCase()),
+      empty: parts.filter((e) => !said(e)).map((e) => e.id || e.tagName.toLowerCase()),
+      words: parts.filter((e) => /^(H2|P|BUTTON)$/.test(e.tagName)).map(said).join(' | '),
+      title: title ? { id: title.id, text: said(title) } : null,
+      named: c.getAttribute('aria-labelledby') || '',
+      buttons: [...c.querySelectorAll('.consent-a button')].filter(shown).map((e) => ({ id: e.id, text: said(e), marked: e.classList.contains('ok'), ...at(e) })),
+      switches: [...c.querySelectorAll('.consent-t > *')].filter(shown).map((e) => ({ id: e.id, tag: e.tagName.toLowerCase(), role: e.getAttribute('role') || '', on: e.getAttribute('aria-checked'), locked: e.getAttribute('aria-disabled') === 'true', name: said(e.querySelector('b')), ...at(e) })),
+      focus: document.activeElement ? document.activeElement.id || document.activeElement.tagName.toLowerCase() : '',
+    };
+  };
+  // Whether a button of the notice can be brought on screen by the scroll of the card alone.
+  window.__reach = (id) => {
+    const c = document.getElementById('consent'), e = document.getElementById(id);
+    if (!e || !e.getClientRects().length) return false;
+    const was = c.scrollTop;
+    c.scrollTop = c.scrollHeight;
+    const b = e.getBoundingClientRect(), k = c.getBoundingClientRect(), ok = b.top >= k.top - 0.5 && b.bottom <= k.bottom + 0.5 && b.top >= -0.5 && b.bottom <= innerHeight + 0.5;
+    c.scrollTop = was;
+    return ok;
   };
   // every word on consent that the page has said, in order, and how often it has started the statistics
   window.__signals = () => {

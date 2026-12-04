@@ -116,7 +116,7 @@
   window.__card = (c) => {
     const box = c.getBoundingClientRect(), cs = getComputedStyle(c), left = box.left + parseFloat(cs.paddingLeft), right = box.right - parseFloat(cs.paddingRight), flags = [];
     if (c.scrollWidth > c.clientWidth) flags.push(`it is ${c.scrollWidth}px wide inside a card of ${c.clientWidth}px`);
-    for (const e of c.querySelectorAll('p, span, button')) {
+    for (const e of c.querySelectorAll('h2, p, span, b, small, button')) {
       const b = e.getBoundingClientRect();
       if (b.width && (b.right > right + 0.5 || b.left < left - 0.5)) flags.push(`out of the card: ${e.id || e.className || e.tagName.toLowerCase()} (${Math.round(b.left)} – ${Math.round(b.right)}; the card holds ${Math.round(left)} – ${Math.round(right)})`);
     }
@@ -126,10 +126,16 @@
   window.__collect = async (part) => {
     still(); await settle();
     const out = [], sheet = Q('#sheet'), lab = '.copy[data-id="lab"]';
-    // The cookie notice is a modal on every visit. Its lines are read first; then it is answered with the button that allows nothing more,
-    // so that the page behind it can be read.
+    // The cookie notice is a modal on every visit. The lines of its two screens are read first; then it is answered with its switches as
+    // they stand, which allows nothing more, so that the page behind it can be read.
     const ask = Q('#consent');
-    if (ask && ask.open) { const r = window.__audit(ask, 'notice'); r.flags.push(...window.__card(ask)); out.push(r); Q('#consentNo').click(); await S(60); await settle(); }
+    if (ask && ask.open) {
+      const card = (name) => { const r = window.__audit(ask, name); r.flags.push(...window.__card(ask)); out.push(r); };
+      card('notice');
+      Q('#consentManage').click(); await S(60); await settle();
+      card('notice, its settings');
+      Q('#consentPick').click(); await S(60); await settle();
+    }
     const dot = (k) => Q(`${lab} .dots button[data-lab="${k}"][aria-pressed]`), nLab = QA(`${lab} .dots button[aria-pressed]`).length;
     const open = async (sel, name, all) => {
       const b = Q(sel); if (!b) { out.push({ name, flags: ['missing ' + sel] }); return; }

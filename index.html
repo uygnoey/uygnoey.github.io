@@ -417,7 +417,7 @@
 <meta name="color-scheme" content="dark light">
 <!-- Google tag (gtag.js): production hosts only, so local previews stay out of the stats.
      Visit statistics are on from the start. The advertising signals start as denied on every visit:
-     only the OK of the cookie notice allows them, and they go back to denied with its other button. -->
+     an answer of the cookie notice says them again, as allowed or as denied. -->
 <script>
 (function () {
   var host = location.hostname;
@@ -765,16 +765,32 @@ dialog[data-leaving]::backdrop{opacity:0}
 
 /* consent */
 /* A modal in the middle of the screen, there at once on every visit. Its veil has no blur: it is up while the page starts. */
-.consent{position:fixed;inset:0;margin:auto;width:min(400px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;gap:12px;padding:18px;border:0;border-radius:18px;background:#f6f1e6;color:#0b2a24;box-shadow:0 18px 50px rgba(3,18,14,.34)}
-.consent[open]{display:grid}
-.consent>*{min-width:0}
+/* It has two screens. Wide, its buttons and its switches stand side by side; narrow, one under the other. */
+.consent{position:fixed;inset:0;margin:auto;width:min(520px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;padding:20px;border:0;border-radius:18px;background:#f6f1e6;color:#0b2a24;box-shadow:0 18px 50px rgba(3,18,14,.34)}
+.consent-s{display:grid;gap:12px}
+.consent-s[hidden]{display:none}
+.consent-s>*{min-width:0}
 .consent::backdrop{background:rgba(4,22,18,.6);backdrop-filter:none;-webkit-backdrop-filter:none;transition:none}
+.consent-k{font:800 19px/1.25 var(--f-sans);letter-spacing:-.03em}
 .consent-k:focus{outline:none}
 .consent p{font:450 13.5px/1.6 var(--f-sans)}
-.consent-k{font:500 10.5px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(11,42,36,.56)}
-.consent-a{display:flex;gap:8px;justify-content:flex-end}
-.consent-a button{height:44px;padding:0 18px;border:1px solid rgba(11,42,36,.26);border-radius:999px;background:none;font:600 12.5px/1 var(--f-sans);cursor:pointer;color:#0b2a24}
+.consent-a,.consent-t{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.consent-a{margin-top:4px}
+.consent-a button{height:44px;padding:0 14px;border:1px solid rgba(11,42,36,.26);border-radius:999px;background:none;font:600 13px/1 var(--f-sans);cursor:pointer;color:#0b2a24;transition:background .25s,color .25s,border-color .25s}
 .consent-a .ok{background:#0b2a24;border-color:#0b2a24;color:#f6f1e6}
+/* a switch: the whole row is the button */
+.sw{display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 0;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.sw-t{flex:none;position:relative;width:44px;height:26px;border:1px solid rgba(11,42,36,.56);border-radius:999px;transition:background .2s,border-color .2s}
+.sw-t::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:rgba(11,42,36,.62);transition:transform .2s,background .2s}
+.sw[aria-checked="true"] .sw-t{background:#0b2a24;border-color:#0b2a24}
+.sw[aria-checked="true"] .sw-t::after{transform:translateX(18px);background:#f6f1e6}
+.sw[aria-disabled="true"]{cursor:default}
+.sw[aria-disabled="true"] .sw-t{opacity:.5}
+.sw-l{display:grid;gap:3px;min-width:0}
+.sw-l b{font:600 13.5px/1.25 var(--f-sans)}
+.sw-l small{font:450 12px/1.35 var(--f-sans);color:rgba(11,42,36,.7)}
+@media (hover:hover){.consent-a button:not(.ok):hover{background:#0b2a24;border-color:#0b2a24;color:#f6f1e6}}
+@media (max-width:479px){.consent{padding:18px}.consent-a,.consent-t{grid-template-columns:minmax(0,1fr)}}
 
 @media (max-width:1100px){.stk{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* phones and narrow windows: the sculpture takes the top, the words the bottom */
@@ -1125,7 +1141,7 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <div class="flash" id="hint" role="status" hidden></div>
 <dialog class="sheet" id="sheet" closedby="any" aria-labelledby="sheetTitle"><div class="sheet-bar"><span id="sheetK" tabindex="-1" autofocus></span><button class="x" type="button" data-close>×</button></div><div class="sheet-in" id="sheetIn"></div></dialog>
 <dialog class="index" id="index" closedby="any" aria-labelledby="indexTitle"><h1 class="sr-only" id="indexTitle" tabindex="-1" autofocus>Index</h1><button class="x" type="button" data-close>×</button><ol id="indexList"></ol></dialog>
-<dialog class="consent" id="consent" closedby="none" aria-labelledby="consentK" aria-describedby="consentMsg"><span class="consent-k" id="consentK" tabindex="-1" autofocus>Cookies</span><p id="consentMsg"></p><div class="consent-a"><button type="button" id="consentNo"></button><button type="button" class="ok" id="consentOk"></button></div></dialog>
+<dialog class="consent" id="consent" closedby="none" data-screen="first" aria-labelledby="consentK" aria-describedby="consentMsg consentMore"><div class="consent-s" data-on="first"><h2 class="consent-k" id="consentK" tabindex="-1" autofocus></h2><p id="consentMsg"></p><p id="consentMore"></p><div class="consent-a"><button type="button" class="ok" id="consentAll" data-answer="all"></button><button type="button" id="consentManage"></button></div></div><div class="consent-s" data-on="set" hidden><h2 class="consent-k" id="consentK2" tabindex="-1"></h2><p id="consentMore2"></p><div class="consent-t"><button type="button" class="sw" role="switch" aria-checked="true" aria-disabled="true" id="consentNeed"><i class="sw-t" aria-hidden="true"></i><span class="sw-l"><b></b><small></small></span></button><button type="button" class="sw" role="switch" aria-checked="false" id="consentAds"><i class="sw-t" aria-hidden="true"></i><span class="sw-l"><b></b><small></small></span></button></div><div class="consent-a"><button type="button" id="consentAll2" data-answer="all"></button><button type="button" id="consentPick" data-answer="picked"></button></div></div></dialog>
 <script type="module">
 /* yeongyu.me — the page. The words are here; the beads are in assets/world.js. */
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1187,7 +1203,7 @@ const STR = {
     'lab.intro': 'GitHub에서 직접 만들고 기여한 것들.',
     'arc.all': '전체', 'arc.contrib': '참여 · 기여도', 'arc.tasks': '주요 업무', 'arc.results': '성과', 'arc.tech': '사용 기술', 'arc.tools': '사용 도구',
     'stack.r': '기술 스택',
-    'contact.r': '연락처', 'contact.copy': '메일 주소 복사', 'contact.copied': '복사했습니다 ✓', 'contact.notion': 'Notion 경력기술서', 'cookie.msg': '방문 통계는 필수예요.<br><span class="nw">광고 쿠키는 거절할 수 있고,</span> <span class="nw">확인을 누를 때만 써요.</span>', 'cookie.ok': '확인', 'cookie.no': '필수 외 거절', 'cookie.settings': '쿠키 설정',
+    'contact.r': '연락처', 'contact.copy': '메일 주소 복사', 'contact.copied': '복사했습니다 ✓', 'contact.notion': 'Notion 경력기술서', 'cookie.title': '쿠키 설정', 'cookie.msg': '이 사이트는 방문 통계를 내려고 쿠키를 써요. 필수라서 여기서는 끌 수 없어요. 브라우저 설정에서는 끌 수 있어요.', 'cookie.more': '동의하면 광고 쿠키도 허용해요. 이 사이트에는 광고가 없어요. 연락처의 ‘쿠키 설정’에서 언제든 바꾸거나 거둘 수 있어요.', 'cookie.all': '모두 허용', 'cookie.manage': '설정 관리', 'cookie.pick': '선택 허용', 'cookie.need': '필수', 'cookie.need.d': '방문 통계, 늘 켜짐', 'cookie.ads': '광고', 'cookie.ads.d': '광고 쿠키', 'cookie.settings': '쿠키 설정',
     'ld.profile': 'profile ....... 양연규 · Full-Stack Engineer',
     'pet.pill1': '세션 <b class="g">42%</b> · 주간 <b class="g">17%</b> · Fable <b class="g">12%</b>',
     'pet.pill2': '리셋 세션 3시간 42분 후 · 주간 2일 3시간 후',
@@ -1229,7 +1245,7 @@ const STR = {
     'lab.intro': 'Things I built and contributed on GitHub.',
     'arc.all': 'All', 'arc.contrib': 'Role · Contribution', 'arc.tasks': 'Key work', 'arc.results': 'Results', 'arc.tech': 'Tech', 'arc.tools': 'Tools',
     'stack.r': 'Tech stack',
-    'contact.r': 'Contact', 'contact.copy': 'Copy email', 'contact.copied': 'Copied ✓', 'contact.notion': 'Notion career doc', 'cookie.msg': 'Visit statistics are\u00a0required.<br>You can decline advertising\u00a0cookies.<br>They are used only if you press\u00a0OK.', 'cookie.ok': 'OK', 'cookie.no': 'Required only', 'cookie.settings': 'Cookie settings',
+    'contact.r': 'Contact', 'contact.copy': 'Copy email', 'contact.copied': 'Copied ✓', 'contact.notion': 'Notion career doc', 'cookie.title': 'Cookie settings', 'cookie.msg': 'This site uses cookies for visit statistics. They are necessary, so they cannot be turned off here. You can turn them off in your browser settings.', 'cookie.more': 'With your consent, advertising cookies are allowed too. This site shows no ads. You can change or withdraw your choice at any time under “Cookie settings” in Contact.', 'cookie.all': 'Accept all', 'cookie.manage': 'Manage settings', 'cookie.pick': 'Accept selected', 'cookie.need': 'Necessary', 'cookie.need.d': 'Visit statistics, always on', 'cookie.ads': 'Advertising', 'cookie.ads.d': 'Advertising cookies', 'cookie.settings': 'Cookie settings',
     'ld.profile': 'profile ....... Yeongyu Yang · Full-Stack Engineer',
     'pet.pill1': 'Session <b class="g">42%</b> · Weekly <b class="g">17%</b> · Fable <b class="g">12%</b>',
     'pet.pill2': 'reset Session in 3h 42m · Weekly in 2d 3h',
@@ -2051,7 +2067,12 @@ function chrome() {
   idxBtns = $$('#indexList button');
   $('#prev').setAttribute('aria-label', t('x.prev')); $('#next').setAttribute('aria-label', t('x.next'));
   $$('[data-close]').forEach((b) => b.setAttribute('aria-label', t('x.close')));
-  $('#consentMsg').innerHTML = t('cookie.msg'); tidy($('#consentMsg').parentElement); $('#consentOk').textContent = t('cookie.ok'); $('#consentNo').textContent = t('cookie.no');
+  // the cookie notice: its two screens have one title, and the same words on consent
+  $('#consentK').textContent = $('#consentK2').textContent = t('cookie.title');
+  $('#consentMsg').innerHTML = t('cookie.msg'); $('#consentMore').innerHTML = $('#consentMore2').innerHTML = t('cookie.more');
+  $('#consentAll').textContent = $('#consentAll2').textContent = t('cookie.all'); $('#consentManage').textContent = t('cookie.manage'); $('#consentPick').textContent = t('cookie.pick');
+  for (const [id, k] of [['consentNeed', 'need'], ['consentAds', 'ads']]) { $(`#${id} b`).textContent = t(`cookie.${k}`); $(`#${id} small`).textContent = t(`cookie.${k}.d`); }
+  tidy($('#consent'));
 }
 function applyGh(scope = document) {
   if (!GH) return;
@@ -2338,13 +2359,15 @@ async function tiltOn() {
   return true;
 }
 // A press that the browser takes as a press (a tap; not the end of a swipe) asks. It stops with the first answer, yes or no.
+// In the cookie notice only a button that answers asks: the way to its settings, a switch and its veil do not, so that the
+// question of the browser does not come in the middle of the notice.
 function askAtPress(on) {
   if (pressAsk) { removeEventListener('touchend', pressAsk); removeEventListener('click', pressAsk); pressAsk = null; }
   if (!on) return;
   pressAsk = (e) => {
     const el = e.target;
     // One press is two events here: the end of the touch, then the click. While a question is open, the second one does not ask again.
-    if (asking || tiltWant || !world || (navigator.userActivation && !navigator.userActivation.isActive) || (el && el.closest && el.closest('#tiltBtn,a[href]:not([data-go])'))) return;
+    if (asking || tiltWant || !world || (navigator.userActivation && !navigator.userActivation.isActive) || (el && el.closest && (el.closest('#tiltBtn,a[href]:not([data-go])') || (el.closest('#consent') && !el.closest('[data-answer]'))))) return;
     asking = true;
     tiltOn().then((r) => { asking = false; if (r !== false) { tiltBtn.classList.add('used'); askAtPress(false); } });
   };
@@ -2452,30 +2475,51 @@ function setLang(l) {
 // moves the reader to the scene on stage
 function focusScene() { const c = isFlat() || active < 0 ? main : copies[STOPS[active].sec], h = $('h1,h2', c); if (h) { h.tabIndex = -1; h.focus({ preventScroll: !isFlat() }); } }
 // The cookie notice is a modal. It is there on every visit, from the start, over the screen shown while the page starts.
-// Until one of its two buttons is pressed the page behind it cannot be used: Esc and a press outside do not close it.
-// Visit statistics are always on (the head of the page starts them). The advertising signals start as denied on every visit:
-// OK allows them, the other button puts them back to denied. No answer is stored: the next visit asks again.
+// Until it is answered the page behind it cannot be used: Esc and a press outside do not close it.
+// It has two screens. The first says what is used, and has two buttons: allow all, or go to the settings. The second has a switch
+// for each kind of cookie, and two buttons: allow all, or allow what the switches say.
+// Visit statistics are always on (the head of the page starts them): their switch cannot be turned off. The advertising signals
+// start as denied on every visit; an answer says them, as allowed or as denied. No answer is stored: the next visit asks again.
 function setupConsent() {
-  const box = $('#consent');
+  const box = $('#consent'), sw = $('#consentAds');
   let must = true; // no answer yet in this visit
+  let adsOn = false; // what the page last said about advertising
   let y0 = null; // where the page stands while the notice is up
-  const ads = (v) => { if (window.gtag) window.gtag('consent', 'update', { ad_storage: v, ad_user_data: v, ad_personalization: v }); };
+  const ads = (v) => { adsOn = v === 'granted'; if (window.gtag) window.gtag('consent', 'update', { ad_storage: v, ad_user_data: v, ad_personalization: v }); };
+  // the focus goes to the title of the screen, not to a button: one press of Enter does not answer
+  const toTitle = () => { const f = $(`[data-on="${box.dataset.screen}"] .consent-k`, box); if (f && document.activeElement !== f) f.focus({ preventScroll: true }); };
+  // one screen at a time; the switch shows what was last said
+  const show = (screen) => {
+    box.dataset.screen = screen;
+    // the title of the screen that is up is where the browser puts the focus when the notice opens
+    for (const s of $$('[data-on]', box)) { s.hidden = s.dataset.on !== screen; $('.consent-k', s).toggleAttribute('autofocus', !s.hidden); }
+    box.setAttribute('aria-labelledby', screen === 'set' ? 'consentK2' : 'consentK');
+    box.setAttribute('aria-describedby', screen === 'set' ? 'consentMore2' : 'consentMsg consentMore');
+    sw.setAttribute('aria-checked', String(adsOn));
+    box.scrollTop = 0;
+  };
   const open = () => {
     if (box.open) return;
-    // with an answer the notice is a setting like any other: Esc or a press outside closes it and keeps the answer
+    // with an answer the notice is a setting like any other: it opens on its switches, and Esc or a press outside closes it and keeps the answer
     box.setAttribute('closedby', must ? 'none' : 'any');
+    show(must ? 'first' : 'set');
     if (y0 !== null) y0 = scrollY;
     box.showModal();
-    // the focus goes to the label, not to a button: one press of Enter does not answer
-    const f = $('[autofocus]', box); if (f && document.activeElement !== f) f.focus({ preventScroll: true });
+    toTitle();
   };
   const answer = (v) => { must = false; ads(v); box.close(); };
-  $('#consentOk').addEventListener('click', () => answer('granted'));
-  $('#consentNo').addEventListener('click', () => answer('denied'));
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('button') : null;
+    if (!b || !box.contains(b)) return;
+    if (b.id === 'consentManage') { show('set'); toTitle(); }
+    else if (b === sw) sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true'));
+    else if (b.dataset.answer === 'all') answer('granted');
+    else if (b.dataset.answer === 'picked') answer(sw.getAttribute('aria-checked') === 'true' ? 'granted' : 'denied');
+  });
   box.addEventListener('cancel', (e) => { if (must) e.preventDefault(); });
   // a browser that closes it all the same (Esc, when the page has had no press yet) gets it back: there is no answer
   box.addEventListener('close', () => { if (must) open.again(); });
-  open.again = () => { box.showModal(); const f = $('[autofocus]', box); if (f) f.focus({ preventScroll: true }); };
+  open.again = () => { box.showModal(); toTitle(); };
   // The page behind does not move under the notice: not by wheel, not by finger, not by key. Its scrollbar stays, so nothing moves
   // sideways when the notice goes; what moves the page all the same (the scrollbar, a search) is taken back at once.
   // A page that is opened again first goes back to where it was: its place is noted when it has loaded.
@@ -2485,7 +2529,8 @@ function setupConsent() {
   const stay = (e) => { if (e.cancelable && box.scrollHeight <= box.clientHeight + 1) e.preventDefault(); };
   box.addEventListener('wheel', stay, { passive: false });
   box.addEventListener('touchmove', stay, { passive: false });
-  box.addEventListener('keydown', (e) => { if (/^(Arrow|Page|Home$|End$)/.test(e.key) || (e.key === ' ' && e.target.tagName !== 'BUTTON')) e.preventDefault(); });
+  // the keys that scroll move the card when it is taller than the screen, and nothing else
+  box.addEventListener('keydown', (e) => { if (box.scrollHeight > box.clientHeight + 1) return; if (/^(Arrow|Page|Home$|End$)/.test(e.key) || (e.key === ' ' && e.target.tagName !== 'BUTTON')) e.preventDefault(); });
   // closedby="any" closes on a press outside; browsers without it get the same from the pointer, once there is an answer
   if (!('closedBy' in HTMLDialogElement.prototype)) {
     let down = false;
