@@ -1,0 +1,62 @@
+name: Preview
+
+# Every push to the branch of the new site goes to https://yeongyu.me/3d-preview/ at once.
+# The copy made by scripts/build-preview.mjs is committed to main, under 3d-preview/ only.
+# Nothing waits here: the line audit runs beside this and gives its own verdict.
+on:
+  push:
+    branches: [feat/3d-site]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# one at a time, in the order of the pushes; a newer push waits for the one that is being published
+concurrency:
+  group: preview
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the branch
+        uses: actions/checkout@v5
+        with:
+          path: site
+
+      - name: Check out main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          path: main
+
+      - name: Make the copy
+        run: node site/scripts/build-preview.mjs "$RUNNER_TEMP/preview"
+
+      - name: Commit the copy to main, under 3d-preview/ only
+        working-directory: main
+        run: |
+          set -euo pipefail
+          # the commit on main is the same work by the same author as the commit it shows
+          git config user.name "$(git -C ../site log -1 --format=%an)"
+          git config user.email "$(git -C ../site log -1 --format=%ae)"
+          sha=$(git -C ../site rev-parse --short HEAD)
+          subject=$(git -C ../site log -1 --format=%s)
+          # main also takes a commit of its own every three hours: when it has moved, start again from where it is
+          for try in 1 2 3 4 5; do
+            git fetch -q origin main
+            git reset -q --hard FETCH_HEAD
+            mkdir -p 3d-preview/assets
+            cp "$RUNNER_TEMP/preview/index.html" 3d-preview/index.html
+            cp "$RUNNER_TEMP/preview/assets/world.js" 3d-preview/assets/world.js
+            git add 3d-preview
+            if git diff --cached --quiet; then echo "The preview already shows $sha."; exit 0; fi
+            if git diff --cached --name-only | grep -qv '^3d-preview/'; then echo "A file outside 3d-preview/ would change."; exit 1; fi
+            git commit -q -m "Update the preview under /3d-preview to $sha: $subject"
+            if git push -q origin HEAD:main; then echo "The preview shows $sha."; exit 0; fi
+            sleep $((try * 3))
+          done
+          echo "main moved five times in a row: the preview was not updated."
+          exit 1
