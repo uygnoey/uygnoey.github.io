@@ -442,7 +442,7 @@ window.track = function (name, params) { if (window.gtag) window.gtag('event', n
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){const l=document.createElement('link');l.rel='modulepreload';l.href='./assets/world.js?v=889c4ab925';document.head.appendChild(l)}</script>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){const l=document.createElement('link');l.rel='modulepreload';l.href='./assets/world.js?v=9cce0bcddd';document.head.appendChild(l)}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Unbounded:wght@500..800&display=swap">
 <script>
@@ -495,12 +495,12 @@ html.flat .stage{display:none}
 .boot{position:fixed;z-index:100;inset:0;display:grid;place-items:center;align-content:center;gap:34px;background:#0d3b32;color:#f3ecdd;transition:opacity .7s .1s,visibility .7s .1s}
 html.ready .boot{opacity:0;visibility:hidden}
 html:not(.js) .boot,html.flat .boot{display:none}
-.boot-s{position:relative;width:70px;height:70px}
-.boot-s i{position:absolute;border-radius:50%}
-.boot-s i:first-child{inset:12px 14px 4px 2px;background:#f3ecdd;animation:blob 2.6s ease-in-out infinite}
-.boot-s i:last-child{width:20px;height:20px;right:2px;top:2px;background:#ff6a2b;animation:drip 2.6s ease-in-out infinite}
-@keyframes blob{0%,100%{border-radius:50%}33%{border-radius:58% 42% 55% 45%/45% 58% 42% 55%}66%{border-radius:44% 56% 46% 54%/56% 44% 58% 42%}}
-@keyframes drip{0%,100%{transform:none}50%{transform:translate3d(-13px,15px,0) scale(.62)}}
+.boot-s{display:grid;grid-template-columns:repeat(2,26px);gap:5px}
+.boot-s i{height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffaf0,#f3ecdd 42%,#a59f8f);animation:bead 1.5s ease-in-out infinite}
+.boot-s i:nth-child(2){animation-delay:.12s}
+.boot-s i:nth-child(3){animation-delay:.24s}
+.boot-s i:last-child{background:radial-gradient(circle at 35% 30%,#ffc3a3,#ff6a2b 46%,#b8410f);animation-delay:.36s}
+@keyframes bead{0%,55%,100%{transform:none}28%{transform:translate3d(0,-9px,0)}}
 .boot-t{font:500 12px/1 var(--f-mono);letter-spacing:.2em;opacity:.8}
 .boot-t b{font:700 12px/1 var(--f-disp);letter-spacing:.04em;margin-left:6px}
 
@@ -548,7 +548,7 @@ html:not(.js) .boot,html.flat .boot{display:none}
 .step{position:relative;min-height:86vh;min-height:86svh}
 .step:first-child,.step:last-child{min-height:100vh;min-height:100svh}
 .step[data-ch="exp"]{min-height:72vh;min-height:72svh}
-/* a short stay is on the stream like the others; its scene is passed sooner */
+/* a short stay is on the street like the others; its scene is passed sooner */
 .step.brief{min-height:46vh;min-height:46svh}
 .step.brief .h-l{font-size:clamp(27px,3.3vw,52px)}
 .step.s2{min-height:164vh;min-height:164svh}
@@ -577,6 +577,8 @@ html.pick,html.pick body{cursor:pointer}
 .copy::before{content:"";position:absolute;z-index:-1;inset:-12vh -6vw -12vh -10vw;background:radial-gradient(closest-side,var(--bg) 0,var(--bg) 46%,transparent 100%);opacity:.88;pointer-events:none}
 .copy>*{opacity:0;transform:translate3d(0,14px,0);transition:opacity .15s,transform .15s}
 .copy.on>*{opacity:1;transform:none;transition:opacity .5s cubic-bezier(.2,.7,.2,1),transform .65s cubic-bezier(.2,.7,.2,1);transition-delay:calc(.17s + var(--i,0)*.055s)}
+/* the scenes of the career are passed quickly: their words come at once */
+.step[data-ch="exp"] .copy.on>*{transition-delay:calc(.04s + var(--i,0)*.03s)}
 .copy>*:nth-child(2){--i:1}.copy>*:nth-child(3){--i:2}.copy>*:nth-child(4){--i:3}.copy>*:nth-child(5){--i:4}.copy>*:nth-child(6){--i:5}.copy>*:nth-child(7){--i:6}
 .kick{display:flex;align-items:center;gap:10px;font:500 11.5px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
 .kick i{font:600 11px/1 var(--f-disp);font-style:normal;letter-spacing:.02em;color:var(--acc)}
@@ -819,7 +821,7 @@ html.flat .step:first-child{padding-top:120px;border-top:0}
 html.flat .step .copy,html.flat .step[data-lay] .copy{position:static;height:auto;width:auto;max-width:820px;margin:0 auto;padding:0 24px;transform:none;opacity:1;visibility:visible;pointer-events:auto}
 html.flat .copy::before{display:none!important}
 html.flat .copy>*{opacity:1;transform:none}
-html.flat .rail,html.flat .pager,html.flat .prog,html.flat .bar-mid,html.flat .day,html.flat .cue,html.flat .only3d,html.flat .one,html.flat .step[data-ch="lab"] .kick em{display:none}
+html.flat .rail,html.flat .pager,html.flat .prog,html.flat .bar-mid,html.flat .day,html.flat .cue,html.flat .place,html.flat .only3d,html.flat .one,html.flat .step[data-ch="lab"] .kick em{display:none}
 html.flat .onlyflat{display:inline}
 html.flat .copy .filters{display:none}
 html.flat .lablist{display:grid;gap:24px;width:100%}
@@ -1066,7 +1068,7 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 </div></noscript>
 <!-- /seo:text -->
 <div class="stage" aria-hidden="true"><canvas id="stage"></canvas></div>
-<div class="boot" aria-hidden="true"><div class="boot-s"><i></i><i></i></div><p class="boot-t">YEONGYU<b>.ME</b></p></div>
+<div class="boot" aria-hidden="true"><div class="boot-s"><i></i><i></i><i></i><i></i></div><p class="boot-t">YEONGYU<b>.ME</b></p></div>
 <div class="prog" id="prog" aria-hidden="true"></div>
 <header class="bar">
   <a class="mark" href="#main" data-go="0" aria-label="Yeongyu Yang"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="27" cy="37" r="21" fill="currentColor"/><circle cx="50" cy="15" r="10" fill="var(--acc)"/></svg><span>Yeongyu Yang</span></a>
@@ -1086,13 +1088,13 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <dialog class="index" id="index" closedby="any" aria-labelledby="indexTitle"><h1 class="sr-only" id="indexTitle">Index</h1><button class="x" type="button" data-close>×</button><ol id="indexList"></ol></dialog>
 <div class="consent" id="consent" hidden><span class="consent-k">Cookies</span><p id="consentMsg"></p><div class="consent-a"><button type="button" id="consentNo"></button><button type="button" class="ok" id="consentOk"></button></div></div>
 <script type="module">
-/* yeongyu.me — the page. The words are here; the liquid is in assets/world.js. */
+/* yeongyu.me — the page. The words are here; the beads are in assets/world.js. */
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), pad2 = (n) => String(n).padStart(2, '0');
 const ESC = new Map([['&', '&amp;'], ['<', '&lt;'], ['>', '&gt;'], ['"', '&quot;'], ["'", '&#39;']]);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ESC.get(c));
 const track = (n, p) => { try { if (window.track) window.track(n, p); } catch (e) { /* stats never break the page */ } };
-const MAIL = 'mail@yeongyu.me', WORLD_URL = './assets/world.js?v=889c4ab925';
+const MAIL = 'mail@yeongyu.me', WORLD_URL = './assets/world.js?v=9cce0bcddd';
 
 // ?probe= turns parts of the stage off or on, to find what a device does with them: nogl (no stage at all), noshadow, low | mid | high (force a quality tier), tilt (a slow tilt without a sensor)
 const QS = new URLSearchParams(location.search), PROBE = QS.get('probe') || '';
@@ -1577,27 +1579,30 @@ const DATA = {
 // words that only this layout needs
 const X = {
   ko: {
-    'x.name': '양연규', 'x.day1': '개월 · 2016.12부터', 'x.day2': '한 덩어리로 흘러 왔습니다.', 'x.cue': '아래로', 'x.more': '자세히', 'x.close': '닫기', 'x.prev': '이전 장면', 'x.next': '다음 장면', 'x.index': '목차', 'x.tilt': '센서', 'x.tilt.no': '브라우저가 센서 거부를 기억하고 있습니다. 브라우저를 완전히 종료하고 다시 열면 다시 묻습니다.', 'pl.lab': '실험실', 'pl.bank': '거래소', 'pl.air': '방송국', 'pl.shop': '장터', 'pl.desk': '창구', 'x.exp.hint': '물방울 하나가 회사 한 곳입니다. 길이가 다닌 기간입니다. 그 위에 선 것이 그 회사의 공간입니다.',
+    'x.name': '양연규', 'x.day1': '일 · 2016.12부터', 'x.day2': '구슬 하나가 하루입니다.', 'x.cue': '아래로', 'x.more': '자세히', 'x.close': '닫기', 'x.prev': '이전 장면', 'x.next': '다음 장면', 'x.index': '목차', 'x.tilt': '센서', 'x.tilt.no': '브라우저가 센서 거부를 기억하고 있습니다. 브라우저를 완전히 종료하고 다시 열면 다시 묻습니다.', 'pl.lab': '실험실', 'pl.bank': '거래소', 'pl.air': '방송국', 'pl.shop': '장터', 'pl.desk': '창구', 'pl.lot': '예정 부지', 'pl.rise': '짓는 중', 'x.exp.hint': '구슬 하나가 하루입니다. 회사마다 다닌 날만큼의 구슬로 공간을 지었습니다.',
     'ch.intro': '시작', 'ch.about': '소개', 'ch.exp': '경력', 'ch.now': '최근 작업', 'ch.work': '대표 프로젝트', 'ch.lab': '오픈소스', 'ch.arc': '전체 프로젝트', 'ch.stack': '기술 스택', 'ch.contact': '연락처',
     'x.exp.more': '프로젝트 %n개', 'x.exp.one': '프로젝트 1개', 'x.exp.next': '예정', 'x.lead.next': '2027년부터 <em>FDE · AX</em>.', 'x.lead.now': '지금은 <em>FDE · AX</em>.', 'x.exp.from': '%s 합류 예정', 'x.about.next': '2027년 1월부터 BioNexus에서 FDE · AX를 맡습니다.', 'x.about.now': '지금은 BioNexus에서 FDE · AX를 맡고 있습니다.', 'x.flow.k': '데이터 흐름', 'x.zero.h': '불일치 <em>0</em>. 노출 <em>0</em>.',
-    'x.arc.h': '프로젝트 <em>%n</em>개.<br>%a — %b.', 'x.arc.hint': '긴 물방울 하나가 프로젝트 하나입니다. 길이가 기간입니다. 주황색은 PL로 이끈 프로젝트입니다.', 'x.arc.list': '전체 목록', 'x.arc.n': '%n개', 'x.arc.etc': '그 외',
-    'x.stack.h': '기둥 하나가 한 분야입니다. 높이가 도구 수입니다. 주황이 주력입니다.', 'x.stack.flat': 'Java · Spring Boot가 주력입니다.', 'x.tip.now': '이번 달', 'x.tip.live': '지금', 'x.tip.mail': '눌러서 메일 주소 복사', 'x.site': '사이트', 'x.stat.pl': 'PL로 이끈 프로젝트',
+    'x.arc.h': '프로젝트 <em>%n</em>개.<br>%a — %b.', 'x.arc.hint': '막대 하나가 프로젝트 하나입니다. 한 줄이 한 해입니다. 주황색은 PL로 이끈 프로젝트입니다.', 'x.arc.list': '전체 목록', 'x.arc.n': '%n개', 'x.arc.etc': '그 외',
+    'x.stack.h': '기둥 하나가 한 분야입니다. 마디 하나가 도구 하나입니다. 주황이 주력입니다.', 'x.stack.flat': 'Java · Spring Boot가 주력입니다.', 'x.tip.now': '이번 달', 'x.tip.live': '지금', 'x.tip.mail': '눌러서 메일 주소 복사', 'x.site': '사이트', 'x.stat.pl': 'PL로 이끈 프로젝트',
     'x.dom': ['방송', '광고', '이커머스', '금융', '바이오', '임상 데이터'], 'x.lock.k': '외부 서버 접속률', 'x.lock.cap': 'FTP 접속 방식 제거 · 납품 방식 문의 월 10건 → 2건', 'x.loop': '개발 루프', 'x.cmp.a': '원본 데이터',
   },
   en: {
-    'x.name': 'Yeongyu<br>Yang', 'x.day1': 'months since 2016.12', 'x.day2': 'One body, still flowing.', 'x.cue': 'Scroll', 'x.more': 'Details', 'x.close': 'Close', 'x.prev': 'Previous scene', 'x.next': 'Next scene', 'x.index': 'Index', 'x.tilt': 'Sensors', 'x.tilt.no': 'The browser remembers that the sensors were refused. Close the browser completely and open it again: it asks again.', 'pl.lab': 'Lab', 'pl.bank': 'Exchange', 'pl.air': 'Station', 'pl.shop': 'Market', 'pl.desk': 'Front desk', 'x.exp.hint': 'One drop is one employer. Its length is the length of the stay. What stands on it is the place of that employer.',
+    'x.name': 'Yeongyu<br>Yang', 'x.day1': 'days since 2016.12', 'x.day2': 'One bead is one day.', 'x.cue': 'Scroll', 'x.more': 'Details', 'x.close': 'Close', 'x.prev': 'Previous scene', 'x.next': 'Next scene', 'x.index': 'Index', 'x.tilt': 'Sensors', 'x.tilt.no': 'The browser remembers that the sensors were refused. Close the browser completely and open it again: it asks again.', 'pl.lab': 'Lab', 'pl.bank': 'Exchange', 'pl.air': 'Station', 'pl.shop': 'Market', 'pl.desk': 'Front desk', 'pl.lot': 'Reserved lot', 'pl.rise': 'Being built', 'x.exp.hint': 'One bead is one day. Every employer has a place built from the days of the stay.',
     'ch.intro': 'Intro', 'ch.about': 'About', 'ch.exp': 'Career', 'ch.now': 'Recent work', 'ch.work': 'Selected work', 'ch.lab': 'Open source', 'ch.arc': 'All projects', 'ch.stack': 'Stack', 'ch.contact': 'Contact',
     'x.exp.more': '%n projects', 'x.exp.one': '1 project', 'x.exp.next': 'Upcoming', 'x.lead.next': 'From 2027 — <em>FDE · AX</em>.', 'x.lead.now': 'Now — <em>FDE · AX</em>.', 'x.exp.from': 'Joining %s', 'x.about.next': 'From January 2027 I join BioNexus in an FDE · AX role.', 'x.about.now': 'Today I work at BioNexus in an FDE · AX role.', 'x.flow.k': 'Data flow', 'x.zero.h': '<em>Zero</em> mismatches. <em>Zero</em> exposures.',
-    'x.arc.h': '<em>%n</em> projects.<br>%a — %b.', 'x.arc.hint': 'One long drop is one project. Its length is its duration. Orange marks the ones led as PL.', 'x.arc.list': 'Full list', 'x.arc.n': '%n', 'x.arc.etc': 'Other',
-    'x.stack.h': 'One column is one field. Its height is its number of tools. Orange is the core.', 'x.stack.flat': 'Java and Spring Boot are the core.', 'x.tip.now': 'this month', 'x.tip.live': 'Now', 'x.tip.mail': 'Press to copy the address', 'x.site': 'Site', 'x.stat.pl': 'Projects led as PL',
+    'x.arc.h': '<em>%n</em> projects.<br>%a — %b.', 'x.arc.hint': 'One bar is one project. One row is one year. Orange marks the ones led as PL.', 'x.arc.list': 'Full list', 'x.arc.n': '%n', 'x.arc.etc': 'Other',
+    'x.stack.h': 'One column is one field. One segment is one tool. Orange is the core.', 'x.stack.flat': 'Java and Spring Boot are the core.', 'x.tip.now': 'this month', 'x.tip.live': 'Now', 'x.tip.mail': 'Press to copy the address', 'x.site': 'Site', 'x.stat.pl': 'Projects led as PL',
     'x.dom': ['Broadcast', 'Ads', 'Commerce', 'Finance', 'Bio', 'Clinical data'], 'x.lock.k': 'external server access', 'x.lock.cap': 'FTP access removed · delivery-method inquiries 10 → 2 a month', 'x.loop': 'Dev loop', 'x.cmp.a': 'Raw data',
   },
 };
 const t = (k) => { const a = STR[lang] || STR.ko, b = X[lang] || X.ko; return a[k] != null ? a[k] : b[k] != null ? b[k] : STR.ko[k] != null ? STR.ko[k] : X.ko[k] != null ? X.ko[k] : k; };
 const L = (v) => (v && typeof v === 'object' && !Array.isArray(v) && ('ko' in v || 'en' in v) ? (v[lang] != null ? v[lang] : v.ko) : v);
 
-/* ---------- time: the stream is one unit long for every month since the first job began ---------- */
+/* ---------- time: months for the words, days for the beads ---------- */
 const M0 = 2016 * 12 + 11, MNOW = +TODAY.slice(0, 4) * 12 + +TODAY.slice(5, 7) - 1, M = clamp(MNOW - M0 + 1, 110, 360);
+// The stage has one bead for every day since the month the first job began.
+const DAY = 864e5, T0 = Date.UTC(2016, 11, 1), dayOf = (y, m, dd) => Math.floor((Date.UTC(y, m, dd) - T0) / DAY), dayOfIso = (s) => dayOf(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+const N = clamp(dayOfIso(TODAY) + 1, 3200, 9000);
 const ymOf = (i) => { const k = M0 + i; return `${Math.floor(k / 12)}.${pad2((k % 12) + 1)}`; };
 const ym = (s) => { const m = /(\d{4})(?:\.(\d{1,2}))?/.exec(s || ''); return m ? [+m[1], m[2] ? +m[2] : 0] : null; };
 const parts = (period) => String(period || '').split(/\s*[—–]\s*/);
@@ -1619,19 +1624,33 @@ const when = (e) => (e.current ? t('exp.live') : e.next ? `${t('x.exp.next')} ·
 // a role that has no field with it is the name of a position
 const aboutLead = () => t('about.lead').replace('{then}', t(NEXT ? 'x.lead.next' : 'x.lead.now'));
 const jobName = (e) => [L(e.name), L(e.domain) ? '' : L(e.role)].filter(Boolean).join(' · ');
-// Every employer has a scene, and a place of its own kind on the stream of time. The kinds are five, by what the work was for.
-const PLACE = { lab: ['BioNexus', 'Oprimed', 'THERAGEN BIO'], bank: ['KIDB자금중개', 'Illuminarean LLC'], air: ['유앤아이티소프트', '임플릿'], shop: ['에이코닉', 'CJ DBASE&'], desk: ['MBI솔루션', '리치온'] };
+// Every employer has a scene, and a place of its own kind on the street of the career. The kinds are five, by what the work was for.
+const PLACE = { lab: ['BioNexus', 'Oprimed', 'THERAGEN BIO'], bank: ['KIDB자금중개', 'Illuminarean LLC'], air: ['임플릿', 'CJ DBASE&'], shop: ['에이코닉', '유앤아이티소프트'], desk: ['MBI솔루션', '리치온'] };
 const placeOf = (e) => Object.keys(PLACE).find((k) => PLACE[k].includes(koOf(e.name))) || 'desk';
 const EXP = E.map((e, i) => ({ i, sp: span(e.period) })).filter(({ sp }) => sp);
-// A stay of a year or more is long. A shorter one is on the stream like the others, smaller, and its scene is passed sooner.
+// A stay of a year or more is long. A shorter one is on the street like the others, smaller, and its scene is passed sooner.
 const SPANS = (() => {
   const all = EXP.map(({ i, sp }) => ({ id: 'exp-' + i, e: i, lo: sp.lo - M0, hi: (E[i].current ? Math.max(MNOW, sp.lo) : sp.hi) - M0, exact: sp.exact, cat: placeOf(E[i]) }));
   // a period that is known by its year only gives way to the dated stay before it
   for (const s of all) if (!s.exact) { const before = all.filter((p) => p !== s && p.exact && p.lo < s.lo && p.hi >= s.lo && p.hi < s.hi).map((p) => p.hi); if (before.length) s.lo = Math.max(...before) + 1; }
-  // the employer of today has the stream up to the month before the next one begins
+  // the employer of today has the time up to the month before the next one begins
   const nx = all.find((s) => E[s.e].next);
   if (nx) for (const s of all) if (E[s.e].current) s.hi = Math.max(s.lo, Math.min(s.hi, nx.lo - 1));
   return all.map((s) => { const e = E[s.e], ahead = (e.current || e.next) && s.lo > M - 1, a = ahead ? M : clamp(s.lo, 0, M - 1), b = ahead ? M : clamp(s.hi, a, M - 1); return { id: s.id, e: s.e, a, b, cat: s.cat, kind: e.next ? 'next' : e.current ? 'now' : s.exact && b - a + 1 >= 12 ? 'long' : 'short' }; });
+})();
+// The days of every stay, and the days without a job before it, from the oldest employer to the newest. A stay with a day of joining begins on that day.
+// A place is built from two months of days on. Before that the ground is marked out, and the days so far lie in it.
+(() => {
+  const first = (i) => dayOf(2016, 11 + i, 1), last = (i) => dayOf(2016, 12 + i, 0);
+  let end = -1;
+  for (let k = SPANS.length - 1; k >= 0; k--) {
+    const s = SPANS[k], e = E[s.e];
+    let lo = Math.max(first(s.a), end + 1);
+    if (e.from && begun(e)) lo = Math.max(lo, dayOfIso(e.from));
+    const hi = e.next ? -1 : Math.min(last(s.b), N - 1);
+    s.days = Math.max(0, hi - lo + 1); s.gap = s.days ? lo - end - 1 : 0; s.lot = s.days < 60;
+    if (s.days) end = hi;
+  }
 })();
 // which employer a company key of the project list belongs to
 const COKEYS = Object.keys(DATA.companies);
@@ -1644,7 +1663,7 @@ const EXPCO = E.map((e, i) => {
 const SCENECO = new Set(EXP.map(({ i }) => EXPCO[i]).filter(Boolean));
 const PILL = COKEYS.filter((k) => SCENECO.has(k) || PJ.filter((p) => p.co === k).length > 1);
 const inCo = (p, co) => co === 'all' || (co === 'etc' ? !PILL.includes(p.co) : p.co === co);
-const ARC = PJ.map((p) => { const sp = span(p.period) || { lo: M0, hi: M0 }, a = clamp(sp.lo - M0, 0, M - 1), b = clamp(sp.hi - M0, a, M - 1); return { m0: a, len: b - a + 1, pl: !!p.pl }; });
+const ARC = PJ.map((p) => { const sp = span(p.period) || { lo: M0, hi: M0 }, a = clamp(sp.lo - M0, 0, M - 1), b = clamp(sp.hi - M0, a, M - 1); return { m0: a, len: b - a + 1, pl: !!p.pl, cells: Array.from({ length: b - a + 1 }, (_, j) => [Math.floor((M0 + a + j) / 12) - 2016, (M0 + a + j) % 12]) }; });
 const Y0 = 2016, Y1 = Math.floor((M0 + Math.max(...ARC.map((p) => p.m0 + p.len - 1))) / 12);
 // a project of an employer without a scene is dated by its year
 const quiet = (company) => { const i = E.findIndex((e) => koOf(e.name) === koOf(company) || (koOf(e.alt) && koOf(e.alt) === koOf(company))); return i >= 0 && !EXP.some((x) => x.i === i); };
@@ -1699,7 +1718,7 @@ const filterBtns = (cur, attr) => [['all', t('arc.all')], ...PILL.map((k) => [k,
 const COPY = {
   hero: () => `<p class="kick"><span class="dot" aria-hidden="true"></span><span>${esc(t('hero.now'))}</span><em>${esc(jobName(JOB))}</em></p>${NEXT ? `<p class="kick then"><span>${esc(t('x.exp.from').replace('%s', fromYm(NEXT)))}</span><em>${esc(jobName(NEXT))}</em></p>` : ''}
     <h1 class="h-xl">${t('x.name')}</h1><p class="role">Full-Stack Engineer</p><p class="lede">${t('hero.quote')}</p>
-    <div class="day"><b class="day-n">${M}</b><p class="day-c"><b>${esc(t('x.day1'))}</b><br>${esc(t('x.day2'))}</p></div><p class="cue" aria-hidden="true"><i></i>${esc(t('x.cue'))}</p>`,
+    <div class="day"><b class="day-n">${N.toLocaleString('en-US')}</b><p class="day-c"><b>${esc(t('x.day1'))}</b><br>${esc(t('x.day2'))}</p></div><p class="cue" aria-hidden="true"><i></i>${esc(t('x.cue'))}</p>`,
   about: () => `${kick('02', t('about.r'))}<h2 class="h-m">${aboutLead()}</h2>
     <dl class="facts"><div><dt>Education</dt><dd>${esc(t('fact.edu.v'))}<span>${esc(t('fact.edu.d'))}</span></dd></div><div><dt>Language Study</dt><dd>${esc(t('fact.lang.v'))}<span>2015.05 — 2016.11</span></dd></div><div><dt>Career</dt><dd>2016.12 — Now<span>${esc(t('fact.career.d'))}</span></dd></div></dl>
     <ul class="nums"><li><b>${PJ.length}</b><span>Projects</span></li><li><b>${PJ.filter((p) => p.pl).length}</b><span>Project Lead</span></li><li><b>10<small>×</small></b><span>Throughput</span></li></ul>
@@ -1707,7 +1726,7 @@ const COPY = {
   exp: (i) => {
     const e = E[i], name = L(e.name), alt = L(e.alt), projs = (L(e.projects) || []), co = EXPCO[i], cnt = co ? PJ.filter((p) => p.co === co).length : 0, pos = EXP.findIndex((x) => x.i === i), sp = SPANS[pos], brief = sp.kind === 'short';
     return `${kick('03', t('ch.exp'), `${pad2(pos + 1)} / ${pad2(EXP.length)}`)}<h2 class="h-l">${esc(name)}${alt && alt !== name ? `<small>${esc(alt)}</small>` : ''}</h2>
-      <p class="meta"><span class="place">${esc(t('pl.' + sp.cat))}</span>${e.current ? `<span class="live">${esc(t('exp.live'))}</span>` : e.next ? `<span class="live soon">${esc(t('x.exp.next'))}</span><span>${esc(fromYm(e))} —</span>` : `<span>${esc(e.period)}</span>`}${[L(e.domain), L(e.role)].filter(Boolean).map((x, k) => `<span>${k || !e.current ? '· ' : ''}${esc(x)}</span>`).join('')}</p>
+      <p class="meta"><span class="place">${esc(t(sp.lot ? (e.next ? 'pl.lot' : 'pl.rise') : 'pl.' + sp.cat))}</span>${e.current ? `<span class="live">${esc(t('exp.live'))}</span>` : e.next ? `<span class="live soon">${esc(t('x.exp.next'))}</span><span>${esc(fromYm(e))} —</span>` : `<span>${esc(e.period)}</span>`}${[L(e.domain), L(e.role)].filter(Boolean).map((x, k) => `<span>${k || !e.current ? '· ' : ''}${esc(x)}</span>`).join('')}</p>
       <div class="side">${L(e.summary) ? `<p class="lede">${esc(L(e.summary))}</p>` : ''}${projs.length && !brief ? chips(projs) : ''}${cnt ? moreBtn(cnt === 1 ? t('x.exp.one') : t('x.exp.more').replace('%n', cnt), `data-open="arc" data-co="${co}"`, name) : ''}${pos === 0 ? `<p class="hint only3d">${esc(t('x.exp.hint'))}</p>` : ''}</div>`;
   },
   now: () => `${kick('04', t('now.r'))}<h2 class="h-m">${t('now.lead')}</h2><p class="lede">${esc(t('now.sub'))}</p>${moreBtn(t('x.exp.more').replace('%n', NOW.projects.length), 'data-open="now"', t('ch.now'))}`,
@@ -1882,8 +1901,9 @@ function labels() {
   // a long name of a repository is broken at the hyphen nearest its middle
   const two = (v) => { const s = String(v); if (s.length < 15) return s; let cut = -1; for (let i = 1; i < s.length - 1; i++) if (s[i] === '-' && (cut < 0 || Math.abs(i - s.length / 2) < Math.abs(cut - s.length / 2))) cut = i; return cut < 0 ? s : s.slice(0, cut + 1) + '\n' + s.slice(cut + 1); };
   t('x.dom').forEach((d, k) => { m['strata.' + k] = { t: d }; });
-  SPANS.forEach((s, k) => { const e = E[s.e]; m['sky.' + k] = { t: short(L(e.name)), s: when(e) }; });
-  for (let y = 0; y < 40; y++) { m['yr.' + y] = { t: String(2017 + y), num: true }; m['arc.' + y] = { t: String(2016 + y), num: true }; }
+  // over a place: the employer. On the ground before it: when the stay began, as its period says it.
+  SPANS.forEach((s, k) => { const e = E[s.e]; m['sky.' + k] = { t: short(L(e.name)), s: when(e) }; m['yr.' + k] = { t: e.next ? fromYm(e) : parts(e.period)[0], num: true }; });
+  for (let y = 0; y < 40; y++) m['arc.' + y] = { t: String(Y0 + y), num: true };
   NOW.stages.forEach((s, k) => { m['pipe.' + k] = { t: L(s.name), s: s.k }; });
   NOW.perf.rows.forEach((r, j) => { m['perfA.' + j] = { t: sec(r[1]), num: true }; m['perfB.' + j] = { t: sec(r[2]), num: true }; });
   NOW.ai.loop.forEach((s, k) => { m['loop.' + k] = { t: L(s) }; });
@@ -1921,7 +1941,7 @@ function frameStage() {
     world.frame(st.id, box);
   });
 }
-// the columns of liquid of a scene with columns of text stand under their columns
+// the columns of beads of a scene with columns of text stand under their columns
 function alignCols() {
   if (!world) return;
   frameStage();
@@ -1938,8 +1958,8 @@ function applySel() {
   world.select('archive', arcCo === 'all' ? null : new Set(PJ.map((p, k) => (inCo(p, arcCo) ? k : -1)).filter((k) => k >= 0)));
 }
 const tipOf = (key, g) => {
-  if (key === 'mono') return g === 1 ? `${ymOf(M - 1)} · ${t('x.tip.now')}` : `${ymOf(0)} — ${ymOf(M - 1)}`;
-  if (key === 'shelf') { const s = SPANS[g], e = s && E[s.e]; return e ? `${short(L(e.name))} · ${when(e)}` : ''; }
+  if (key === 'block') return `${ymOf(0)} — ${TODAY.slice(0, 7).replace('-', '.')}`;
+  if (key === 'street') { const s = SPANS[g], e = s && E[s.e]; return e ? `${short(L(e.name))} · ${when(e)}` : ''; }
   if (key === 'lab' && DATA.lab[g]) return `${DATA.lab[g].title} · ${DATA.lab[g].kind}`;
   if (key === 'archive' && PJ[g]) return `${L(PJ[g].title)} · ${PJ[g].period}`;
   if (key === 'stack' && STK[g]) return STK[g];
@@ -1947,7 +1967,7 @@ const tipOf = (key, g) => {
   if (key === 'at') return t('x.tip.mail');
   return '';
 };
-const canAct = (key, g) => key === 'mono' || key === 'lab' || key === 'archive' || key === 'at' || (key === 'shelf' && !!SPANS[g]);
+const canAct = (key, g) => key === 'block' || key === 'lab' || key === 'archive' || key === 'at' || (key === 'street' && !!SPANS[g]);
 let tipOn = false, perfRow = -1;
 function hideTip() { tipOn = false; tip.classList.remove('on'); root.classList.remove('pick'); }
 function onHover(key, g) {
@@ -1961,8 +1981,8 @@ function onHover(key, g) {
 }
 function act(h) {
   if (!h || !world) return;
-  if (h.key === 'mono') world.burst();
-  else if (h.key === 'shelf') { const s = SPANS[h.grp]; if (s) goTo(stopOf(s.id)); }
+  if (h.key === 'block') world.burst();
+  else if (h.key === 'street') { const s = SPANS[h.grp]; if (s) goTo(stopOf(s.id)); }
   else if (h.key === 'lab') setLab(h.grp);
   else if (h.key === 'archive') { track('archive_open', { project: String(L(PJ[h.grp].title)) }); openSheet('arc', { co: inCo(PJ[h.grp], arcCo) ? arcCo : 'all', i: h.grp }); }
   else if (h.key === 'at') copyMail();
@@ -1986,8 +2006,8 @@ async function stage() {
   try {
     const { createWorld } = await within(import(WORLD_URL), 10000);
     $('#stage').addEventListener('webglcontextlost', (e) => { e.preventDefault(); console.warn('stage off: context lost'); stageOff(); });
-    world = await createWorld({ canvas: $('#stage'), tier: tierOf(), mobile: mobileQ.matches, probe: PROBE, mat: QS.get('mat') || '', per: stkPer(), onHover, onTheme, stops: STOPS.map((s) => ({ id: s.id, lay: s.lay })),
-      data: { m: M, spans: SPANS.map((s) => ({ id: s.id, a: s.a, b: s.b, cat: s.cat, kind: s.kind })), perf: NOW.perf.rows.map((r) => [r[1], r[2]]), loop: NOW.ai.loop.length, lab: DATA.lab.length, arc: ARC, stack: STKG } });
+    world = await createWorld({ canvas: $('#stage'), tier: tierOf(), mobile: mobileQ.matches, probe: PROBE, per: stkPer(), onHover, onTheme, stops: STOPS.map((s) => ({ id: s.id, lay: s.lay })),
+      data: { n: N, years: Y1 - Y0 + 1, spans: SPANS.map((s) => ({ id: s.id, days: s.days, gap: s.gap, cat: s.cat, kind: s.kind, lot: s.lot })), perf: NOW.perf.rows.map((r) => [r[1], r[2]]), loop: NOW.ai.loop.length, lab: DATA.lab.length, arc: ARC, stack: STKG } });
     await drawLabels();
     applySel(); measure(); alignCols();
     const k = Math.round(progress());
@@ -1996,11 +2016,11 @@ async function stage() {
     root.classList.add('stage-on', 'ready');
     document.fonts.ready.then(() => { drawLabels(); alignCols(); });
     setupTilt();
-    window.__stage = { world, goTo, stops: STOPS, m: M };
+    window.__stage = { world, goTo, stops: STOPS, m: M, n: N, spans: SPANS };
   } catch (e) { console.warn('stage off:', e && e.message); stageOff(); }
 }
 
-/* ---------- the device as a handle: tilt it and the liquid leans; shake it or turn it and the liquid is thrown ---------- */
+/* ---------- the device as a handle: tilt it and the beads lean; shake it or turn it and the beads are thrown ---------- */
 let tiltWant = false, tiltLive = false, restB = null, restG = null, pressAsk = null, asking = false, hintT = 0;
 const paintTilt = () => tiltBtn.setAttribute('aria-pressed', String(tiltWant && tiltLive));
 const turned = () => (screen.orientation && screen.orientation.angle) || 0;
@@ -2018,7 +2038,7 @@ function onTilt(e) {
   world.tilt(clamp((lr - restG) / 22, -1, 1), clamp((fb - restB) / 22, -1, 1), true);
 }
 // The accelerometer and the gyroscope. A device that gives its acceleration only with gravity in it has a slow average taken out.
-// Devices do not agree on the sign of these readings. A shake goes both ways, so the liquid moves the same with either sign.
+// Devices do not agree on the sign of these readings. A shake goes both ways, so the beads move the same with either sign.
 const grav = [0, 0, 0];
 function onMotion(e) {
   if (!world) return;
@@ -2147,7 +2167,7 @@ function setup() {
   let rz = 0;
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (world) { if (world.relayout(mobileQ.matches, stkPer())) { drawLabels(); applySel(); } else world.resize(); } measure(); alignCols(); sync(); }, 120); });
   addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; }, { passive: true });
-  // The pointer always turns the view a little, also over the words. It picks a part of the liquid only where nothing of the page is under it.
+  // The pointer always turns the view a little, also over the words. It picks a part of the stage only where nothing of the page is under it.
   addEventListener('pointermove', (e) => {
     if (!world || e.pointerType === 'touch') return;
     const [x, y] = ndc(e), free = !document.querySelector('dialog[open]');
