@@ -549,6 +549,12 @@ html:not(.js) .boot,html.flat .boot{display:none}
 .step.brief{min-height:46vh;min-height:46svh}
 .step.brief .h-l{font-size:clamp(27px,3.3vw,52px)}
 .step.s2{min-height:164vh;min-height:164svh}
+.snap{position:absolute;left:0;width:1px;height:2px;margin-top:-1px;pointer-events:none}
+/* Under a finger the page moves one scene at a time: a flick stops at the next scene and does not run past it. */
+@media (pointer:coarse){
+  html.stage-on{scroll-snap-type:y mandatory}
+  html.stage-on .snap{scroll-snap-align:center;scroll-snap-stop:always}
+}
 .copy{position:fixed;z-index:2;left:var(--gx);top:0;bottom:0;height:fit-content;margin-block:auto;width:min(41vw,640px);display:flex;flex-direction:column;align-items:flex-start;gap:18px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s linear,visibility 0s .15s}
 .copy.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s .17s linear,visibility 0s .17s}
 .step[data-lay="L"] .copy{left:auto;right:calc(var(--gx) + 40px)}
@@ -1755,12 +1761,14 @@ const SHEET = {
 
 /* ---------- elements ---------- */
 const main = $('#main'), sheet = $('#sheet'), sheetIn = $('#sheetIn'), indexDlg = $('#index'), tip = $('#tip'), prog = $('#prog'), themeMeta = $('meta[name="theme-color"]'), tiltBtn = $('#tiltBtn');
-let secEls = [], copies = [], railBtns = [], idxBtns = [], anchors = [], vh = innerHeight, active = -1, chap = -1, world = null, GH = null, tick = false;
+let secEls = [], copies = [], snapEls = [], railBtns = [], idxBtns = [], anchors = [], vh = innerHeight, active = -1, chap = -1, world = null, GH = null, tick = false;
 const isFlat = () => root.classList.contains('flat');
 
+// One mark in a section for each of its stops. The page measures the stops there, and under a finger the browser stops the page at the same marks.
+const marks = (s) => { const n = (s.stops || [0]).length; return Array.from({ length: n }, (_, k) => `<i class="snap" style="top:${n === 1 ? 50 : +(27 + (46 * k) / (n - 1)).toFixed(2)}%"></i>`).join(''); };
 function render() {
-  main.innerHTML = SECTIONS.map((s) => `<section class="step${s.stops ? ' s2' : ''}${s.cls ? ' ' + s.cls : ''}" id="s-${s.id}" data-ch="${s.ch}" data-lay="${s.lay}"><div class="copy" data-id="${s.id}">${copyOf(s.id)}</div></section>`).join('');
-  secEls = $$('.step', main); copies = secEls.map((s) => s.firstElementChild);
+  main.innerHTML = SECTIONS.map((s) => `<section class="step${s.stops ? ' s2' : ''}${s.cls ? ' ' + s.cls : ''}" id="s-${s.id}" data-ch="${s.ch}" data-lay="${s.lay}"><div class="copy" data-id="${s.id}">${copyOf(s.id)}</div>${marks(s)}</section>`).join('');
+  secEls = $$('.step', main); copies = secEls.map((s) => s.firstElementChild); snapEls = $$('.snap', main);
   // only the scene on stage can be read and reached; without the stage every scene is on the page
   copies.forEach((c) => { c.inert = !isFlat(); });
   applyGh();
@@ -1798,8 +1806,8 @@ async function loadGh() { try { const r = await fetch('data/github.json', { cach
 
 /* ---------- scroll: the document says which stop is nearest; the stage goes there in its own time ---------- */
 function measure() {
-  vh = innerHeight; anchors = [];
-  secEls.forEach((el, si) => { const r = el.getBoundingClientRect(), top = r.top + scrollY, n = (SECTIONS[si].stops || [0]).length; for (let k = 0; k < n; k++) anchors.push(top + r.height * (n === 1 ? 0.5 : 0.27 + (0.46 * k) / (n - 1))); });
+  vh = innerHeight;
+  anchors = snapEls.map((el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2 + scrollY; });
   anchors[0] = Math.max(anchors[0], vh / 2);
   const last = anchors.length - 1;
   anchors[last] = Math.min(anchors[last], Math.max(anchors[last - 1] + 1, root.scrollHeight - vh / 2));
@@ -1967,7 +1975,7 @@ function flat() {
   hideTip();
 }
 // the stage is lost (no WebGL, a failed download, a lost context): the page goes on as an ordinary page
-function stageOff() { const w = world; world = null; if (w) { try { w.dispose(); } catch (e) { /* already gone */ } } tiltOff(); tiltBtn.hidden = true; flat(); }
+function stageOff() { const w = world; world = null; if (w) { try { w.dispose(); } catch (e) { /* already gone */ } } tiltOff(); askAtPress(false); tiltBtn.hidden = true; flat(); }
 async function stage() {
   try {
     const { createWorld } = await within(import(WORLD_URL), 10000);
@@ -1987,7 +1995,7 @@ async function stage() {
 }
 
 /* ---------- the device as a handle: tilt it and the liquid leans; shake it or turn it and the liquid is thrown ---------- */
-let tiltWant = false, tiltLive = false, restB = null, restG = null;
+let tiltWant = false, tiltLive = false, restB = null, restG = null, pressAsk = null;
 const paintTilt = () => tiltBtn.setAttribute('aria-pressed', String(tiltWant && tiltLive));
 const turned = () => (screen.orientation && screen.orientation.angle) || 0;
 function onTilt(e) {
@@ -2020,20 +2028,35 @@ function onMotion(e) {
   if (!tiltLive) { tiltLive = true; paintTilt(); }
   world.shake(sx, sy, z, spin, r.alpha || 0);
 }
-async function tiltOn(ask) {
+// iOS gives the sensors only after the visitor allows it, and it lets a page ask only inside a press. So the page asks at the first press
+// anywhere, not only at its button. An answer that the browser still has is used without a question. Other devices give the sensors at once.
+const askers = () => [window.DeviceMotionEvent, window.DeviceOrientationEvent].filter((x) => x && typeof x.requestPermission === 'function');
+// true: the sensors are on. 'denied': the visitor said no. false: there is no answer, because the browser did not ask.
+async function tiltOn() {
   const D = window.DeviceOrientationEvent, Mo = window.DeviceMotionEvent;
-  if ((!D && !Mo) || !window.isSecureContext) return;
-  // iOS gives the sensors only after the visitor allows it, and only asks inside a press
-  const need = [Mo, D].filter((x) => x && typeof x.requestPermission === 'function');
+  if ((!D && !Mo) || !window.isSecureContext) return false;
+  const need = askers();
   if (need.length) {
-    if (!ask) return;
-    let got = [];
-    try { got = await Promise.all(need.map((x) => x.requestPermission().catch(() => 'denied'))); } catch (e) { return; }
-    if (!got.includes('granted')) return;
+    const got = await Promise.all(need.map((x) => { try { return x.requestPermission().then((v) => v, () => ''); } catch (e) { return ''; } }));
+    if (!got.includes('granted')) return got.includes('denied') ? 'denied' : false;
   }
   restB = restG = null; tiltWant = true;
   if (D) addEventListener('deviceorientation', onTilt, { passive: true });
   if (Mo) addEventListener('devicemotion', onMotion, { passive: true });
+  paintTilt();
+  return true;
+}
+// A press that the browser takes as a press (a tap; not the end of a swipe) asks. It stops with the first answer, yes or no.
+function askAtPress(on) {
+  if (pressAsk) { removeEventListener('touchend', pressAsk); removeEventListener('click', pressAsk); pressAsk = null; }
+  if (!on) return;
+  pressAsk = (e) => {
+    const el = e.target;
+    if (tiltWant || !world || (navigator.userActivation && !navigator.userActivation.isActive) || (el && el.closest && el.closest('#tiltBtn,a[href]:not([data-go])'))) return;
+    tiltOn().then((r) => { if (r !== false) { tiltBtn.classList.add('used'); askAtPress(false); } });
+  };
+  addEventListener('touchend', pressAsk, { passive: true });
+  addEventListener('click', pressAsk, { passive: true });
 }
 function tiltOff() {
   removeEventListener('deviceorientation', onTilt); removeEventListener('devicemotion', onMotion);
@@ -2048,7 +2071,7 @@ function setupTilt() {
   const D = window.DeviceOrientationEvent, Mo = window.DeviceMotionEvent;
   if ((!D && !Mo) || !window.isSecureContext || !matchMedia('(pointer:coarse)').matches) return;
   tiltBtn.hidden = false;
-  if (![D, Mo].some((x) => x && typeof x.requestPermission === 'function')) tiltOn(false);
+  tiltOn().then((r) => { if (r === false && askers().length) askAtPress(true); });
 }
 
 /* ---------- interaction ---------- */
@@ -2147,7 +2170,7 @@ function setup() {
     else if (el.id === 'copyMail') copyMail();
     else if (el.id === 'cookieSettings') openConsent();
     else if (el.id === 'idxBtn') indexDlg.showModal();
-    else if (el.id === 'tiltBtn') { tiltBtn.classList.add('used'); if (tiltWant) tiltOff(); else tiltOn(true).then(paintTilt); }
+    else if (el.id === 'tiltBtn') { tiltBtn.classList.add('used'); askAtPress(false); if (tiltWant) tiltOff(); else tiltOn(); }
     else if (el.id === 'prev') goTo(active - 1);
     else if (el.id === 'next') goTo(active + 1);
   });
