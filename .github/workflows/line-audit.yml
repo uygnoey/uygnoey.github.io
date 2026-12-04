@@ -47,3 +47,9 @@ jobs:
       - name: Audit every line
         working-directory: tests/line-audit
         run: node run.mjs http://127.0.0.1:4173/ ${{ matrix.engine }}
+
+      # A first visit, with nothing stored: the cookie notice is there as soon as the page script starts, over the screen shown while the page starts.
+      - name: Show the cookie notice at once on a first visit
+        if: ${{ !cancelled() }}
+        working-directory: tests/line-audit
+        run: node first-visit.mjs http://127.0.0.1:4173/ ${{ matrix.engine }}

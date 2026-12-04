@@ -141,6 +141,8 @@
       await open('.copy[data-id="archive"] [data-open="arc"]', 'sheet:arc:rows-open', true);
     } else if (part === 'index') {
       const d = Q('#index'); Q('#idxBtn').click(); await S(80); await settle(); out.push(window.__audit(d, 'index')); d.close();
+      // the cookie notice, when it is shown (a first visit)
+      const c = Q('#consent'); if (c && !c.hidden) out.push(window.__audit(c, 'notice'));
     }
     return out;
   };

@@ -770,7 +770,7 @@ dialog[data-leaving]::backdrop{opacity:0}
 .index li button[aria-current="true"]{color:#ff7a3d}
 
 /* consent */
-.consent{position:fixed;z-index:60;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:min(400px,calc(100vw - 32px));display:grid;gap:12px;padding:18px;border-radius:18px;background:#f6f1e6;color:#0b2a24;box-shadow:0 18px 50px rgba(3,18,14,.34);transform:translateY(24px);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.consent{position:fixed;z-index:110;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:min(400px,calc(100vw - 32px));display:grid;gap:12px;padding:18px;border-radius:18px;background:#f6f1e6;color:#0b2a24;box-shadow:0 18px 50px rgba(3,18,14,.34);transform:translateY(24px);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}
 .consent.in{transform:none;opacity:1}
 .consent[hidden]{display:none}
 .consent p{font:450 13.5px/1.6 var(--f-sans)}
@@ -2102,6 +2102,9 @@ function setActive(k) {
   const st = STOPS[k], ci = CHAPTERS.indexOf(st.ch);
   copies.forEach((c, i) => { const on = i === st.sec; if (c.classList.contains('on') !== on) { c.classList.toggle('on', on); c.inert = !on; } });
   copies[st.sec].dataset.st = st.id;
+  // When the words of the new scene are shown, Safari reads the edge once more. In a quick pass over two scenes the words of both are still
+  // too faint to count when the colour changes, and Safari then keeps the colour before.
+  clearTimeout(edgeT); edgeT = setTimeout(() => { if (edgeEl) edgeEl.classList.toggle('f'); }, 450);
   if (ci !== chap) {
     chap = ci; $('#chNo').textContent = pad2(ci + 1); $('#chName').textContent = t('ch.' + st.ch);
     railBtns.forEach((b, i) => b.setAttribute('aria-current', String(i === ci)));
@@ -2265,7 +2268,7 @@ function act(h) {
 // from its background colour or, if it has none, from a sample of its pixels, taken once and kept. That sample fell in the middle of a turn of colour.
 // So the words have a background colour: the colour of the page, too thin to see. Safari reads it again only when a fixed element comes or goes; #edge does, at each new colour.
 const edgeEl = $('#edge');
-let pageBg = '', metaT = 0;
+let pageBg = '', metaT = 0, edgeT = 0;
 function onTheme(bg, theme, end) {
   root.style.setProperty('--bg', bg);
   if (root.dataset.theme !== theme) root.dataset.theme = theme;
@@ -2476,7 +2479,8 @@ function setupConsent() {
   const close = (v) => { try { localStorage.setItem('yy-consent', v); } catch (e) { /* private mode */ } if (window.gtag) window.gtag('consent', 'update', { analytics_storage: v }); box.classList.remove('in'); setTimeout(() => { box.hidden = true; }, 500); };
   $('#consentOk').addEventListener('click', () => close('granted'));
   $('#consentNo').addEventListener('click', () => close('denied'));
-  if (saved !== 'granted' && saved !== 'denied') setTimeout(open, 2200);
+  // a first visit: the notice is there from the start, over the screen shown while the page starts. It does not come in later.
+  if (saved !== 'granted' && saved !== 'denied') { box.hidden = false; box.classList.add('in'); }
   return open;
 }
 function setup() {
