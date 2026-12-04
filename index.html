@@ -497,6 +497,8 @@ body{text-wrap:pretty}
 
 /* stage */
 .stage{position:fixed;z-index:0;left:0;top:0;width:100%;height:100vh;height:100lvh;pointer-events:none;opacity:0;transition:opacity .8s}
+.edge{position:absolute;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none}
+.edge.f{position:fixed}
 .stage canvas{display:block;width:100%;height:100%}
 .stage::after{content:"";position:absolute;inset:0;background:radial-gradient(125% 95% at 50% 42%,transparent 58%,rgba(3,18,14,.26) 100%)}
 html.stage-on .stage{opacity:1}
@@ -605,7 +607,7 @@ html.en .h-xl{font-size:clamp(54px,8.2vw,150px);letter-spacing:-.05em}
 .h-l small{display:block;margin-top:10px;font:500 13px/1 var(--f-mono);letter-spacing:.06em;color:var(--ink-3)}
 .h-l em,.h-m em{color:var(--acc)}
 .h-m{font:750 clamp(24px,2.9vw,46px)/1.16 var(--f-sans);letter-spacing:-.035em;text-wrap:balance}
-.role{font:500 clamp(12px,1.05vw,15px)/1 var(--f-disp);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.role{margin-block:-.25em;font:500 clamp(12px,1.05vw,15px)/1.5 var(--f-disp);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
 .lede{max-width:33em;font:450 clamp(15px,1.22vw,19px)/1.66 var(--f-sans);color:var(--ink-2);text-wrap:pretty}
 .lede b{color:var(--ink);font-weight:700}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font:500 13px/1.5 var(--f-mono);letter-spacing:.02em;color:var(--ink-2)}
@@ -797,7 +799,7 @@ dialog[data-leaving]::backdrop{opacity:0}
   .idx-btn span,.tilt-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .tilt-btn{padding:0 13px}
   .pager{display:none}
-  .step .copy,.step[data-lay] .copy{left:0;right:0;top:auto;bottom:0;height:auto;margin-block:0;width:auto;gap:12px;padding:0 20px calc(22px + env(safe-area-inset-bottom))}
+  .step .copy,.step[data-lay] .copy{left:0;right:0;top:auto;bottom:0;height:auto;margin-block:0;width:auto;gap:12px;padding:0 20px calc(22px + env(safe-area-inset-bottom));background-color:color-mix(in srgb,var(--page,var(--bg)) 2%,transparent)}
   .copy::before{inset:-9vh 0 0 0;background:linear-gradient(to bottom,transparent 0,var(--bg) 9vh,var(--bg) 100%);opacity:.95}
   .h-xl{font-size:clamp(64px,23vw,120px)}
   html.en .h-xl{font-size:clamp(46px,14.5vw,84px)}
@@ -1108,6 +1110,7 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 </div></noscript>
 <!-- /seo:text -->
 <div class="stage" aria-hidden="true"><canvas id="stage"></canvas></div>
+<i class="edge" id="edge" aria-hidden="true"></i>
 <div class="boot" aria-hidden="true"><div class="boot-s"><i></i><i></i><i></i><i></i></div><p class="boot-t">YEONGYU<b>.ME</b></p></div>
 <div class="prog" id="prog" aria-hidden="true"></div>
 <header class="bar">
@@ -1160,7 +1163,7 @@ const STR = {
     'logo.name': '양연규',
     'aria.top': '맨 위로', 'aria.nav': '섹션', 'aria.menu': '모바일 메뉴', 'aria.lang': '언어 선택', 'aria.filter': '회사별 필터',
     'aria.pet': 'Token Pet 고양이 애니메이션', 'aria.wiki': '노드가 부딪힐 때 선이 이어지는 지식 그래프 애니메이션',
-    'hero.quote': 'Java · Spring Boot가 주력. <b>어떤 언어든</b> <span class="nw">자신 있게 만듭니다.</span>',
+    'hero.quote': '<span class="nw">Java · Spring Boot가 주력.</span> <span class="nw"><b>어떤 언어든</b> 자신 있게 만듭니다.</span>',
     'hero.handle': 'github.com/uygnoey <b>⟲</b> 거꾸로 읽으면 yeongyu',
     'hero.handleTxt': 'github.com/uygnoey ⟲ 거꾸로 읽으면 yeongyu',
     'hero.now': '재직중',
@@ -1202,7 +1205,7 @@ const STR = {
     'logo.name': 'Yeongyu Yang',
     'aria.top': 'Back to top', 'aria.nav': 'Sections', 'aria.menu': 'Mobile menu', 'aria.lang': 'Language', 'aria.filter': 'Filter by company',
     'aria.pet': 'Token Pet cat animation', 'aria.wiki': 'Knowledge-graph animation where links appear when nodes collide',
-    'hero.quote': 'Java · Spring Boot at the core. <span class="nw"><b>Any language</b>,</span> <span class="nw">built with confidence.</span>',
+    'hero.quote': '<span class="nw">Java · Spring Boot at the core.</span> <span class="nw"><b>Any language</b>, built with confidence.</span>',
     'hero.handle': 'github.com/uygnoey <b>⟲</b> read it backwards: yeongyu',
     'hero.handleTxt': 'github.com/uygnoey ⟲ read it backwards: yeongyu',
     'hero.now': 'Current',
@@ -1913,7 +1916,17 @@ function fitLine(root = document) {
 }
 // A dot that ends its line is not shown: the line ends with the item, and the next line starts with the next item.
 // Only the dot is hidden, so nothing moves and the lines stay as they are. The lines are read again when they can change.
-function eol(root = document) {
+function eol(root = document) { setDots(root); watchFonts(); }
+// A font that comes late changes the width of words: a part of the Korean font is fetched only when its letters are first shown, in a sheet for one.
+// Chromium says when fonts have come (loadingdone). WebKit does not, so the state of the fonts is read after each setting of the lines,
+// and once more two frames later, when the words have been painted. The lines are set again when the fonts have come.
+function resetLines() { cancelAnimationFrame(fq); fq = requestAnimationFrame(() => { fontGen++; if (sheet.open) kvw(); fit(); if (world) alignCols(); eol(); }); }
+function watchFonts(again) {
+  const fs = document.fonts; if (!fs || fontsArmed) return;
+  if (fs.status === 'loading') { fontsArmed = true; fs.ready.then(() => { fontsArmed = false; resetLines(); }); return; }
+  if (!again) { cancelAnimationFrame(fw); fw = requestAnimationFrame(() => requestAnimationFrame(() => watchFonts(true))); }
+}
+function setDots(root) {
   const dots = $$('.sp', root); if (!dots.length) return;
   const rg = document.createRange();
   const ends = dots.map((dot) => {
@@ -1924,7 +1937,7 @@ function eol(root = document) {
       if (dot.contains(x)) continue;
       const i = x.nodeValue.search(/\S/); if (i < 0) continue;
       rg.setStart(x, i); rg.setEnd(x, i + 1);
-      const b = rg.getBoundingClientRect(); if (b.height) return (b.top + b.bottom) / 2 > a.bottom - 1;
+      const b = rg.getBoundingClientRect(); if (b.height) return b.top > a.top + a.height * 0.6 || b.left < a.left - 2;
     }
     return false;
   });
@@ -1954,7 +1967,7 @@ const filterBtns = (cur, attr) => [['all', t('arc.all')], ...PILL.map((k) => [k,
 
 const COPY = {
   hero: () => `<p class="kick k-dot"><span class="dot" aria-hidden="true"></span><span>${esc(t('hero.now'))}</span><em>${esc(jobName(JOB))}</em></p>${NEXT ? `<p class="kick then"><span>${esc(t('x.exp.from').replace('%s', fromYm(NEXT)))}</span><em>${esc(jobName(NEXT))}</em></p>` : ''}
-    <h1 class="h-xl">${t('x.name')}</h1><p class="role">Full-Stack Engineer</p><p class="lede">${t('hero.quote')}</p>
+    <h1 class="h-xl">${t('x.name')}</h1><p class="role"><span class="nw">Forward Deployed Engineer</span> <t-s class="sp">/</t-s> <span class="nw">AI Transformation</span></p><p class="lede">${t('hero.quote')}</p>
     <div class="day"><b class="day-n">${N.toLocaleString('en-US')}</b><p class="day-c"><b>${esc(t('x.day1'))}</b><br>${esc(t('x.day2'))}</p></div><p class="cue" aria-hidden="true"><i></i>${esc(t('x.cue'))}</p>`,
   about: () => `${kick('02', t('about.r'))}<h2 class="h-m">${aboutLead()}</h2>
     <dl class="facts"><div><dt>Education</dt><dd>${esc(t('fact.edu.v'))}<span>${esc(t('fact.edu.d'))}</span></dd></div><div><dt>Language Study</dt><dd>${esc(t('fact.lang.v'))}<span>2015.05 — 2016.11</span></dd></div><div><dt>Career</dt><dd>2016.12 — Now<span>${esc(t('fact.career.d'))}</span></dd></div></dl>
@@ -2162,7 +2175,7 @@ async function drawLabels() {
   if (world) world.setLabels(m);
 }
 // The shape of a stop takes the part of the screen its words leave free. The words are measured: a long text gets a smaller shape, never a shape behind it.
-let labH = { key: '', h: 0 }, fontGen = 0;
+let labH = { key: '', h: 0 }, fontGen = 0, fq = 0, fw = 0, fontsArmed = false;
 function frameStage() {
   const H = innerHeight, m = mobileQ.matches, SAME = ['exp', 'work'];
   // On a phone the scenes of one chapter take the height of their tallest text: a title stays where it was from one scene to the next, and so does the shape.
@@ -2248,11 +2261,15 @@ function act(h) {
 // A browser tints its own bars, and the area around the page, from the colour of the page. Safari 26 reads it from the background of the body,
 // and it does not follow a colour that changes with every frame: it stayed on a step between two scenes. So the page takes the colour of a scene once, when the scene is set.
 // --bg goes on with the canvas, frame by frame: the shade behind the words is made of it.
+// Where a fixed element lies along an edge of the screen (on a phone, the words of a scene along the bottom), Safari takes the colour of its bar from that element:
+// from its background colour or, if it has none, from a sample of its pixels, taken once and kept. That sample fell in the middle of a turn of colour.
+// So the words have a background colour: the colour of the page, too thin to see. Safari reads it again only when a fixed element comes or goes; #edge does, at each new colour.
+const edgeEl = $('#edge');
 let pageBg = '', metaT = 0;
 function onTheme(bg, theme, end) {
   root.style.setProperty('--bg', bg);
   if (root.dataset.theme !== theme) root.dataset.theme = theme;
-  if (end && end !== pageBg) { pageBg = end; root.style.setProperty('--page', end); clearTimeout(metaT); metaT = setTimeout(() => { if (themeMeta) themeMeta.content = pageBg; }, 160); }
+  if (end && end !== pageBg) { pageBg = end; root.style.setProperty('--page', end); if (edgeEl) edgeEl.classList.toggle('f'); clearTimeout(metaT); metaT = setTimeout(() => { if (themeMeta) themeMeta.content = pageBg; }, 160); }
 }
 function flat() {
   root.classList.remove('stage-on'); root.classList.add('flat', 'ready');
@@ -2277,6 +2294,8 @@ async function stage() {
     if (k !== active) setActive(k);
     world.jump(k);
     root.classList.add('stage-on', 'ready');
+    // the screen shown while the page starts is taken away when it has faded: while it stays, Safari keeps its colour for the bars
+    setTimeout(() => { const b = $('.boot'); if (b) b.remove(); }, 1200);
     document.fonts.ready.then(() => { fit(); drawLabels(); alignCols(); eol(); });
     setupTilt();
     window.__stage = { world, goTo, stops: STOPS, m: M, n: N, spans: SPANS };
@@ -2584,12 +2603,9 @@ function setup() {
 
 /* ---------- start ---------- */
 render(); chrome(); setup(); measure();
-// A font that comes late changes the width of words. A part of the Korean font is fetched only when its letters are first shown,
-// in a sheet for one, and on the page without the stage nothing else waits for the fonts. The lines are set again each time fonts have come.
-if (document.fonts && document.fonts.addEventListener) {
-  let fq = 0;
-  document.fonts.addEventListener('loadingdone', () => { cancelAnimationFrame(fq); fq = requestAnimationFrame(() => { fontGen++; if (sheet.open) kvw(); fit(); if (world) alignCols(); eol(); }); });
-}
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', resetLines);
+// a sheet whose block changes its size (a scrollbar comes, a row unfolds) has its lines set again
+if ('ResizeObserver' in window) { let rq = 0; new ResizeObserver(() => { cancelAnimationFrame(rq); rq = requestAnimationFrame(() => { if (sheet.open) { kvw(); fit(sheetIn); eol(sheetIn); } }); }).observe(sheetIn); }
 window.__booted = true; clearTimeout(window.__failsafe);
 loadGh();
 if (matchMedia('(prefers-reduced-motion: reduce)').matches || PROBE === 'nogl' || !canGL()) flat();

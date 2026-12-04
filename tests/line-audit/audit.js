@@ -122,7 +122,10 @@
       b.click(); await S(60);
       if (all) sheet.querySelectorAll('details').forEach((d) => { d.open = true; });
       await S(40); await settle();
-      out.push(window.__audit(sheet, name)); sheet.close(); await S(30);
+      const r = window.__audit(sheet, name);
+      // lines that are wrong only for a moment (the page sets them right a little later) are told from lines that stay wrong
+      if (r.flags.length) { await S(600); await settle(); r.flags.push(`note: ${window.__audit(sheet, name).flags.length} of these are still there 600 ms later`); }
+      out.push(r); sheet.close(); await S(30);
     };
     if (part === 'scenes') {
       for (const c of QA('.copy')) out.push(window.__audit(c, c.dataset.id));
