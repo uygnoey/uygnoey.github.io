@@ -18,6 +18,8 @@
       keys: seen(b) && b.tabIndex >= 0 && !b.disabled && !b.closest('[inert],[aria-hidden="true"]'),
       touch: cs.touchAction,
       mark: [parseFloat(af.width) || 0, parseFloat(af.height) || 0],
+      // the mark is the last thing in the step: it ends where the padding of the step starts
+      markEnd: q.r - (parseFloat(cs.paddingRight) || 0),
       markShown: af.content !== 'none' && af.display !== 'none' && af.visibility === 'visible',
       current: b.getAttribute('aria-current') === 'true',
     };

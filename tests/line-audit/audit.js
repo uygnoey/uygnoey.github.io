@@ -339,7 +339,7 @@
       for (let k = 0; k < nLab; k++) { dot(k).click(); await S(40); await settle(); scene(Q(lab), 'lab:' + k); }
       if (nLab) dot(0).click();
     } else if (part === 'sheets') {
-      for (const k of ['about', 'now', 'ai']) await open(`[data-open="${k}"]`, 'sheet:' + k);
+      for (const k of ['about', 'now', 'ai', 'stack']) await open(`[data-open="${k}"]`, 'sheet:' + k);
       for (const i of [...new Set(QA('[data-open="work"][data-i]').map((b) => b.dataset.i))]) await open(`[data-open="work"][data-i="${i}"]`, 'sheet:work:' + i);
       for (let k = 0; k < nLab; k++) { dot(k).click(); await S(30); await open(`${lab} [data-open="lab"]`, 'sheet:lab:' + k); }
       if (nLab) dot(0).click();

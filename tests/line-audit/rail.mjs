@@ -9,7 +9,8 @@
 //   12px by 3px on a phone on its side (28px for the step on stage), 12px by 2px on a wide screen (28px);
 //   a finger that starts on a step can still move the page (the step does not take the touch away from the browser);
 //   on a phone held upright the steps stand at the right edge, and the browser draws no scrollbar there: a browser on a desk draws
-//   it over the page and takes the press (the page then moves by one screen, and the step is not pressed).
+//   it over the page and takes the press (the page then moves by one screen, and the step is not pressed);
+//   where the browser does draw its scrollbar (a wide screen, a phone on its side), no mark stands in the 15px at the edge: the scrollbar is drawn there, over the mark.
 // It ends with an error when one of these is not so.
 // Usage: node rail.mjs [base url] [engine ...]   (no engine named: both)
 import { readFileSync } from 'node:fs';
@@ -30,6 +31,7 @@ const CASES = [
   [964, 544, 'ko', 'wide', true], [1440, 900, 'ko', 'wide', false], [1440, 900, 'en', 'wide', false],
 ];
 const PRESS = 24; // the least a step takes where it is pressed, each way
+const BAR = 15; // the width a browser on a desk takes at the edge for its scrollbar
 // the least length and thickness of a mark, and the least length of the mark of the step on stage
 const MARK = { upright: [10, 3, 16], side: [12, 3, 28], wide: [12, 2, 28] };
 const say = (s) => process.stdout.write(s + '\n');
@@ -83,6 +85,7 @@ async function steps(browser, engine, [w, h, lang, kind, finger], retry) {
       for (const z of all) if (z.i > s.i && laps(s.box, z.box)) wrong.push(`${n} and step ${z.i + 1} are pressed in the same place`);
     }
     if (kind === 'upright') { const sb = await page.evaluate(() => window.__scrollbar()); if (sb !== 'none') wrong.push(`the browser draws its scrollbar (${sb}) at the edge where the steps are pressed`); }
+    else for (const s of all) if (s.markEnd > w - BAR + 0.5) wrong.push(`step ${s.i + 1}: its mark ends ${+(w - s.markEnd).toFixed(1)}px from the edge, in the ${BAR}px where the browser draws its scrollbar`);
     const others = async (where) => { for (const o of await page.evaluate(() => window.__others())) for (const s of all) if (laps(s.box, o.box)) wrong.push(`on ${where}, "${o.who}" lies where step ${s.i + 1} is pressed`); };
     await others('the first scene');
 
