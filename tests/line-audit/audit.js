@@ -22,6 +22,12 @@
 //   tag       a name on a shape stands on a line of the words of its scene
 //   tint      what the page tells the browser about its colour is not the colour of the scene: the theme colour, light or dark, the colour of its bar
 //   small     a shape, with the names on it, is less than 80% as wide as the largest place of its form that the scene leaves free on the side of the words
+//   The rules out, tag and rail hold too while the eye is turned about the shape, at the four ends of the turn: with the device tilted,
+//   on a screen that is touched; with the pointer in a corner of the screen, on any other.
+//   still     at an end of that turn the eye is not turned about the shape: the shape is kept in its place, and it must turn all the same
+//   far       at an end of that turn the shape stands more than one and a half times as far as at rest: it is kept in its place, and it must stay large
+//   A form that goes between two shapes is kept at each of them in turn and read at both, so that the moment of reading does not decide
+//   what is found; what small measures is the two together.
 //             where the shape stands: the screen from the block of the words on, less the bar, the steps and the pager. A street has no place to fill.
 //             A stop that is shown in the frame of another shape is not held against a place of its own: the other stop is.
 // What a scene holds (__frame): a scene is a summary, and what it leaves out is in the sheet that it opens. The same holds for every scene.
@@ -266,7 +272,9 @@
   // The stage, stop by stop. A stop is put on stage; then the stage tells where it drew its beads and its names.
   // fly: the flight to the stop is waited for, as a visitor sees it. Without it the stop is shown at once as it stands at the end of its flight.
   // A little later the page has told the browser the colour of the scene.
-  const SMALL = 0.8, PRESSED = 6, LETTERS = { ko: 200, en: 340 };
+  // TURN: how far the eye turns about a shape at the least, in radians, with the device tilted as far as it counts and with the pointer in a corner
+  // FAR: how many times as far as at rest a shape may stand at the most, to stay in its place at an end of that turn
+  const SMALL = 0.8, PRESSED = 6, LETTERS = { ko: 200, en: 340 }, TURN = [0.19, 0.075], FAR = 1.5;
   window.__frame = (c) => {
     const flags = [], drawn = (e) => e.getClientRects().length > 0;
     for (const e of c.querySelectorAll('table, ul, ol, dl')) if (drawn(e)) flags.push(`list: a ${e.tagName.toLowerCase()}${e.classList[0] ? '.' + e.classList[0] : ''} stands in the scene`);
@@ -293,6 +301,10 @@
     const W = st.world, out = [], frames = (n) => new Promise((r) => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : r()); f(); });
     const nums = (c) => { const m = String(c).match(/-?[\d.]+/g) || []; return /^color\(/.test(c) ? m.slice(0, 3).map((v) => Math.round(v * 255)) : m.slice(0, 3).map(Number); };
     const ofHex = (h) => { const n = parseInt(String(h).slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+    // until a stop is read otherwise, the eye is not turned, and a form that goes between two shapes is kept at the first
+    if (W.alt) W.alt(0);
+    if (W.tilt) W.tilt(0, 0, false);
+    if (W.pointer) W.pointer(0, 0, false, false);
     for (let k = from || 0; k < (to == null ? st.stops.length : to); k++) {
       const flags = [], iw = innerWidth, ih = innerHeight;
       st.goTo(k);
@@ -304,25 +316,59 @@
       if (fly) { await S(300); b = W.bounds(); }
       if (b.stop !== st.stops[k].id) flags.push(`the stage shows ${b.stop}`);
       const street = b.form === 'street', body = street ? b.mid : b.beads;
-      const held = (q, what, sides) => {
-        const o = [];
-        if (sides && q[0] < -1) o.push(`${Math.round(-q[0])}px past the left edge`);
-        if (sides && q[2] > iw + 1) o.push(`${Math.round(q[2] - iw)}px past the right edge`);
-        if (q[1] < -1) o.push(`${Math.round(-q[1])}px past the top`);
-        if (q[3] > ih + 1) o.push(`${Math.round(q[3] - ih)}px past the bottom`);
-        if (o.length) flags.push(`out: ${what} is ${o.join(', ')} of the screen (${iw}x${ih})`);
-      };
-      if (body[0] > body[2]) flags.push('out: no bead of the shape is on the screen'); else held(body, 'the shape', !street);
-      for (const t of b.tags) if (t.on) held(t.box, `the name ${t.id}`, true);
-      // a name on the shape against the words of the scene and the marks of the steps
       const on = Q('.copy.on'), lines = on ? read(on).flatMap((x) => x.lines) : [], marks = window.__marks();
-      for (const t of b.tags) {
-        if (!t.on) continue;
-        const q = { l: t.box[0], t: t.box[1], r: t.box[2], b: t.box[3] }, over = (z) => Math.min(q.r, z.r) - Math.max(q.l, z.l) > 1 && Math.min(q.b, z.b) - Math.max(q.t, z.t) > 1;
-        const ln = lines.find(over);
-        if (ln) flags.push(`tag: the name ${t.id} stands on the line "${ln.text.slice(0, 24)}"`);
-        if (marks.some(over)) flags.push(`rail: the name ${t.id} lies under the marks of the steps`);
+      // where the shape and its names stand: on the screen, off the words of the scene and off the marks of the steps
+      const judge = (v, how) => {
+        const bd = street ? v.mid : v.beads;
+        const held = (q, what, sides) => {
+          const o = [];
+          if (sides && q[0] < -1) o.push(`${Math.round(-q[0])}px past the left edge`);
+          if (sides && q[2] > iw + 1) o.push(`${Math.round(q[2] - iw)}px past the right edge`);
+          if (q[1] < -1) o.push(`${Math.round(-q[1])}px past the top`);
+          if (q[3] > ih + 1) o.push(`${Math.round(q[3] - ih)}px past the bottom`);
+          if (o.length) flags.push(`out: ${how}${what} is ${o.join(', ')} of the screen (${iw}x${ih})`);
+        };
+        if (bd[0] > bd[2]) flags.push(`out: ${how}no bead of the shape is on the screen`); else held(bd, 'the shape', !street);
+        for (const t of v.tags) {
+          if (!t.on) continue;
+          held(t.box, `the name ${t.id}`, true);
+          const q = { l: t.box[0], t: t.box[1], r: t.box[2], b: t.box[3] }, over = (z) => Math.min(q.r, z.r) - Math.max(q.l, z.l) > 1 && Math.min(q.b, z.b) - Math.max(q.t, z.t) > 1;
+          const ln = lines.find(over);
+          if (ln) flags.push(`tag: ${how}the name ${t.id} stands on the line "${ln.text.slice(0, 24)}"`);
+          if (marks.some(over)) flags.push(`rail: ${how}the name ${t.id} lies under the marks of the steps`);
+        }
+      };
+      // A form that goes between two shapes is read at each of them: the one that is on stage at the moment of reading must not decide what is found.
+      // An engine that cannot keep such a form at one shape is read as it comes.
+      const whole = [1e9, 1e9, -1e9, -1e9], grow = (q) => { whole[0] = Math.min(whole[0], q[0]); whole[1] = Math.min(whole[1], q[1]); whole[2] = Math.max(whole[2], q[2]); whole[3] = Math.max(whole[3], q[3]); };
+      const touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0, eased = !W.stats().turn;
+      for (const ph of !fly && W.alt && b.alt ? [0, 1] : [0]) {
+        const at = ph ? 'in its second shape, ' : '';
+        let v = b;
+        if (ph) { W.alt(ph); W.snap(); await frames(2); v = W.bounds(); }
+        judge(v, at);
+        const bd = street ? v.mid : v.beads;
+        if (bd[0] <= bd[2]) grow(bd);
+        for (const t of v.tags) if (t.on) grow(t.box);
+        // The eye turns about the shape with the device, and with the pointer: the same holds at the four ends of that turn.
+        // An engine that cannot turn the eye at once is given the time to turn it.
+        if (fly || !W.tilt || !W.pointer) continue;
+        for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+          if (touch) W.tilt(x, y, true); else W.pointer(x, y, true, false);
+          W.snap();
+          if (eased) await S(900); else await frames(2);
+          const how = `${at}with the ${touch ? 'device tilted' : 'pointer'} ${y < 0 ? 'up' : 'down'} and to the ${x < 0 ? 'left' : 'right'}, `, { turn, hold } = W.stats();
+          judge(W.bounds(), how);
+          // the shape is kept in its place, and the eye still turns about it
+          if (turn && Math.abs(turn[0]) < TURN[touch ? 0 : 1]) flags.push(`still: ${how}the eye is turned ${Math.abs(turn[0]).toFixed(3)} about the shape, less than ${TURN[touch ? 0 : 1]}`);
+          // and it is kept there by a step back that leaves it large
+          if (hold && hold[0] > FAR) flags.push(`far: ${how}the shape stands ${hold[0].toFixed(2)} times as far as at rest, more than ${FAR} times`);
+        }
+        if (touch) W.tilt(0, 0, false); else W.pointer(0, 0, false, false);
+        W.snap();
+        if (eased) await S(900); else await frames(1);
       }
+      if (W.alt && b.alt) { W.alt(0); if (!fly) { W.snap(); await frames(1); } }
       // the colour of the scene, as the page tells it to the browser
       const end = W.end, tc = Q('meta[name="theme-color"]'), sc = Q('meta[name="color-scheme"]'), bar = Q('.bar'), e3 = ofHex(end), light = (e3[0] * 299 + e3[1] * 587 + e3[2] * 114) / 255000 > 0.45;
       for (let i = 0; i < 30 && tc && tc.content !== end; i++) await S(40);
@@ -335,13 +381,12 @@
       const rail = Q('.rail'), rc = rail ? getComputedStyle(rail).backgroundColor : '';
       if (rail && (nums(rc).length < 3 || nums(rc).some((v, i) => Math.abs(v - e3[i]) > 1))) flags.push(`tint: the strip of the steps has the colour ${rc || 'none'}, the scene turns to ${end}`);
       // the shape with the names that show on it, held against the largest place it could take
-      const whole = body.slice();
-      for (const t of b.tags) if (t.on) { whole[0] = Math.min(whole[0], t.box[0]); whole[1] = Math.min(whole[1], t.box[1]); whole[2] = Math.max(whole[2], t.box[2]); whole[3] = Math.max(whole[3], t.box[3]); }
       const sw = whole[2] - whole[0], sh = whole[3] - whole[1], room = street || sw <= 0 || sh <= 0 ? null : (() => { try { return window.__room(sw / sh, whole); } catch (e) { return null; } })();
       if (room && !b.as && sw < room.best.w * SMALL) flags.push(`small: the shape is ${Math.round(sw)}px wide, ${Math.round((sw / room.best.w) * 100)}% of the ${Math.round(room.best.w)}px that the scene leaves free for it`);
       out.push({ name: 'stage:' + st.stops[k].id, lines: 1, flags, box: body, tags: b.tags, whole, room: room ? { w: Math.round(room.best.w), h: Math.round(room.best.h), box: room.best.box.map(Math.round), fill: Math.round((sw / room.best.w) * 100) / 100 } : null });
     }
     if (to == null) { st.goTo(0); W.snap(); await frames(2); }
+    if (W.alt) W.alt(null);
     return out;
   };
   // One part of the page at a time: 'scenes', 'sheets', 'list' (the sheet with every project, closed and unfolded), 'index'.

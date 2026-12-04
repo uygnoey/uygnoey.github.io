@@ -438,7 +438,7 @@ window.track = function (name, params) { if (window.gtag) window.gtag('event', n
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){const l=document.createElement('link');l.rel='modulepreload';l.href='./assets/world.js?v=d5b4a47873';document.head.appendChild(l)}</script>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){const l=document.createElement('link');l.rel='modulepreload';l.href='./assets/world.js?v=eeebabf779';document.head.appendChild(l)}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Unbounded:wght@500..800&display=swap">
 <script>
@@ -1175,7 +1175,7 @@ const root = document.documentElement, clamp = (v, a, b) => Math.min(b, Math.max
 const ESC = new Map([['&', '&amp;'], ['<', '&lt;'], ['>', '&gt;'], ['"', '&quot;'], ["'", '&#39;']]);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ESC.get(c));
 const track = (n, p) => { try { if (window.track) window.track(n, p); } catch (e) { /* stats never break the page */ } };
-const MAIL = 'mail@yeongyu.me', WORLD_URL = './assets/world.js?v=d5b4a47873';
+const MAIL = 'mail@yeongyu.me', WORLD_URL = './assets/world.js?v=eeebabf779';
 
 // ?probe= turns parts of the stage off or on, to find what a device does with them: nogl (no stage at all), noshadow, low | mid | high (force a quality tier), tilt (a slow tilt without a sensor)
 const QS = new URLSearchParams(location.search), PROBE = QS.get('probe') || '';
@@ -1335,7 +1335,7 @@ const DATA = {
         desc: { ko: '분석과 제출에 쓰는 데이터로 내보냅니다.', en: 'Exported as data ready for analysis and submission.' } }
     ],
     domains: ['DM', 'AE', 'LB', 'VS', 'CM', 'EX'],
-    checked: { ko: '정답 데이터 2,899만 행과 대조하고, 운영 32만 행을 점검했습니다.', en: 'Checked against 28.99M rows of answer data, and a 320k-row production set.' },
+    checked: { ko: '정답 데이터 2,899만 행과 대조하고, 운영 32만 행을 점검했습니다.', en: 'Checked against 28.99M rows of answer data. Inspected 320k production rows.' },
     kpis: [
       { n: { ko: '2,899', en: '28.99M' }, u: { ko: '만 행', en: 'rows' }, k: 'Answer-data check',
         cap: { ko: '정답 데이터와 대조 · 204파일 · 불일치 0', en: 'Checked against answer data · 204 files · 0 mismatches' } },
@@ -1792,7 +1792,7 @@ const KEEPRE = KEEP.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|
 const ATOM = new RegExp(KEEPRE + '|[^\\s()]*\\([^()]{1,44}\\)[^\\s()]*', 'g');
 // the items of a text that dots part, a name with a dot in it kept whole
 const dotted = (s) => String(s || '').split(new RegExp(`(${KEEPRE})`)).reduce((out, p, k) => { if (k % 2) out[out.length - 1] += p; else p.split(' · ').forEach((x, j) => { if (j) out.push(''); out[out.length - 1] += x; }); return out; }, ['']).map((x) => x.trim()).filter(Boolean);
-const NUMW = '\\d(?:[\\d,.]*\\d)?[kKM+%×]? \\p{L}[\\p{L}-]*', W = `(?:${NUMW}|\\S+)`; // a number with the word it counts; a word
+const NUMW = '\\d(?:[\\d,.]*\\d)?[kKM+%×만천억조]? \\p{L}[\\p{L}-]*', W = `(?:${NUMW}|\\S+)`; // a number with the word it counts (32만 행, 320k rows); a word
 const PIECE = new RegExp([
   '\\d{4}\\.\\d{2}(?: [—–](?: (?:\\d{4}\\.\\d{2}|Now|현재))?)?', // 2016.12 — 2017.05, 2016.12 — Now, 2027.01 —
   '\\d{4} [—–] \\d{4}', // 2016 — 2026
@@ -1913,6 +1913,8 @@ function tidy(root) {
     if (n.parentElement.closest('.nw,.sp,script,style,svg')) continue;
     // a word of one letter (I, a) stays with the word after it
     if (/(?:^|[\s(])[IaA] \p{L}/u.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/(^|[\s(])([IaA]) (?=\p{L})/gu, `$1$2${NB}`);
+    // in a title, a Korean word of one letter (그, 한, 더) stays with the word after it too; a letter that starts a run of text can be the end of the word before it
+    if (/\s[가-힣] [가-힣]/.test(n.nodeValue) && n.parentElement.closest('h1,h2')) n.nodeValue = n.nodeValue.replace(/(\s)([가-힣]) (?=[가-힣])/g, `$1$2${NB}`);
     if (marked(n.nodeValue)) nodes.push(n);
   }
   const one = nodes.map((n) => /flex|grid/.test(getComputedStyle(n.parentElement).display));
@@ -2015,7 +2017,7 @@ const COPY = {
     <h1 class="h-xl">${t('x.name')}</h1><p class="role"><span class="nw">Forward Deployed Engineer</span> <t-s class="sp">/</t-s> <span class="nw">AI Transformation</span></p><p class="lede">${t('hero.quote')}</p>
     <div class="day"><b class="day-n">${N.toLocaleString('en-US')}</b><p class="day-c"><b>${esc(t('x.day1'))}</b><br>${esc(t('x.day2'))}</p></div><p class="cue" aria-hidden="true"><i></i>${esc(t('x.cue'))}</p>`,
   about: () => `${kick('02', t('about.r'))}<h2 class="h-m">${aboutLead()}</h2>
-    <p class="meta">${seq([`Projects ${PJ.length}`, `Project Lead ${PJ.filter((p) => p.pl).length}`, 'Throughput 10×'])}</p>
+    <p class="meta">${seq([`${PJ.length} Projects`, `${PJ.filter((p) => p.pl).length} Project Lead`, '10× Throughput'])}</p>
     ${moreBtn(t('x.more'), 'data-open="about"', t('ch.about'))}`,
   exp: (i) => {
     const e = E[i], name = L(e.name), alt = L(e.alt), projs = (L(e.projects) || []), co = EXPCO[i], cnt = co ? PJ.filter((p) => p.co === co).length : 0, pos = EXP.findIndex((x) => x.i === i), sp = SPANS[pos], sum = L(e.next && e.soon ? e.soon : e.summary);
