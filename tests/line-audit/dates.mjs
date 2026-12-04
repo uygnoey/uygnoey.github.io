@@ -20,7 +20,8 @@ const first = (e) => String((e && e.message) || e).split('\n')[0];
 // A load that does not end in time tells nothing about the page: a font or a script of another host was late.
 // Such a run is made once more from its start, in a new context. The second time counts.
 const SLOW = -1, slow = (e) => /^page\.(goto|reload): Timeout/.test(first(e));
-const twice = async (run, ...a) => { const n = await run(...a, true); return n === SLOW ? run(...a, false) : n; };
+let again = 0;
+const twice = async (run, ...a) => { const n = await run(...a, true); if (n !== SLOW) return n; again++; return run(...a, false); };
 
 // the data of the page, read the way scripts/build-seo.mjs reads it
 const grab = (name) => {
@@ -150,5 +151,5 @@ for (const [name, type, tries] of ENGINES) {
   bad += await twice(setting, browser, name);
   await browser.close();
 }
-say(`TOTAL ${bad} thing${bad === 1 ? '' : 's'} wrong with what the page says on a day`);
+say(`TOTAL ${bad} thing${bad === 1 ? '' : 's'} wrong with what the page says on a day; ${again} load${again === 1 ? '' : 's'} made once more`);
 process.exit(bad ? 1 : 0);

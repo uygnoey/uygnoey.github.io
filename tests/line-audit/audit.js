@@ -16,6 +16,11 @@
 //   touch     the texts of two cells of one row of a table are less than 4px apart
 //   under, below   on the stage, the words of a scene start under the bar at the top, or end past the bottom of the screen
 //   lap       a line of one block stands on a line of another block: their letters overlap
+//   rail      a line of a scene, or a name on a shape, lies under the marks of the steps at the edge of the screen; or a control lies where a step is pressed
+// What is wrong on the stage (__shapes: every stop is put on stage in turn, and the stage tells where it drew its beads and its names):
+//   out       a shape, or a name on it, leaves the screen. A street is longer than the screen: its part between the left and the right edge is held against the top and the bottom
+//   tag       a name on a shape stands on a line of the words of its scene
+//   tint      what the page tells the browser about its colour is not the colour of the scene: the theme colour, light or dark, the colour of its bar
 // A line that the text ends on purpose (<br>) is not counted. A colon may end a line.
 // Each part comes back with the number of lines that were read in it. The driver fails where that number is 0.
 // With it, __texts gives the words that show, scene by scene: the driver holds a phone against a wide screen with it.
@@ -149,7 +154,8 @@
   };
 
   const S = (ms) => new Promise((r) => setTimeout(r, ms)), Q = (s) => document.querySelector(s), QA = (s) => [...document.querySelectorAll(s)];
-  const still = () => { if (Q('#auditStill')) return; const st = document.createElement('style'); st.id = 'auditStill'; st.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}'; document.head.append(st); };
+  // Nothing moves while the lines are read. The parts of a scene that is not on stage wait a little under their place: they are read in their place.
+  const still = () => { if (Q('#auditStill')) return; const st = document.createElement('style'); st.id = 'auditStill'; st.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}.copy>*{transform:none!important}'; document.head.append(st); };
   // The fonts a text needs are fetched when the text is first shown. Wait for them, and for the page to set its lines again.
   const settle = async () => { for (let i = 0; i < 40; i++) { await Promise.race([document.fonts.ready, S(5000)]); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); if (document.fonts.status === 'loaded') return; } };
   window.__settle = settle;
@@ -180,6 +186,28 @@
     if (b - innerHeight > 1) flags.push(`below: the words end ${Math.round(b - innerHeight)}px past the bottom of the screen (${innerWidth}x${innerHeight})`);
     return flags;
   };
+  // Where the marks of the steps are drawn. Every mark is taken as long as the mark of the step on stage.
+  window.__marks = () => {
+    const btns = QA('.rail button').filter((b) => b.getClientRects().length); if (!btns.length) return [];
+    const cur = btns.find((b) => b.getAttribute('aria-current') === 'true') || btns[0], mw = parseFloat(getComputedStyle(cur, '::after').width) || 0;
+    return btns.map((b) => { const r = b.getBoundingClientRect(), mh = parseFloat(getComputedStyle(b, '::after').height) || 2, x1 = r.right - parseFloat(getComputedStyle(b).paddingRight), y = (r.top + r.bottom) / 2; return { l: x1 - mw, r: x1, t: y - mh / 2, b: y + mh / 2 }; });
+  };
+  // The steps at the edge of the screen against the words of a scene: no line of text lies under a mark of a step, and nothing else that is
+  // pressed lies where a step is pressed. (Where a step is pressed may be wider than its mark: a line of text is not pressed.) The flat page has no steps.
+  window.__rail = (copy) => {
+    const flags = []; if (document.documentElement.classList.contains('flat')) return flags;
+    const btns = QA('.rail button').filter((b) => b.getClientRects().length);
+    if (!btns.length) return flags;
+    const hit = (a, z) => Math.min(a.r, z.r) - Math.max(a.l, z.l) > 0.5 && Math.min(a.b, z.b) - Math.max(a.t, z.t) > 0.5;
+    const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
+    const press = btns.map(box), marks = window.__marks();
+    for (const { lines } of read(copy)) for (const ln of lines) if (marks.some((m) => hit(m, ln))) flags.push(`rail: a line lies under the marks of the steps — "${ln.text.slice(0, 24)}"`);
+    for (const e of copy.querySelectorAll('button, a[href], summary')) {
+      if (!e.getClientRects().length) continue;
+      if (press.some((q) => hit(q, box(e)))) flags.push(`rail: "${(e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 20)}" is pressed where a step is pressed`);
+    }
+    return [...new Set(flags)];
+  };
   // The words that show, scene by scene. What a screen may draw another way is layout, not content, and is left out: the name by
   // the mark, the rail, the pager, the buttons of the bar. A lone dot between two items may be hidden where its line ends.
   const CONTROLS = 'script,style,template,noscript,dialog,.mark,.rail,.pager,.idx-btn,.tilt-btn,.prog';
@@ -194,6 +222,58 @@
       const s = p.closest('.step'), scene = s ? s.id.replace(/^s-/, '') : 'page';
       (out[scene] ||= []).push(t);
     }
+    return out;
+  };
+  // The stage, stop by stop. A stop is put on stage; then the stage tells where it drew its beads and its names.
+  // fly: the flight to the stop is waited for, as a visitor sees it. Without it the stop is shown at once as it stands at the end of its flight.
+  // A little later the page has told the browser the colour of the scene.
+  window.__shapes = async (fly, from, to) => {
+    const st = window.__stage, root = document.documentElement;
+    if (!st || !st.world || !st.world.bounds || root.classList.contains('flat')) return [{ name: 'stage', lines: 0, flags: ['the stage is off'] }];
+    const W = st.world, out = [], frames = (n) => new Promise((r) => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : r()); f(); });
+    const nums = (c) => { const m = String(c).match(/-?[\d.]+/g) || []; return /^color\(/.test(c) ? m.slice(0, 3).map((v) => Math.round(v * 255)) : m.slice(0, 3).map(Number); };
+    const ofHex = (h) => { const n = parseInt(String(h).slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+    for (let k = from || 0; k < (to == null ? st.stops.length : to); k++) {
+      const flags = [], iw = innerWidth, ih = innerHeight;
+      st.goTo(k);
+      if (!fly) W.snap();
+      await frames(2);
+      let b = W.bounds();
+      for (let i = 0; i < (fly ? 300 : 60) && !(b.rest && W.stats().settled); i++) { await S(50); b = W.bounds(); }
+      if (!(b.rest && W.stats().settled)) flags.push('the stage did not come to rest');
+      if (fly) { await S(300); b = W.bounds(); }
+      if (b.stop !== st.stops[k].id) flags.push(`the stage shows ${b.stop}`);
+      const street = b.form === 'street', body = street ? b.mid : b.beads;
+      const held = (q, what, sides) => {
+        const o = [];
+        if (sides && q[0] < -1) o.push(`${Math.round(-q[0])}px past the left edge`);
+        if (sides && q[2] > iw + 1) o.push(`${Math.round(q[2] - iw)}px past the right edge`);
+        if (q[1] < -1) o.push(`${Math.round(-q[1])}px past the top`);
+        if (q[3] > ih + 1) o.push(`${Math.round(q[3] - ih)}px past the bottom`);
+        if (o.length) flags.push(`out: ${what} is ${o.join(', ')} of the screen (${iw}x${ih})`);
+      };
+      if (body[0] > body[2]) flags.push('out: no bead of the shape is on the screen'); else held(body, 'the shape', !street);
+      for (const t of b.tags) if (t.on) held(t.box, `the name ${t.id}`, true);
+      // a name on the shape against the words of the scene and the marks of the steps
+      const on = Q('.copy.on'), lines = on ? read(on).flatMap((x) => x.lines) : [], marks = window.__marks();
+      for (const t of b.tags) {
+        if (!t.on) continue;
+        const q = { l: t.box[0], t: t.box[1], r: t.box[2], b: t.box[3] }, over = (z) => Math.min(q.r, z.r) - Math.max(q.l, z.l) > 1 && Math.min(q.b, z.b) - Math.max(q.t, z.t) > 1;
+        const ln = lines.find(over);
+        if (ln) flags.push(`tag: the name ${t.id} stands on the line "${ln.text.slice(0, 24)}"`);
+        if (marks.some(over)) flags.push(`rail: the name ${t.id} lies under the marks of the steps`);
+      }
+      // the colour of the scene, as the page tells it to the browser
+      const end = W.end, tc = Q('meta[name="theme-color"]'), sc = Q('meta[name="color-scheme"]'), bar = Q('.bar'), e3 = ofHex(end), light = (e3[0] * 299 + e3[1] * 587 + e3[2] * 114) / 255000 > 0.45;
+      for (let i = 0; i < 30 && tc && tc.content !== end; i++) await S(40);
+      const page = getComputedStyle(root).getPropertyValue('--page').trim(), bc = bar ? getComputedStyle(bar).backgroundColor : '';
+      if (page !== end) flags.push(`tint: the page holds the colour ${page || 'none'}, the scene turns to ${end}`);
+      if (!tc || tc.content !== end) flags.push(`tint: the theme colour is ${tc ? tc.content : 'not there'}, the scene turns to ${end}`);
+      if (!sc || sc.content !== (light ? 'light' : 'dark')) flags.push(`tint: the page says it is "${sc ? sc.content : ''}", the scene is ${light ? 'light' : 'dark'}`);
+      if (nums(bc).length < 3 || nums(bc).some((v, i) => Math.abs(v - e3[i]) > 1)) flags.push(`tint: the bar has the colour ${bc || 'none'}, the scene turns to ${end}`);
+      out.push({ name: 'stage:' + st.stops[k].id, lines: 1, flags, box: body, tags: b.tags });
+    }
+    if (to == null) { st.goTo(0); W.snap(); await frames(2); }
     return out;
   };
   // One part of the page at a time: 'scenes', 'sheets', 'list' (the sheet with every project, closed and unfolded), 'index'.
@@ -222,7 +302,7 @@
       out.push(r); sheet.close(); await S(30);
     };
     if (part === 'scenes') {
-      const scene = (c, name) => { const r = window.__audit(c, name); r.flags.push(...window.__fits(c)); out.push(r); };
+      const scene = (c, name) => { const r = window.__audit(c, name); r.flags.push(...window.__fits(c), ...window.__rail(c)); out.push(r); };
       for (const c of QA('.copy')) scene(c, c.dataset.id);
       for (let k = 0; k < nLab; k++) { dot(k).click(); await S(40); await settle(); scene(Q(lab), 'lab:' + k); }
       if (nLab) dot(0).click();

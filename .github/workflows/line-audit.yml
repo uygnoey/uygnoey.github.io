@@ -5,7 +5,10 @@ name: Line audit
 # It fails too when a block cuts its words, when a text takes more lines than its place has room for, when the words of a scene
 # lie under the bar or past the bottom of the screen, when two lines stand on each other, and when a phone and a wide screen
 # do not say the same words. A phone on its side is read too: four low, wide screens.
-# With it: the cookie notice, what the page says about the employers on a given day, and the text that no script writes.
+# Every stop of the stage is shown in turn on every screen: it fails when a shape or a name on a shape leaves the screen or stands on the words,
+# and when the page does not tell the browser the colour of the scene. One screen is read with the bars of the browser out.
+# With it: the steps at the edge of the screen, the cookie notice, what the page says about the employers on a given day,
+# and the text that no script writes.
 on:
   push:
     branches: [feat/3d-site, main]
@@ -30,7 +33,7 @@ jobs:
   audit:
     # macOS: its WebKit sets text the way Safari does
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -53,6 +56,14 @@ jobs:
       - name: Audit every line
         working-directory: tests/line-audit
         run: node run.mjs http://127.0.0.1:4173/ ${{ matrix.engine }}
+
+      # The steps at the edge of the screen, one for each chapter: a press goes to the chapter, with a finger on a phone and on a tablet,
+      # with a pointer on a wide screen, and with the keys. A step takes 24px by 24px at the least, has a name, and its mark is as
+      # large as was set for the screen. Nothing else that is pressed lies where a step is pressed.
+      - name: Press every step
+        if: ${{ !cancelled() }}
+        working-directory: tests/line-audit
+        run: node rail.mjs http://127.0.0.1:4173/ ${{ matrix.engine }}
 
       # The cookie notice is a modal on every visit: there as soon as the page script starts, and the page behind it cannot be used
       # before an answer. It has two screens: what is used, then a switch for each kind of cookie. Visit statistics are on from the
