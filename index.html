@@ -773,6 +773,7 @@ dialog[data-leaving]::backdrop{opacity:0}
 /* A modal in the middle of the screen, there at once on every visit. Its veil has no blur: it is up while the page starts. */
 .consent{position:fixed;inset:0;margin:auto;width:min(400px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;gap:12px;padding:18px;border:0;border-radius:18px;background:#f6f1e6;color:#0b2a24;box-shadow:0 18px 50px rgba(3,18,14,.34)}
 .consent[open]{display:grid}
+.consent>*{min-width:0}
 .consent::backdrop{background:rgba(4,22,18,.6);backdrop-filter:none;-webkit-backdrop-filter:none;transition:none}
 .consent-k:focus{outline:none}
 /* the page behind the notice does not scroll; the room of the scrollbar stays, so nothing moves sideways when the notice goes */
@@ -1190,7 +1191,7 @@ const STR = {
     'lab.intro': 'GitHub에서 직접 만들고 기여한 것들.',
     'arc.all': '전체', 'arc.contrib': '참여 · 기여도', 'arc.tasks': '주요 업무', 'arc.results': '성과', 'arc.tech': '사용 기술', 'arc.tools': '사용 도구',
     'stack.r': '기술 스택',
-    'contact.r': '연락처', 'contact.copy': '메일 주소 복사', 'contact.copied': '복사했습니다 ✓', 'contact.notion': 'Notion 경력기술서', 'cookie.msg': '방문\u00a0통계(Google\u00a0Analytics)는 필수예요. <span class="nw">광고\u00a0쿠키는\u00a0거절할\u00a0수\u00a0있고, 확인을\u00a0누를\u00a0때만\u00a0써요.</span>', 'cookie.ok': '확인', 'cookie.no': '필수 외 거절', 'cookie.settings': '쿠키 설정',
+    'contact.r': '연락처', 'contact.copy': '메일 주소 복사', 'contact.copied': '복사했습니다 ✓', 'contact.notion': 'Notion 경력기술서', 'cookie.msg': '익명 집계 통계는 필수예요.<br><span class="nw">광고 쿠키는 거절할 수 있고,</span> <span class="nw">확인을 누를 때만 써요.</span>', 'cookie.ok': '확인', 'cookie.no': '필수 외 거절', 'cookie.settings': '쿠키 설정',
     'ld.profile': 'profile ....... 양연규 · Full-Stack Engineer',
     'pet.pill1': '세션 <b class="g">42%</b> · 주간 <b class="g">17%</b> · Fable <b class="g">12%</b>',
     'pet.pill2': '리셋 세션 3시간 42분 후 · 주간 2일 3시간 후',
@@ -1232,7 +1233,7 @@ const STR = {
     'lab.intro': 'Things I built and contributed on GitHub.',
     'arc.all': 'All', 'arc.contrib': 'Role · Contribution', 'arc.tasks': 'Key work', 'arc.results': 'Results', 'arc.tech': 'Tech', 'arc.tools': 'Tools',
     'stack.r': 'Tech stack',
-    'contact.r': 'Contact', 'contact.copy': 'Copy email', 'contact.copied': 'Copied ✓', 'contact.notion': 'Notion career doc', 'cookie.msg': 'Visit\u00a0statistics\u00a0(Google\u00a0Analytics) are\u00a0required. <span class="nw">You can decline advertising cookies.</span> <span class="nw">They are used only if you press OK.</span>', 'cookie.ok': 'OK', 'cookie.no': 'Required only', 'cookie.settings': 'Cookie settings',
+    'contact.r': 'Contact', 'contact.copy': 'Copy email', 'contact.copied': 'Copied ✓', 'contact.notion': 'Notion career doc', 'cookie.msg': 'Anonymous\u00a0aggregate\u00a0statistics are\u00a0required.<br>You can decline advertising\u00a0cookies.<br>They are used only if you press\u00a0OK.', 'cookie.ok': 'OK', 'cookie.no': 'Required only', 'cookie.settings': 'Cookie settings',
     'ld.profile': 'profile ....... Yeongyu Yang · Full-Stack Engineer',
     'pet.pill1': 'Session <b class="g">42%</b> · Weekly <b class="g">17%</b> · Fable <b class="g">12%</b>',
     'pet.pill2': 'reset Session in 3h 42m · Weekly in 2d 3h',

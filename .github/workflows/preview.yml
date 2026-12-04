@@ -3,10 +3,10 @@ name: Preview
 # Every push to the branch of the new site goes to https://yeongyu.me/3d-preview/ at once.
 # The copy made by scripts/build-preview.mjs is committed to main, under 3d-preview/ only.
 # Nothing waits here: the line audit runs beside this and gives its own verdict.
+# It runs for a push to this one branch and for nothing else.
 on:
   push:
     branches: [feat/3d-site]
-  workflow_dispatch:
 
 permissions:
   contents: write
@@ -33,7 +33,17 @@ jobs:
           path: main
 
       - name: Make the copy
-        run: node site/scripts/build-preview.mjs "$RUNNER_TEMP/preview"
+        run: node site/scripts/build-preview.mjs "$RUNNER_TEMP/preview" "$(git -C site rev-parse --short HEAD)"
+
+      # The copy is kept out of the search engines and names the site as its address; the page of the site itself is not.
+      - name: Check what goes out
+        run: |
+          set -euo pipefail
+          copy="$RUNNER_TEMP/preview/index.html"
+          grep -q '<meta name="robots" content="noindex, nofollow">' "$copy" || { echo "The copy is not marked noindex."; exit 1; }
+          grep -q '<link rel="canonical" href="https://yeongyu.me/">' "$copy" || { echo "The copy does not name the site as its address."; exit 1; }
+          if grep -qi 'noindex' site/index.html; then echo "The page of the branch says noindex."; exit 1; fi
+          if grep -qi 'noindex' main/index.html; then echo "The page at the root of main says noindex."; exit 1; fi
 
       - name: Commit the copy to main, under 3d-preview/ only
         working-directory: main
@@ -48,10 +58,10 @@ jobs:
           for try in 1 2 3 4 5; do
             git fetch -q origin main
             git reset -q --hard FETCH_HEAD
-            mkdir -p 3d-preview/assets
-            cp "$RUNNER_TEMP/preview/index.html" 3d-preview/index.html
-            cp "$RUNNER_TEMP/preview/assets/world.js" 3d-preview/assets/world.js
-            git add 3d-preview
+            rm -rf 3d-preview
+            mkdir -p 3d-preview
+            cp -R "$RUNNER_TEMP/preview/." 3d-preview/
+            git add -A 3d-preview
             if git diff --cached --quiet; then echo "The preview already shows $sha."; exit 0; fi
             if git diff --cached --name-only | grep -qv '^3d-preview/'; then echo "A file outside 3d-preview/ would change."; exit 1; fi
             git commit -q -m "Update the preview under /3d-preview to $sha: $subject"

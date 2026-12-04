@@ -112,6 +112,16 @@
   // The fonts a text needs are fetched when the text is first shown. Wait for them, and for the page to set its lines again.
   const settle = async () => { for (let i = 0; i < 40; i++) { await Promise.race([document.fonts.ready, S(5000)]); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); if (document.fonts.status === 'loaded') return; } };
   window.__settle = settle;
+  // A card that is a dialog: nothing it holds makes it wider inside than it is, and its words and buttons stay between its paddings.
+  window.__card = (c) => {
+    const box = c.getBoundingClientRect(), cs = getComputedStyle(c), left = box.left + parseFloat(cs.paddingLeft), right = box.right - parseFloat(cs.paddingRight), flags = [];
+    if (c.scrollWidth > c.clientWidth) flags.push(`it is ${c.scrollWidth}px wide inside a card of ${c.clientWidth}px`);
+    for (const e of c.querySelectorAll('p, span, button')) {
+      const b = e.getBoundingClientRect();
+      if (b.width && (b.right > right + 0.5 || b.left < left - 0.5)) flags.push(`out of the card: ${e.id || e.className || e.tagName.toLowerCase()} (${Math.round(b.left)} – ${Math.round(b.right)}; the card holds ${Math.round(left)} – ${Math.round(right)})`);
+    }
+    return flags;
+  };
   // One part of the page at a time: 'scenes', 'sheets', 'list' (the sheet with every project, closed and unfolded), 'index'.
   window.__collect = async (part) => {
     still(); await settle();
@@ -119,7 +129,7 @@
     // The cookie notice is a modal on every visit. Its lines are read first; then it is answered with the button that allows nothing more,
     // so that the page behind it can be read.
     const ask = Q('#consent');
-    if (ask && ask.open) { out.push(window.__audit(ask, 'notice')); Q('#consentNo').click(); await S(60); await settle(); }
+    if (ask && ask.open) { const r = window.__audit(ask, 'notice'); r.flags.push(...window.__card(ask)); out.push(r); Q('#consentNo').click(); await S(60); await settle(); }
     const dot = (k) => Q(`${lab} .dots button[data-lab="${k}"][aria-pressed]`), nLab = QA(`${lab} .dots button[aria-pressed]`).length;
     const open = async (sel, name, all) => {
       const b = Q(sel); if (!b) { out.push({ name, flags: ['missing ' + sel] }); return; }

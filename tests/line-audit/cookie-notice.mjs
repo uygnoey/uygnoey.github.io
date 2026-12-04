@@ -12,7 +12,7 @@ const base = (process.argv[2] || 'http://127.0.0.1:4173/').replace(/\/?$/, '/');
 const PROBE = readFileSync(new URL('./cookie-notice.js', import.meta.url), 'utf8');
 const only = process.argv.slice(3);
 const ENGINES = [['webkit', webkit], ['chromium', chromium]].filter((e) => !only.length || only.includes(e[0]));
-const CASES = [[367, 608, 'ko', false], [367, 608, 'en', false], [1440, 900, 'ko', false], [367, 608, 'ko', true]]; // the last: the page without the stage
+const CASES = [[320, 568, 'ko', false], [320, 568, 'en', false], [367, 608, 'ko', false], [367, 608, 'en', false], [1440, 900, 'ko', false], [367, 608, 'ko', true]]; // the last: the page without the stage
 const AD = ['ad_storage', 'ad_user_data', 'ad_personalization'];
 const say = (s) => process.stdout.write(s + '\n');
 const first = (e) => String((e && e.message) || e).split('\n')[0];
@@ -49,6 +49,13 @@ async function notice(browser, name, [w, h, lang, flat]) {
       if (n.seen.words.some((x) => !x)) wrong.push('the notice has no words');
       if (n.seen.focus === 'button') wrong.push('the focus starts on a button: one press of Enter would answer');
       if (phone && n.seen.edge < 5) wrong.push(`the notice is ${n.seen.edge}px from the edge of the screen: Safari would take the colour of its bar from it`);
+      // nothing in the card makes it wider inside than it is: its words and its two buttons stay between its paddings
+      const fit = await page.evaluate(() => {
+        const c = document.getElementById('consent'), box = c.getBoundingClientRect(), cs = getComputedStyle(c), left = box.left + parseFloat(cs.paddingLeft), right = box.right - parseFloat(cs.paddingRight);
+        return { inner: c.scrollWidth, card: c.clientWidth, out: [...c.querySelectorAll('p, span, button')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && (b.right > right + 0.5 || b.left < left - 0.5); }).map((e) => e.id || e.className || e.tagName.toLowerCase()) };
+      });
+      if (fit.inner > fit.card) wrong.push(`the notice is ${fit.inner}px wide inside a card of ${fit.card}px`);
+      if (fit.out.length) wrong.push(`out of the card of the notice: ${fit.out.join(', ')}`);
 
       // the page behind cannot be used before an answer
       await page.waitForFunction(() => document.documentElement.classList.contains('ready'), null, { timeout: 30000 }).catch(() => wrong.push('the page does not get ready behind the notice'));
