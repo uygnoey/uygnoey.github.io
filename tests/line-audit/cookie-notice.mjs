@@ -36,6 +36,10 @@ const PATHS = ['all', 'settings', 'settings, advertising on', 'settings, all'];
 const AD = ['ad_storage', 'ad_user_data', 'ad_personalization'];
 const say = (s) => process.stdout.write(s + '\n');
 const first = (e) => String((e && e.message) || e).split('\n')[0];
+// A load that does not end in time tells nothing about the page: a font or a script of another host was late.
+// Such a run is made once more from its start, in a new context. The second time counts.
+const SLOW = -1, slow = (e) => /^page\.(goto|reload): Timeout/.test(first(e));
+const twice = async (run, ...a) => { const n = await run(...a, true); return n === SLOW ? run(...a, false) : n; };
 let bad = 0;
 
 const context = (browser, w, h, lang, flat) => {
@@ -88,7 +92,7 @@ const laid = (s, which, wide, W, buttons, switches) => {
 };
 
 // 1. The notice itself, at each setting.
-async function notice(browser, name, [w, h, lang, flat]) {
+async function notice(browser, name, [w, h, lang, flat], again) {
   const id = `${name} ${w}x${h} ${lang}${flat ? ' flat' : ''}`, phone = w < 700, wide = w >= WIDE, W = WORDS[lang], wrong = [];
   const ctx = await context(browser, w, h, lang, flat);
   let n = null;
@@ -184,13 +188,16 @@ async function notice(browser, name, [w, h, lang, flat]) {
       else if ((await screen(page)).screen !== 'first') wrong.push('the next visit does not start on the first screen');
     }
     say(`${id}: ${wrong.length ? 'WRONG — ' + wrong.join('; ') : 'ok'}${n && n.seen ? ` (shown at ${n.seen.at} ms, frame ${n.seen.frame}; page script at ${n.boot.at} ms, frame ${n.boot.frame})` : ''}`);
-  } catch (e) { wrong.push('x'); say(`${id}: FAILED TO RUN — ${first(e)}`); }
+  } catch (e) {
+    if (again && slow(e)) { say(`${id}: a load did not end in time; the run is made once more`); return SLOW; }
+    wrong.push('x'); say(`${id}: FAILED TO RUN — ${first(e)}`);
+  }
   finally { await ctx.close().catch(() => {}); }
   return wrong.length;
 }
 
 // 2. What is said to the statistics, for each way to a first answer.
-async function signals(browser, name, path) {
+async function signals(browser, name, path, again) {
   const id = `${name} signals, first answer: ${path}`, wrong = [], asked = [];
   const ctx = await context(browser, 367, 608, 'ko', false);
   try {
@@ -259,7 +266,10 @@ async function signals(browser, name, path) {
     if (s.config !== 1) wrong.push(`the statistics are started ${s.config} times, not once`);
     if (s.consent.some((c) => c[1].analytics_storage === 'denied')) wrong.push('visit statistics are turned off');
     say(`${id}: ${wrong.length ? 'WRONG — ' + wrong.join('; ') : 'ok'} (${asked.length} request${asked.length === 1 ? '' : 's'} held back; consent said ${s.consent.length} times)`);
-  } catch (e) { wrong.push('x'); say(`${id}: FAILED TO RUN — ${first(e)}`); }
+  } catch (e) {
+    if (again && slow(e)) { say(`${id}: a load did not end in time; the run is made once more`); return SLOW; }
+    wrong.push('x'); say(`${id}: FAILED TO RUN — ${first(e)}`);
+  }
   finally { await ctx.close().catch(() => {}); }
   return wrong.length;
 }
@@ -280,7 +290,7 @@ const SENSORS = `(() => {
   // whether the browser takes the tap of this check for a press of a visitor
   addEventListener('click', () => { window.__pressed = navigator.userActivation ? navigator.userActivation.isActive : true; }, true);
 })();`;
-async function sensors(browser, name) {
+async function sensors(browser, name, again) {
   const id = `${name} sensors`, wrong = [];
   const ctx = await context(browser, 367, 608, 'ko', false);
   let note = '';
@@ -317,7 +327,10 @@ async function sensors(browser, name) {
       note = ` (asked ${start} times at the start, ${end - start} more at the answer${note})`;
     }
     say(`${id}: ${wrong.length ? 'WRONG — ' + wrong.join('; ') : 'ok'}${note}`);
-  } catch (e) { wrong.push('x'); say(`${id}: FAILED TO RUN — ${first(e)}`); }
+  } catch (e) {
+    if (again && slow(e)) { say(`${id}: a load did not end in time; the run is made once more`); return SLOW; }
+    wrong.push('x'); say(`${id}: FAILED TO RUN — ${first(e)}`);
+  }
   finally { await ctx.close().catch(() => {}); }
   return wrong.length;
 }
@@ -342,12 +355,12 @@ const staged = async (type, tries) => {
 for (const [name, type, tries] of ENGINES) {
   const browser = await type.launch();
   say(`== ${name} ${browser.version()}`);
-  for (const c of CASES) bad += await notice(browser, name, c);
-  for (const path of PATHS) bad += await signals(browser, name, path);
+  for (const c of CASES) bad += await twice(notice, browser, name, c);
+  for (const path of PATHS) bad += await twice(signals, browser, name, path);
   await browser.close();
   const withStage = await staged(type, tries);
   if (!withStage) { say(`${name} sensors: the stage did not start (no WebGL here). The presses were not counted.`); bad++; continue; }
-  bad += await sensors(withStage, name);
+  bad += await twice(sensors, withStage, name);
   await withStage.close();
 }
 say(`TOTAL ${bad} thing${bad === 1 ? '' : 's'} wrong with the cookie notice`);

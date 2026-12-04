@@ -438,7 +438,7 @@ window.track = function (name, params) { if (window.gtag) window.gtag('event', n
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){const l=document.createElement('link');l.rel='modulepreload';l.href='./assets/world.js?v=e9cc70b85d';document.head.appendChild(l)}</script>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){const l=document.createElement('link');l.rel='modulepreload';l.href='./assets/world.js?v=8e51dd1031';document.head.appendChild(l)}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Unbounded:wght@500..800&display=swap">
 <script>
@@ -885,8 +885,9 @@ dialog[data-leaving]::backdrop{opacity:0}
   .idx-btn span,.tilt-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .tilt-btn{padding:0 13px}
   .pager{display:none}
-  .rail{right:max(8px,env(safe-area-inset-right))}
-  .rail button{height:clamp(17px,calc(var(--u)*5.6),26px)}
+  /* the ticks are the buttons left to move with here: each takes 24px, and they stand in the middle of what is under the bar */
+  .rail{right:max(8px,env(safe-area-inset-right));top:calc(50% + 24px)}
+  .rail button{height:24px}
   .flash{top:54px}
   .copy{left:var(--lx);top:48px;bottom:max(6px,env(safe-area-inset-bottom));width:min(50vw,540px);gap:clamp(6px,calc(var(--u)*2.3),10px)}
   .step[data-lay="L"] .copy{left:auto;right:var(--rx)}
@@ -974,6 +975,7 @@ dialog[data-leaving]::backdrop{opacity:0}
     html:not(.flat) .step[data-lay="T"] .copy[data-id="stack"]{top:42px;bottom:max(4px,env(safe-area-inset-bottom))}
     .dots button{height:26px}
     .dots .arr{width:28px;height:28px}
+    .rail{top:calc(50% + 21px)}
   }
 }
 
@@ -1259,7 +1261,7 @@ const root = document.documentElement, clamp = (v, a, b) => Math.min(b, Math.max
 const ESC = new Map([['&', '&amp;'], ['<', '&lt;'], ['>', '&gt;'], ['"', '&quot;'], ["'", '&#39;']]);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ESC.get(c));
 const track = (n, p) => { try { if (window.track) window.track(n, p); } catch (e) { /* stats never break the page */ } };
-const MAIL = 'mail@yeongyu.me', WORLD_URL = './assets/world.js?v=e9cc70b85d';
+const MAIL = 'mail@yeongyu.me', WORLD_URL = './assets/world.js?v=8e51dd1031';
 
 // ?probe= turns parts of the stage off or on, to find what a device does with them: nogl (no stage at all), noshadow, low | mid | high (force a quality tier), tilt (a slow tilt without a sensor)
 const QS = new URLSearchParams(location.search), PROBE = QS.get('probe') || '';

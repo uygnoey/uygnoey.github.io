@@ -2,7 +2,8 @@
 // and, at three widths, the page as it will be on the day the next employer is joined.
 // Then it holds every width against the wide screen: the words that show in a scene are the same at every width.
 // It ends with an error when one line breaks where it must not, when words are cut or differ, when the page throws,
-// or when the page under test is not the one that was meant (the stage did not start, the web fonts did not come).
+// or when the page under test is not the one that was meant (the stage did not start, the web fonts did not come),
+// or when a part of the page gave no line to read.
 // Usage: node run.mjs [base url] [engine ...]   (no engine named: both)
 import { readFileSync } from 'node:fs';
 import { chromium, webkit } from 'playwright';
@@ -24,9 +25,24 @@ const ENGINES = [
   ['chromium', chromium, [[], ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']]],
 ];
 
-async function open(browser, [w, h], lang, flat, at) {
+// A load that does not end in time tells nothing about the page: a font or a script of another host was late.
+// The page is opened once more, in a new context. The second time counts.
+const SLOW = /^page\.(goto|reload): Timeout/;
+async function open(browser, size, lang, flat, at) {
+  try { return await open1(browser, size, lang, flat, at); }
+  catch (e) {
+    if (!SLOW.test(String((e && e.message) || e))) throw e;
+    say(`  ${size[0]}x${size[1]} ${lang}: a load did not end in time; the page is opened once more`);
+    return open1(browser, size, lang, flat, at);
+  }
+}
+async function open1(browser, [w, h], lang, flat, at) {
   const phone = w < 700 || h < 500;
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: phone ? 2 : 1, isMobile: phone, hasTouch: phone, reducedMotion: flat ? 'reduce' : 'no-preference', locale: lang === 'ko' ? 'ko-KR' : 'en-US' });
+  // a context that did not open the page is closed here: nobody else has it
+  return load(ctx, lang, at).catch(async (e) => { await ctx.close().catch(() => {}); throw e; });
+}
+async function load(ctx, lang, at) {
   await ctx.addInitScript({ content: AUDIT });
   const page = await ctx.newPage(), errs = [];
   page.on('pageerror', (e) => errs.push(String((e && e.message) || e)));
@@ -70,9 +86,10 @@ for (const [name, type, tries] of ENGINES.filter((e) => !only.length || only.inc
       if (flat ? !s.flat : s.flat || !s.stage) wrong.push(flat ? 'the flat page was meant, the stage is on' : 'the stage is off');
       for (const f of FONTS) if (!s.fonts.some((x) => x.includes(f))) wrong.push(`the font ${f} did not come`);
       if (wrong.length) { say(`${id}: NOT THE PAGE THAT WAS MEANT — ${wrong.join('; ')}`); fatal++; continue; }
-      let n = 0; const lines = [];
+      let n = 0, read = 0; const lines = [], none = [];
       for (const part of at ? LATER_PARTS : PARTS) {
         for (const r of await t.page.evaluate((p) => window.__collect(p), part)) {
+          read += r.lines || 0; if (!r.lines) none.push(r.name);
           if (!r.flags.length) continue;
           n += r.flags.length; lines.push(`  [${r.name}]`, ...r.flags.slice(0, 40).map((f) => '     ' + f));
           if (r.flags.length > 40) lines.push(`     … +${r.flags.length - 40}`);
@@ -80,14 +97,16 @@ for (const [name, type, tries] of ENGINES.filter((e) => !only.length || only.inc
       }
       if (!flat && !at) (texts[lang] ||= {})[size.join('x')] = await t.page.evaluate(() => window.__texts());
       for (const e of t.errs) { n++; lines.push('  page error: ' + e); }
-      total += n; say(`${id}: ${n}`); if (lines.length) say(lines.join('\n'));
+      // a part that gave no line was not read: every rule passes on it, so the run is not a pass
+      if (none.length) { fatal++; lines.unshift(`  NOT READ — no line was found in: ${none.join(', ')}`); }
+      total += n; say(`${id}: ${n} (${read} lines read)`); if (lines.length) say(lines.join('\n'));
     } catch (e) { say(`${id}: FAILED TO RUN — ${String((e && e.message) || e).split('\n')[0]}`); fatal++; }
     finally { if (t) await t.ctx.close().catch(() => {}); }
   }
   // The same words at every width: what a scene says on the wide screen, it says on a phone, and nothing more.
   for (const [lang, by] of Object.entries(texts)) {
     const wide = by[WIDE];
-    if (!wide) { say(`${name} ${lang}: the words of ${WIDE} were not read, so no width was held against it`); fatal++; continue; }
+    if (!wide || !Object.keys(wide).length) { say(`${name} ${lang}: the words of ${WIDE} were not read, so no width was held against it`); fatal++; continue; }
     for (const [size, got] of Object.entries(by)) {
       if (size === WIDE) continue;
       const diff = [], bare = (a) => a.join('').replace(/\s+/g, '');

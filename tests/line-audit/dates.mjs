@@ -17,6 +17,10 @@ const PROBE = readFileSync(new URL('./dates.js', import.meta.url), 'utf8');
 const html = readFileSync(asked && args[0] ? args[0] : new URL('../../index.html', import.meta.url), 'utf8');
 const say = (s) => process.stdout.write(s + '\n');
 const first = (e) => String((e && e.message) || e).split('\n')[0];
+// A load that does not end in time tells nothing about the page: a font or a script of another host was late.
+// Such a run is made once more from its start, in a new context. The second time counts.
+const SLOW = -1, slow = (e) => /^page\.(goto|reload): Timeout/.test(first(e));
+const twice = async (run, ...a) => { const n = await run(...a, true); return n === SLOW ? run(...a, false) : n; };
 
 // the data of the page, read the way scripts/build-seo.mjs reads it
 const grab = (name) => {
@@ -79,7 +83,7 @@ const open = async (ctx, url) => {
 };
 
 // 1. The page on a day.
-async function day(browser, name, [w, h, lang, flat, d]) {
+async function day(browser, name, [w, h, lang, flat, d], again) {
   const id = `${name} ${w}x${h} ${lang}${flat ? ' flat' : ''}, ${d.at || 'today'}`, wrong = [];
   const ctx = await context(browser, w, h, lang, flat);
   try {
@@ -92,14 +96,17 @@ async function day(browser, name, [w, h, lang, flat, d]) {
     if (!wrong.length) wrong.push(...await page.evaluate((x) => window.__dates(x), { ...want(lang, d), stage: !flat }));
     wrong.push(...errs.map((e) => 'page error: ' + e));
     say(`${id}: ${wrong.length ? 'WRONG —\n   ' + wrong.join('\n   ') : 'ok'}`);
-  } catch (e) { wrong.push('x'); say(`${id}: FAILED TO RUN — ${first(e)}`); }
+  } catch (e) {
+    if (again && slow(e)) { say(`${id}: a load did not end in time; the run is made once more`); return SLOW; }
+    wrong.push('x'); say(`${id}: FAILED TO RUN — ${first(e)}`);
+  }
   finally { await ctx.close().catch(() => {}); }
   return wrong.length;
 }
 
 // 2. Who may set the day. The local page is given under the address of the real site, as the cookie check gives it; nothing is asked of
 //    the real site, and nothing is sent to the statistics.
-async function setting(browser, name) {
+async function setting(browser, name, again) {
   const id = `${name} the day from outside`, wrong = [], far = '2030-01-01';
   const days = (Math.floor((Date.UTC(2030, 0, 1) - Date.UTC(2016, 11, 1)) / 864e5) + 1).toLocaleString('en-US'); // what the first screen counts on that day
   const ctx = await context(browser, 367, 608, 'ko', false);
@@ -119,7 +126,10 @@ async function setting(browser, name) {
     if (siteAt !== site) wrong.push(`the site takes ?at: it counts ${siteAt} days with it and ${site} without`);
     if (preview !== days) wrong.push(`the preview does not take ?at: it counts ${preview} days on ${far}, not ${days}`);
     say(`${id}: ${wrong.length ? 'WRONG — ' + wrong.join('; ') : 'ok'} (the site counts ${site} days with and without ?at; a local copy and the preview count ${local} and ${preview} on ${far})`);
-  } catch (e) { wrong.push('x'); say(`${id}: FAILED TO RUN — ${first(e)}`); }
+  } catch (e) {
+    if (again && slow(e)) { say(`${id}: a load did not end in time; the run is made once more`); return SLOW; }
+    wrong.push('x'); say(`${id}: FAILED TO RUN — ${first(e)}`);
+  }
   finally { await ctx.close().catch(() => {}); }
   return wrong.length;
 }
@@ -136,8 +146,8 @@ for (const [name, type, tries] of ENGINES) {
   }
   if (!browser) { say(`${name}: the stage did not start (no WebGL here). The page was not read.`); bad++; continue; }
   say(`== ${name} ${browser.version()}`);
-  for (const c of CASES) bad += await day(browser, name, c);
-  bad += await setting(browser, name);
+  for (const c of CASES) bad += await twice(day, browser, name, c);
+  bad += await twice(setting, browser, name);
   await browser.close();
 }
 say(`TOTAL ${bad} thing${bad === 1 ? '' : 's'} wrong with what the page says on a day`);

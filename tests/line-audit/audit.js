@@ -17,6 +17,7 @@
 //   under, below   on the stage, the words of a scene start under the bar at the top, or end past the bottom of the screen
 //   lap       a line of one block stands on a line of another block: their letters overlap
 // A line that the text ends on purpose (<br>) is not counted. A colon may end a line.
+// Each part comes back with the number of lines that were read in it. The driver fails where that number is 0.
 // With it, __texts gives the words that show, scene by scene: the driver holds a phone against a wide screen with it.
 (() => {
   const END = /(?:[·—–\/→←(\[{+]|\s&)$/, START = /^[·—–\/)\]},.;:!?%×→]/;
@@ -143,7 +144,8 @@
         if (i < rows.length - 1 && END.test(z)) flags.push(`rowend ${who}: "${z.slice(-22)} ⏎ ${rows[i + 1][0].s.slice(0, 14)}"`);
       });
     }
-    return { name, flags: [...new Set(flags)] };
+    // with the flags, the number of lines that were read: where no line was read, no rule has said anything
+    return { name, lines: blocks.reduce((n, b) => n + b.lines.length, 0), flags: [...new Set(flags)] };
   };
 
   const S = (ms) => new Promise((r) => setTimeout(r, ms)), Q = (s) => document.querySelector(s), QA = (s) => [...document.querySelectorAll(s)];
@@ -186,7 +188,7 @@
     while ((n = w.nextNode())) {
       const t = n.nodeValue.replace(/\s+/g, ' ').trim(), p = n.parentElement;
       if (!t || /^[·/|—–-]$/.test(t) || p.closest(CONTROLS)) continue;
-      let shows = true;
+      let shows = !p.checkVisibility || p.checkVisibility(); // a text that is kept folded, or that the page skips, does not show
       for (let e = p; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || (cs.position === 'absolute' && parseFloat(cs.width) <= 1.5)) { shows = false; break; } }
       if (!shows) continue;
       const s = p.closest('.step'), scene = s ? s.id.replace(/^s-/, '') : 'page';
@@ -210,7 +212,7 @@
     }
     const dot = (k) => Q(`${lab} .dots button[data-lab="${k}"][aria-pressed]`), nLab = QA(`${lab} .dots button[aria-pressed]`).length;
     const open = async (sel, name, all) => {
-      const b = Q(sel); if (!b) { out.push({ name, flags: ['missing ' + sel] }); return; }
+      const b = Q(sel); if (!b) { out.push({ name, lines: 0, flags: ['missing ' + sel] }); return; }
       b.click(); await S(60);
       if (all) sheet.querySelectorAll('details').forEach((d) => { d.open = true; });
       await S(40); await settle();
