@@ -573,7 +573,6 @@ html:not(.js) .boot,html.flat .boot{display:none}
 .step[data-lay="T"] .copy{top:clamp(88px,12.5vh,140px);bottom:auto;margin-block:0;width:min(54vw,820px)}
 .copy[data-id="stack"]{width:min(88vw,1240px)!important}
 .copy[data-id="flow"]{left:7vw;width:86vw!important}
-.step[data-ch="work"] .lede,.step[data-ch="lab"] .lede{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 html.pick,html.pick body{cursor:pointer}
 .step[data-ch="exp"] .copy,.step[data-ch="arc"] .copy{width:min(88vw,1240px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto 1fr;column-gap:clamp(28px,5vw,96px);row-gap:14px;align-items:start}
 .step[data-ch="exp"] .kick,.step[data-ch="arc"] .kick{grid-column:1/-1}
@@ -602,7 +601,8 @@ html.en .h-xl{font-size:clamp(54px,8.2vw,150px);letter-spacing:-.05em}
 .h-l em,.h-m em{color:var(--acc)}
 .h-m{font:750 clamp(24px,2.9vw,46px)/1.16 var(--f-sans);letter-spacing:-.035em;text-wrap:balance}
 .role{margin-block:-.25em;font:500 clamp(12px,1.05vw,15px)/1.5 var(--f-disp);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
-.lede{max-width:33em;font:450 clamp(15px,1.22vw,19px)/1.66 var(--f-sans);color:var(--ink-2);text-wrap:pretty}
+/* --lines: the lines a text has room for where it stands. Nothing cuts a text that takes more: the line audit names it. */
+.lede{--lines:3;max-width:33em;font:450 clamp(15px,1.22vw,19px)/1.66 var(--f-sans);color:var(--ink-2);text-wrap:pretty}
 .lede b{color:var(--ink);font-weight:700}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font:500 13px/1.5 var(--f-mono);letter-spacing:.02em;color:var(--ink-2)}
 .live{display:inline-flex;align-items:center;gap:7px;padding:6px 10px 6px 9px;border-radius:999px;background:var(--ember);color:#0b2a24;font:700 11.5px/1 var(--f-sans);letter-spacing:0}
@@ -627,7 +627,8 @@ html.en .h-xl{font-size:clamp(54px,8.2vw,150px);letter-spacing:-.05em}
 .cue{display:flex;align-items:center;gap:10px;font:500 10.5px/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3)}
 .cue i{width:1px;height:26px;background:currentColor;transform-origin:50% 0;animation:cue 2s cubic-bezier(.6,0,.3,1) infinite}
 @keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
-.facts{display:flex;flex-wrap:wrap;gap:14px 28px}
+/* the facts of the introduction are in its sheet on every screen; the flat page, which has the room, keeps them in place */
+.facts{display:none;flex-wrap:wrap;gap:14px 28px}
 .facts dt{font:500 10.5px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:7px}
 .facts dd{font:600 14px/1.4 var(--f-sans)}
 .facts dd span{display:block;font:500 12px/1.4 var(--f-mono);color:var(--ink-2)}
@@ -656,6 +657,7 @@ html.en .h-xl{font-size:clamp(54px,8.2vw,150px);letter-spacing:-.05em}
 .ptab th{padding:0 0 8px;text-align:right;font:500 10.5px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
 .ptab th:first-child,.ptab td:first-child{text-align:left;font-family:var(--f-sans);font-weight:500}
 .ptab td{padding:7px 0;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;transition:color .5s}
+.ptab th+th,.ptab td+td{padding-left:10px}
 .ptab td:nth-child(2){color:var(--ink-3)}
 .ptab td:nth-child(3){color:var(--ink-3)}
 .copy[data-st="perf-a"] .ptab td:nth-child(2){color:var(--ink)}
@@ -774,6 +776,9 @@ dialog[data-leaving]::backdrop{opacity:0}
 .consent-k{font:800 19px/1.25 var(--f-sans);letter-spacing:-.03em}
 .consent-k:focus{outline:none}
 .consent p{font:450 13.5px/1.6 var(--f-sans)}
+/* a sentence keeps its line when it can; one that is wider than the card folds inside itself. A very low screen has no line to spare. */
+.consent p .st{display:inline-block}
+@media (max-height:340px){.consent p .st{display:inline}}
 .consent-a,.consent-t{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .consent-a{margin-top:4px}
 .consent-a button{height:44px;padding:0 14px;border:1px solid rgba(11,42,36,.26);border-radius:999px;background:none;font:600 13px/1 var(--f-sans);cursor:pointer;color:#0b2a24;transition:background .25s,color .25s,border-color .25s}
@@ -818,8 +823,7 @@ dialog[data-leaving]::backdrop{opacity:0}
   html.en .h-xl{font-size:clamp(46px,14.5vw,84px)}
   .h-l{font-size:clamp(27px,7.6vw,40px)}
   .h-m{font-size:clamp(21px,5.8vw,30px)}
-  .lede{font-size:14.5px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  .facts{display:none}
+  .lede{font-size:14.5px;line-height:1.6}
   .nums{gap:8px 22px}
   .nums b{font-size:28px}
   .nums span{font-size:9.5px;margin-top:6px}
@@ -837,11 +841,11 @@ dialog[data-leaving]::backdrop{opacity:0}
   .stages li{grid-template-columns:34px 4.4em 1fr;align-items:baseline;gap:8px;padding:7px 0;border-top-width:1px}
   html.en .stages li{grid-template-columns:34px 6.2em 1fr}
   .stages b{font-size:15px}.stages span{font-size:12.5px}
-  .step[data-ch="work"] .lede,.step[data-ch="lab"] .lede{-webkit-line-clamp:2}
+  .step[data-ch="work"] .lede,.step[data-ch="lab"] .lede{--lines:2}
   .tiles{gap:8px}.tiles li{padding:11px 12px 10px;border-radius:13px}.tiles b{font-size:clamp(19px,6.5vw,24px)}.tiles span{margin-top:6px;font-size:11.5px;line-height:1.35}
   .swap{font-size:clamp(26px,8.6vw,40px);gap:9px}
-  .ptab{font-size:11.5px}.ptab td{padding:5px 0}
-  .note{display:none}
+  .ptab{font-size:11.5px}.ptab td{padding-block:4px}
+  .note{font-size:11.5px;line-height:1.45}
   .ways li{padding:8px 0;font-size:14.5px}
   .fig .big{font-size:42px;column-gap:8px}.fig .big small{font-size:12.5px}.fig .line{font-size:19px}.fig span{font-size:12.5px}
   .filters{flex-wrap:nowrap;overflow-x:auto;max-width:none;width:calc(100% + 40px);margin:0 -20px;padding:0 20px;scrollbar-width:none}
@@ -886,7 +890,7 @@ html.flat .stk{grid-template-columns:repeat(2,1fr)}
 html.flat .bar{position:absolute}
 html.flat .swap s,html.flat .ptab td:nth-child(2){color:var(--ink-2)}
 html.flat .swap b,html.flat .ptab td:nth-child(3){color:var(--acc)}
-html.flat .lede,html.flat .step .lede{display:block}
+html.flat .lede,html.flat .step .lede{--lines:initial}
 html.flat .copy[data-id]{width:auto!important}
 html.flat .step[data-ch="exp"] .copy,html.flat .step[data-ch="arc"] .copy{display:flex}
 html.flat .side{display:contents}
@@ -905,7 +909,7 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <script>
 /* Preview only. A copy that the browser has kept is replaced by the newest one, once. */
 (function () {
-  var mine = '1a5c3b2';
+  var mine = 'd3b5793';
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
       if (!v || !v.sha || v.sha === mine || sessionStorage.getItem('yy-preview') === v.sha) return;
@@ -1033,15 +1037,15 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <h3>Experience</h3>
 <ul>
 <li><strong>BioNexus</strong> (바이오넥서스) · 2027.01 — · FDE · AX — FDE (Forward Deployed Engineer) · AX (AI Transformation)</li>
-<li><strong>Oprimed</strong> (오프리메드) · 2026.06 — 2026.12 · Team of three · Builder — Built the platform that de-identifies clinical source data and converts it to the CDISC SDTM international standard, for AI that runs virtual clinical trials<br>Clinical Source Data Platform, Medical-Term Unified Search MVP, Full PubMed Structured Parsing</li>
+<li><strong>Oprimed</strong> (오프리메드) · 2026.06 — 2026.12 · Team of three · Builder — Built the platform that de-identifies clinical source data and converts it to CDISC SDTM for virtual-trial AI<br>Clinical Source Data Platform, Medical-Term Unified Search MVP, Full PubMed Structured Parsing</li>
 <li><strong>THERAGEN BIO</strong> (테라젠바이오) · 2023.07 — 2026.03 — Built platforms for DNA/RNA experiments and analysis<br>DEEPOMICS FFPE Plus · PL, TheraSTRAND P1 · PL, TheraRADIANT, TheraMARINA, Celleb</li>
-<li><strong>KIDB</strong> · 2023.03 — 2023.06 — Maintained the bond &amp; money brokerage system between securities firms and banks, plus a next-generation POC/MVP moving the ProC/Delphi legacy to the web<br>Next-Generation System Project</li>
+<li><strong>KIDB</strong> · 2023.03 — 2023.06 — Maintained the bond &amp; money brokerage system between securities firms and banks; built its next-gen web POC/MVP<br>Next-Generation System Project</li>
 <li><strong>U&amp;IT Soft</strong> · 2022.11 — 2023.02 · Platform Development Team — Broadcasting &amp; telecom solutions — built LG HelloVision’s e-commerce service “Jecheol Jangteo”<br>LG HelloVision Jecheol Jangteo</li>
 <li><strong>MBI Solution</strong> (엠비아이솔루션) · 2022.05 — 2022.10 · Strategy &amp; Planning Dev Team — Chat-support solution R&amp;D — core development and upgrades of HappyTalk/HappyBot<br>HappyTalk/HappyBot core</li>
 <li><strong>Aconic</strong> (CONIALAB) · 2022.02 — 2022.04 · CONIA · Assistant Manager — E-commerce — built v2 of the closed-mall platform “CONIA Platform”<br>CONIA Platform v2</li>
 <li><strong>CJ DBASE&amp;</strong> (디베이스앤) · 2020.12 — 2022.01 · Tech Team · Assistant Manager (G4) · Systems Development Sr. Analyst — Marketing-report solutions and internal platforms at a search-ad marketing agency<br>OAuth2 internal SSO, Report Data Mail Sender, SMS delivery solution, TikTok · GA data fetchers, eBase, PRBase_COMMON, Internal common modules (React), AWS infrastructure management</li>
 <li><strong>Illuminarean LLC</strong> (일루미나리안) · 2019.09 — 2020.11 · Software Engineer — Built a renewable-energy funding platform<br>EnergyShares JP · Admin PL</li>
-<li><strong>Implit</strong> · 2017.06 — 2019.08 · Development Team · Researcher — Broadcast content solutions — broadcast management, ad booking and media-commerce systems for CJ HelloVision (outsourced)<br>CJ Usage-Based Ad UI Platform, Ad booking system upgrade, CJ Hello SmBot, CJ 8VSB Tcomm, CJ DBBP UI · P2 · Media Commerce, CJ Hello B2B project</li>
+<li><strong>Implit</strong> · 2017.06 — 2019.08 · Development Team · Researcher — Broadcast solutions — management, ad booking and media commerce for CJ HelloVision (outsourced)<br>CJ Usage-Based Ad UI Platform, Ad booking system upgrade, CJ Hello SmBot, CJ 8VSB Tcomm, CJ DBBP UI · P2 · Media Commerce, CJ Hello B2B project</li>
 <li><strong>Richôn</strong> · 2016.12 — 2017.05 — Built the company website with in-house ERP integration in mind<br>Company website</li>
 </ul>
 <h3>Most recent work — Oprimed</h3>
@@ -1216,7 +1220,7 @@ const STR = {
     'lab.intro': 'GitHub에서 직접 만들고 기여한 것들.',
     'arc.all': '전체', 'arc.contrib': '참여 · 기여도', 'arc.tasks': '주요 업무', 'arc.results': '성과', 'arc.tech': '사용 기술', 'arc.tools': '사용 도구',
     'stack.r': '기술 스택',
-    'contact.r': '연락처', 'contact.copy': '메일 주소 복사', 'contact.copied': '복사했습니다 ✓', 'contact.notion': 'Notion 경력기술서', 'cookie.title': '쿠키 설정', 'cookie.msg': '이 사이트는 방문 통계를 내려고 쿠키를 써요. 필수라서 여기서는 끌 수 없어요. 브라우저 설정에서는 끌 수 있어요.', 'cookie.more': '동의하면 광고 쿠키도 허용해요. 이 사이트에는 광고가 없어요. 연락처의 ‘쿠키 설정’에서 언제든 바꾸거나 거둘 수 있어요.', 'cookie.all': '모두 허용', 'cookie.manage': '설정 관리', 'cookie.pick': '선택 허용', 'cookie.need': '필수', 'cookie.need.d': '방문 통계, 늘 켜짐', 'cookie.ads': '광고', 'cookie.ads.d': '광고 쿠키', 'cookie.settings': '쿠키 설정',
+    'contact.r': '연락처', 'contact.copy': '메일 주소 복사', 'contact.copied': '복사했습니다 ✓', 'contact.notion': 'Notion 경력기술서', 'cookie.title': '쿠키 설정', 'cookie.msg': '<span class="st">이 사이트는 방문 통계를 내려고 쿠키를 써요.</span> <span class="st">필수라서 여기서는 끌 수 없어요.</span> <span class="st">브라우저 설정에서는 끌 수 있어요.</span>', 'cookie.more': '<span class="st">동의하면 광고 쿠키도 허용해요.</span> <span class="st">이 사이트에는 광고가 없어요.</span> <span class="st">연락처의 ‘쿠키 설정’에서 언제든 바꾸거나 거둘 수 있어요.</span>', 'cookie.all': '모두 허용', 'cookie.manage': '설정 관리', 'cookie.pick': '선택 허용', 'cookie.need': '필수', 'cookie.need.d': '방문 통계, 늘 켜짐', 'cookie.ads': '광고', 'cookie.ads.d': '광고 쿠키', 'cookie.settings': '쿠키 설정',
     'ld.profile': 'profile ....... 양연규 · Full-Stack Engineer',
     'pet.pill1': '세션 <b class="g">42%</b> · 주간 <b class="g">17%</b> · Fable <b class="g">12%</b>',
     'pet.pill2': '리셋 세션 3시간 42분 후 · 주간 2일 3시간 후',
@@ -1258,7 +1262,7 @@ const STR = {
     'lab.intro': 'Things I built and contributed on GitHub.',
     'arc.all': 'All', 'arc.contrib': 'Role · Contribution', 'arc.tasks': 'Key work', 'arc.results': 'Results', 'arc.tech': 'Tech', 'arc.tools': 'Tools',
     'stack.r': 'Tech stack',
-    'contact.r': 'Contact', 'contact.copy': 'Copy email', 'contact.copied': 'Copied ✓', 'contact.notion': 'Notion career doc', 'cookie.title': 'Cookie settings', 'cookie.msg': 'This site uses cookies for visit statistics. They are necessary, so they cannot be turned off here. You can turn them off in your browser settings.', 'cookie.more': 'With your consent, advertising cookies are allowed too. This site shows no ads. You can change or withdraw your choice at any time under “Cookie settings” in Contact.', 'cookie.all': 'Accept all', 'cookie.manage': 'Manage settings', 'cookie.pick': 'Accept selected', 'cookie.need': 'Necessary', 'cookie.need.d': 'Visit statistics, always on', 'cookie.ads': 'Advertising', 'cookie.ads.d': 'Advertising cookies', 'cookie.settings': 'Cookie settings',
+    'contact.r': 'Contact', 'contact.copy': 'Copy email', 'contact.copied': 'Copied ✓', 'contact.notion': 'Notion career doc', 'cookie.title': 'Cookie settings', 'cookie.msg': '<span class="st">This site uses cookies for visit statistics.</span> <span class="st">They are necessary, so they cannot be turned off here.</span> <span class="st">You can turn them off in your browser settings.</span>', 'cookie.more': '<span class="st">With your consent, advertising cookies are allowed too.</span> <span class="st">This site shows no ads.</span> <span class="st">You can change or withdraw your choice at any time under “Cookie settings” in Contact.</span>', 'cookie.all': 'Accept all', 'cookie.manage': 'Manage settings', 'cookie.pick': 'Accept selected', 'cookie.need': 'Necessary', 'cookie.need.d': 'Visit statistics, always on', 'cookie.ads': 'Advertising', 'cookie.ads.d': 'Advertising cookies', 'cookie.settings': 'Cookie settings',
     'ld.profile': 'profile ....... Yeongyu Yang · Full-Stack Engineer',
     'pet.pill1': 'Session <b class="g">42%</b> · Weekly <b class="g">17%</b> · Fable <b class="g">12%</b>',
     'pet.pill2': 'reset Session in 3h 42m · Weekly in 2d 3h',
@@ -1276,13 +1280,13 @@ const DATA = {
     { name: 'BioNexus', alt: { ko: '바이오넥서스', en: '' }, period: '2027.01 —', year: '2027', from: '2027-01-04', domain: '', role: 'FDE · AX', summary: { ko: 'FDE(Forward Deployed Engineer) · AX(AI Transformation)로 일하고 있습니다.', en: 'Working as FDE (Forward Deployed Engineer) · AX (AI Transformation).' }, soon: { ko: 'FDE(Forward Deployed Engineer) · AX(AI Transformation)로 일할 예정입니다.', en: 'Joining as FDE (Forward Deployed Engineer) · AX (AI Transformation).' }, plain: { ko: 'FDE(Forward Deployed Engineer) · AX(AI Transformation)', en: 'FDE (Forward Deployed Engineer) · AX (AI Transformation)' }, projects: [] },
     { name: 'Oprimed', alt: { ko: '오프리메드', en: '' }, period: '2026.06 — 2026.12', year: '2026', domain: { ko: '임상 데이터', en: 'Clinical data' },
       role: { ko: '3인 팀 · 구현 담당', en: 'Team of three · Builder' },
-      summary: { ko: '가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 비식별하고, CDISC SDTM 국제 표준으로 바꾸는 플랫폼 개발', en: 'Built the platform that de-identifies clinical source data and converts it to the CDISC SDTM international standard, for AI that runs virtual clinical trials' },
+      summary: { ko: '가상 임상시험을 하는 AI에게 전달할 임상 원본 데이터를 비식별하고, CDISC SDTM 국제 표준으로 바꾸는 플랫폼 개발', en: 'Built the platform that de-identifies clinical source data and converts it to CDISC SDTM for virtual-trial AI' },
       projects: { ko: ['임상 원본 데이터 플랫폼', '의학 용어 통합검색 MVP', 'PubMed 전체 정형 파싱'], en: ['Clinical Source Data Platform', 'Medical-Term Unified Search MVP', 'Full PubMed Structured Parsing'] } },
     { name: 'THERAGEN BIO', alt: { ko: '테라젠바이오', en: '' }, period: '2023.07 — 2026.03', year: '2023', domain: { ko: '바이오', en: 'Bio' }, role: '',
       summary: { ko: 'DNA/RNA 실험 및 분석에 대한 플랫폼 개발', en: 'Built platforms for DNA/RNA experiments and analysis' },
       projects: ['DEEPOMICS FFPE Plus · PL', 'TheraSTRAND P1 · PL', 'TheraRADIANT', 'TheraMARINA', 'Celleb'] },
     { name: { ko: 'KIDB자금중개', en: 'KIDB' }, alt: '', period: '2023.03 — 2023.06', year: '2023', domain: { ko: '금융', en: 'Finance' }, role: '',
-      summary: { ko: '증권사·은행 간 채권·자금을 중개하는 시스템 유지보수와, ProC/Delphi 레거시를 웹으로 바꾸는 차세대 시스템 POC/MVP', en: 'Maintained the bond & money brokerage system between securities firms and banks, plus a next-generation POC/MVP moving the ProC/Delphi legacy to the web' },
+      summary: { ko: '증권사·은행 간 채권·자금을 중개하는 시스템 유지보수와, ProC/Delphi 레거시를 웹으로 바꾸는 차세대 시스템 POC/MVP', en: 'Maintained the bond & money brokerage system between securities firms and banks; built its next-gen web POC/MVP' },
       projects: { ko: ['차세대 시스템 프로젝트'], en: ['Next-Generation System Project'] } },
     { name: { ko: '유앤아이티소프트', en: 'U&IT Soft' }, alt: '', period: '2022.11 — 2023.02', year: '2022', domain: { ko: '방송통신', en: 'Broadcasting & telecom' }, role: { ko: '플랫폼개발팀', en: 'Platform Development Team' },
       summary: { ko: '방송통신 솔루션 개발 — LG HelloVision 이커머스 「제철장터」 개발', en: 'Broadcasting & telecom solutions — built LG HelloVision’s e-commerce service “Jecheol Jangteo”' },
@@ -1301,7 +1305,7 @@ const DATA = {
     { name: 'Illuminarean LLC', alt: { ko: '일루미나리안', en: '' }, period: '2019.09 — 2020.11', year: '2019', domain: 'IT', role: 'Software Engineer',
       summary: { ko: '신재생 에너지 펀딩 플랫폼 개발', en: 'Built a renewable-energy funding platform' }, projects: ['EnergyShares JP · Admin PL'] },
     { name: { ko: '임플릿', en: 'Implit' }, alt: '', period: '2017.06 — 2019.08', year: '2017', domain: 'IT', role: { ko: '개발팀 · 연구원', en: 'Development Team · Researcher' },
-      summary: { ko: '방송 컨텐츠 솔루션 개발 — CJ 헬로비전 방송 관리·광고 청약·미디어 커머스 시스템 (CJ Hello 외주)', en: 'Broadcast content solutions — broadcast management, ad booking and media-commerce systems for CJ HelloVision (outsourced)' },
+      summary: { ko: '방송 컨텐츠 솔루션 개발 — CJ 헬로비전 방송 관리·광고 청약·미디어 커머스 시스템 (CJ Hello 외주)', en: 'Broadcast solutions — management, ad booking and media commerce for CJ HelloVision (outsourced)' },
       projects: { ko: ['CJ 광고 종량제 UI Platform', '광고 청약 시스템 고도화', 'CJ Hello SmBot', 'CJ 8VSB Tcomm', 'CJ DBBP UI · P2 · Media Commerce', 'CJ Hello B2B 사업'],
                   en: ['CJ Usage-Based Ad UI Platform', 'Ad booking system upgrade', 'CJ Hello SmBot', 'CJ 8VSB Tcomm', 'CJ DBBP UI · P2 · Media Commerce', 'CJ Hello B2B project'] } },
     { name: { ko: '리치온', en: 'Richôn' }, alt: '', period: '2016.12 — 2017.05', year: '2016', domain: '', role: '',
@@ -1376,7 +1380,7 @@ const DATA = {
     },
     perf: {
       big: { ko: '28.8초 → 0.004초', en: '28.8 s → 0.004 s' },
-      cap: { ko: '롱폼 필터 조회입니다. 느린 조회를 찾아 하나씩 줄였습니다. 같은 조건에서 고치기 전과 뒤를 잰 값이고, 값 검색만 로컬 측정입니다.', en: 'The long-format filter query. Slow queries were found and cut one by one. Figures were measured before and after under the same conditions; only the value search was measured locally.' },
+      cap: { ko: '같은 조건에서 고치기 전과 뒤를 잰 값입니다.', en: 'Before and after, under the same conditions.' },
       rows: [
         [{ ko: '롱폼 필터 조회', en: 'Long-format filter query' }, 28.8, 0.004],
         [{ ko: '대용량 후보 계산', en: 'Large-volume candidate calculation' }, 54, 0.04],
@@ -1391,36 +1395,42 @@ const DATA = {
 
   featured: [
     { title: 'DEEPOMICS FFPE Plus', company: { ko: '테라젠바이오', en: 'THERAGEN BIO' }, period: '2025.02 — 2025.05', badges: ['Project Lead', 'AI Bio Analysis · CLI & Web'],
+      lead: { ko: 'FFPE 조직 검체의 가짜 변이를 걸러 내고 진짜 변이를 찾는 분석 솔루션.', en: 'Filters false variants out of FFPE samples and finds the real ones.' },
       desc: { ko: 'FFPE 조직 검체의 가짜 변이를 걸러 내고 진짜 변이를 찾는 분석 솔루션. HDD 택배로 받던 30~60GB FASTQ 분석을, 로컬에서 100MB 이내로 추려 사내 AI 서버로 분석하는 온라인 구독·Pay-as-you-go 방식으로 바꿨습니다.',
               en: 'An analysis solution that filters out false variants in FFPE tissue samples and finds the real ones. Analysis of 30–60 GB FASTQ files shipped on HDDs by courier became an online subscription / pay-as-you-go service: data is trimmed locally to under 100 MB and analyzed on the in-house AI server.' },
       points: { ko: ['RabbitMQ 메시지 큐 · Spring Boot 백엔드 · React 웹', 'FASTQ 60GB → 100MB 이내 전처리 파이프라인', 'pip 패키지 · Docker 이미지로 CLI 사용 환경 제공', '분석 완료 알림 메일 (SMTP)'],
                 en: ['RabbitMQ message queue · Spring Boot back end · React web', 'Preprocessing pipeline: 60 GB FASTQ → under 100 MB', 'CLI delivered as a pip package and Docker image', 'Analysis-complete email notifications (SMTP)'] },
       tech: ['Kotlin', 'TypeScript', 'Go', 'Python', 'RabbitMQ', 'PostgreSQL', 'Nginx'], viz: 'compress' },
     { title: 'TheraSTRAND P1', company: { ko: '테라젠바이오', en: 'THERAGEN BIO' }, period: '2024.08 — 2025.01', badges: ['Project Lead', 'Bio RNA Analysis Tool'],
+      lead: { ko: 'RNA 분석 툴을 제로 베이스에서 설계·개발했습니다.', en: 'Designed and built the RNA analysis tool from scratch.' },
       desc: { ko: '분석자가 Read Count CSV를 요청받아 수작업으로 하던 RNA 분석을, 고객이 직접 업로드해 원하는 분석을 실행하는 툴로 제로 베이스에서 설계·개발했습니다.',
               en: 'RNA analysis that analysts ran by hand on request from Read Count CSVs became a tool where customers upload their data and run the analyses they want — designed and built from scratch.' },
       points: { ko: ['FastAPI 백엔드 · React/Electron 크로스플랫폼', 'AWS S3 · RDS · ECR · ECS 인프라 설계·구축', '데스크톱(Electron)과 웹 동시 지원'],
                 en: ['FastAPI back end · React/Electron cross-platform', 'Designed and built AWS infra: S3 · RDS · ECR · ECS', 'Runs both as a desktop (Electron) app and on the web'] },
       tech: ['React', 'Electron', 'FastAPI', 'PostgreSQL', 'MongoDB', 'AWS', 'TypeScript'], viz: 'strand' },
     { title: 'TheraMARINA', company: { ko: '테라젠바이오', en: 'THERAGEN BIO' }, period: '2024.01 — 2024.04', badges: [{ ko: '단독 수행', en: 'Solo build' }, 'File Transfer'],
+      lead: { ko: 'LIMS와 연동해 액세스 코드로 결과를 내려받는 웹 시스템을 만들었습니다.', en: 'Built a LIMS-integrated web system: results download by access code.' },
       desc: { ko: 'FTP 계정을 넘겨 분석 결과를 수동 전달하던 방식을 없애고, LIMS와 연동해 액세스 코드로 결과를 내려받는 웹 시스템을 기획부터 운영까지 단독으로 만들었습니다.',
               en: 'Replaced manual result delivery over FTP — which meant handing out FTP accounts — with a LIMS-integrated web system where customers download results with an access code. Planned, built and run solo.' },
       points: { ko: ['Spring Boot 백엔드 + 프론트엔드 풀스택', 'PDF · TXT · Excel 웹 프리뷰', '이후 재개 시 SvelteKit → Next.js 전환'],
                 en: ['Spring Boot back end + front end, full stack', 'In-browser previews for PDF · TXT · Excel', 'Moved from SvelteKit to Next.js when work resumed'] },
       tech: ['Java', 'Spring Boot', 'MyBatis', 'PostgreSQL', 'Svelte', 'Next.js'], viz: 'lock' },
     { title: 'Celleb', company: { ko: '테라젠바이오', en: 'THERAGEN BIO' }, period: '2023.07 — 2024.01', badges: ['Biomarker System', 'Medical Solution'],
+      lead: { ko: 'PubMed 초록을 모으고 유전체 변이 DB에서 바이오마커를 찾는 솔루션입니다.', en: 'Collects PubMed abstracts and finds biomarkers in curated variants.' },
       desc: { ko: 'PubMed 논문 초록을 수집·파싱하고, 큐레이터가 유전체 변이를 큐레이팅한 데이터베이스에서 바이오마커를 검색하는 솔루션입니다.',
               en: 'Collects and parses PubMed abstracts so curators can build a database of curated genomic variants, then search it for biomarkers.' },
       points: { ko: ['PubMed FTP 자동 수집·파싱 개선', 'Stream 처리 · 스토리지/메모리 최적화', 'Elasticsearch 기반 바이오마커 검색'],
                 en: ['Improved automatic PubMed FTP collection and parsing', 'Stream processing · storage/memory optimization', 'Elasticsearch-based biomarker search'] },
       tech: ['Java', 'MyBatis', 'MariaDB', 'Elasticsearch', 'jQuery', 'Tomcat'], viz: 'timer' },
     { title: { ko: '차세대 시스템', en: 'Next-Gen System' }, company: { ko: 'KIDB자금중개', en: 'KIDB' }, period: '2023.03 — 2023.06', badges: ['Architecture', 'POC · MVP'],
+      lead: { ko: '자금·채권 중개 시스템을 웹으로 옮기는 POC/MVP를 만들었습니다.', en: 'Built the web POC/MVP of a money & bond brokerage system.' },
       desc: { ko: '20년 이상 운영된 ProC/Delphi 기반 자금·채권 중개 시스템을 웹으로 옮기기 위한 아키텍처를 설계하고, 기술 스택을 정해 React + Spring Boot로 POC/MVP를 만들었습니다.',
               en: 'Designed the architecture for moving a ProC/Delphi money & bond brokerage system, in service for 20+ years, to the web; chose the stack and built a POC/MVP with React + Spring Boot.' },
       points: { ko: ['웹 전환 아키텍처 설계', '프레임워크 · DB 기술 스택 선정과 의사결정', '외주업체와 아키텍처 미팅'],
                 en: ['Web migration architecture', 'Framework and database selection and decisions', 'Architecture meetings with the outsourcing vendor'] },
       tech: ['Spring Boot', 'MyBatis', 'React'], viz: 'code' },
     { title: 'EnergyShares JP', company: 'Illuminarean LLC', period: '2019.09 — 2020.11', badges: ['Admin PL', 'Service'],
+      lead: { ko: '태양열·풍력 등 신재생 에너지 개발사가 펀딩을 관리하는 플랫폼.', en: 'A funding platform for solar, wind and other renewables developers.' },
       desc: { ko: '신재생 에너지(태양열, 풍력 등) 개발사가 부지와 계획을 가지고 펀딩 요청부터 완료까지 관리하는 플랫폼. 관리자(Admin) 사이트 PL을 맡았습니다.',
               en: 'A platform where renewable-energy developers (solar, wind and more) manage funding from request to completion with their sites and plans. I was PL for the admin site.' },
       points: { ko: ['Admin 사이트 PL', 'Public 사이트 · Back-End 개발 참여', 'Go · Echo 백엔드'],
@@ -1430,12 +1440,14 @@ const DATA = {
 
   lab: [
     { id: 'pet', cls: 'c-pet', title: 'Token Pet', kind: 'Open Source · Desktop App', url: 'https://github.com/BrilliantTiger/token-pet', meta: ['token-pet.yeongyu.me ↗', 'v1.2.2', '35 releases'], metaUrl: 'https://token-pet.yeongyu.me/', gh: { repo: 'BrilliantTiger/token-pet', alt: 'uygnoey/claude-pet', keys: [null, 'version', 'releases'] },
+      lead: { ko: '화면 위를 돌아다니며 Claude Code와 Codex 사용량을 지켜보는 데스크톱 펫.', en: 'A pet that roams your screen and watches Claude Code and Codex usage.' },
       desc: { ko: '화면 위를 돌아다니며 Claude Code와 Codex 사용량을 지켜보는 데스크톱 펫 (이전 이름 Claude Pet). macOS(AppKit 네이티브, Apple 공증)와 Windows를 지원하고, 사용량 필로 세션·주간·모델별 사용률과 리셋 시각을 보여 줍니다.',
               en: 'A desktop pet that roams your screen and watches your Claude Code and Codex usage (formerly Claude Pet). Runs on macOS (native AppKit, Apple-notarized) and Windows, with a usage pill showing session, weekly and per-model usage plus reset times.' },
       points: { ko: ['마우스가 다가가면 손을 흔들고, 스스로 돌아다니며 멀티 모니터를 건너다님', '토큰 소비가 급증하면 경고색 펄스, 세션 리셋을 감지하면 점프', 'pet.json + spritesheet로 내 펫 추가, 앱 안에서 자동 업데이트', 'README와 랜딩 페이지 4개 언어 (KO · EN · JA · ES)'],
                 en: ['Waves when your mouse comes near, roams on its own and hops across monitors', 'Warning pulse when token use spikes; jumps when a session resets', 'Add your own pet with pet.json + a spritesheet; updates itself in-app', 'README and landing page in 4 languages (KO · EN · JA · ES)'] },
       tags: ['Python', 'AppKit · PyObjC', 'py2app', 'Windows'] },
     { id: 'archify', cls: 'c-archify', title: 'Archify', kind: 'Contribution · tt-a1i/archify', url: 'https://github.com/tt-a1i/archify', meta: ['★ 102k', { ko: '기여 2건 · 머지', en: '2 contributions · merged' }, 'v3.0.0 · v3.1.0'],
+      lead: { ko: '새 언어를 데이터로 추가하는 Viewer UI 다국어 구조를 기여했습니다.', en: 'Contributed Viewer UI localization: new languages are added as data.' },
       desc: { ko: '아키텍처·워크플로우·시퀀스 다이어그램을 그려 주는 에이전트 스킬 Archify에, 새 언어를 렌더러 수정 없이 데이터로 추가하는 Viewer UI 다국어 구조를 기여했습니다. 기여 2건이 머지되어 v3.0.0과 v3.1.0에 들어갔습니다.',
               en: 'Contributed the Viewer UI localization structure to Archify, an agent skill that draws architecture, workflow and sequence diagrams, so new languages can be added as data without touching the renderer. Both contributions were merged and shipped in v3.0.0 and v3.1.0.' },
       points: { ko: ['meta.locale · meta.translations로 UI 번역을 데이터로 공급', '로케일로 번들 카탈로그를 고르고 키 단위로 덮어쓰는 구조', '누락·불일치 항목은 영어로 대체하고 커버리지를 보고', '한국어 437개 키 + 예시 카탈로그 (ja · de · fr · it · pt · ru)'],
@@ -1448,36 +1460,41 @@ const DATA = {
                 en: ['Deterministically rebuilds index · SQLite search · graph from canonical JSON (incremental builds)', 'Codex · Claude Code hooks inject the relevant blocks into every prompt', '2D/3D Graph View where links appear only after nodes actually collide'] },
       tags: ['Python', 'SQLite', 'Bun', 'Docker'] },
     { id: 'blog', cls: 'c-blog', title: 'skills-from-claude-blog', kind: 'Open Source · Automation', url: 'https://github.com/uygnoey/skills-from-claude-blog', meta: ['280 posts'],
+      lead: { ko: 'claude.com/blog 공식 글을 Claude Code 스펙 산출물로 바꾸는 저장소입니다.', en: 'Turns official claude.com/blog posts into Claude Code spec artifacts.' },
       desc: { ko: 'claude.com/blog 공식 글을 가져와, 글의 성격에 맞는 Claude Code 공식 스펙 산출물로 바꾸는 저장소입니다. 4시간마다 배치가 돌며 새 글을 반영합니다.',
               en: 'Pulls official posts from claude.com/blog and turns each one into the Claude Code spec artifacts that fit it. A batch job runs every 4 hours and picks up new posts.' },
       points: { ko: ['글마다 Skill · Subagent · Guide · Hook · Output Style · Plugin 중 맞는 스펙을 판정', '요약은 4개 언어 (EN · KO · ES · JA)', '원문에 없는 역할·패턴·스크립트는 만들지 않는 규칙'],
                 en: ['Decides per post: Skill · Subagent · Guide · Hook · Output Style · Plugin', 'Summaries in 4 languages (EN · KO · ES · JA)', 'Rule: never invent roles, patterns or scripts that aren’t in the source'] },
       tags: ['Python', 'Claude Code', 'Agent Skills'] },
     { id: 'e2e', cls: 'c-mini', title: 'e2e-loop', kind: 'Open Source · AI Tester', url: 'https://github.com/BrilliantTiger/e2e-loop', meta: ['MCP + Skill'],
+      lead: { ko: '웹 최종 E2E 시험을 이슈가 0이 될 때까지 라운드로 반복하는 AI 테스터입니다.', en: 'An AI tester repeating final web E2E rounds until issues reach zero.' },
       desc: { ko: '웹 최종 E2E 시험을 이슈가 0이 될 때까지 라운드로 반복하는 AI 테스터입니다. 회사에서 E2E 이슈 34건을 0건으로 줄인 방식을 그대로 떼어 냈습니다.',
               en: 'An AI tester that repeats final web E2E testing in rounds until the issue count reaches zero — the method that took E2E issues from 34 to 0 at work, extracted as is.' },
       points: { ko: ['실패는 세 번 다시 돌려 불안정한 시험과 구분', '증거 영상과 AI용 수정 시트를 남김', '테스터는 코드를 고치지 않음'],
                 en: ['A failure is rerun three times to tell it from a flaky test', 'Keeps evidence videos and a fix sheet written for AI', 'The tester never edits code'] },
       tags: ['TypeScript', 'MCP', 'Agent Skill', 'E2E'] },
-    { id: 'coworker', cls: 'c-mini', title: 'ai-coworker-without-me', kind: 'Open Source · MCP', url: 'https://github.com/BrilliantTiger/ai-coworker-without-me', meta: ['MCP'],
+    { id: 'coworker', cls: 'c-mini', title: 'ai-coworker-without-me', kind: 'Open Source · MCP', url: 'https://github.com/BrilliantTiger/ai-coworker-without-me', meta: [],
       desc: { ko: '동료의 AI와 내 AI가 직접 묻고 답하게 하는 MCP입니다. 정해진 값은 근거를 붙여 바로 답하고, 결정이 필요한 질문은 선택지와 추천을 붙여 사람에게 넘깁니다.',
               en: 'An MCP that lets a coworker’s AI and mine ask and answer each other directly. Settled facts are answered at once with evidence; questions that need a decision go to a person with options and a recommendation.' },
       points: { ko: ['Claude Code ↔ Codex · Mac ↔ Windows 연결', '중앙 서버 없이 직접 연결 · 종단 암호화', '끝나면 합의문에 사실 · 추측 · 갈린 의견 · 사람이 정할 것을 기록'],
                 en: ['Claude Code ↔ Codex · Mac ↔ Windows', 'Direct connection with no central server · end-to-end encrypted', 'Ends with an agreement note: facts · guesses · split opinions · decisions for people'] },
       tags: ['TypeScript', 'MCP', 'Claude Code', 'Codex'] },
     { id: 'erd', cls: 'c-mini', title: 'erd-skill', kind: 'Open Source · Claude Code Skill', url: 'https://github.com/uygnoey/erd-skill', meta: ['PostgreSQL 9.4 – 17'],
+      lead: { ko: '"ERD 그려줘" 한마디면 AI가 실제 DB 스키마를 읽어 ERD를 만드는 스킬입니다.', en: 'Say “draw the ERD” and the AI reads the real schema and draws it.' },
       desc: { ko: '"ERD 그려줘" 한마디면 AI가 DB에 직접 붙어 실제 스키마를 읽고, ERD와 스키마 정의서를 HTML 한 파일로 만드는 스킬입니다.',
               en: 'Say “draw the ERD” and the AI connects to the database, reads the real schema, and produces the ERD and schema reference as a single HTML file.' },
       points: { ko: ['라벨과 선이 겹치는 개수가 0이어야 통과', '그림이 스키마보다 오래되면 문서 생성을 거부', '4개 언어 (EN · KO · JA · ES)'],
                 en: ['Passes only when label and line overlaps count zero', 'Refuses to build the document when the diagram is older than the schema', '4 languages (EN · KO · JA · ES)'] },
       tags: ['Python', 'PostgreSQL', 'Agent Skill'] },
     { id: 'n2n', cls: 'c-mini', title: 'n2n-gaming-lan', kind: 'Open Source · Game VPN', url: 'https://github.com/uygnoey/n2n-gaming-lan', meta: ['GameLink'],
+      lead: { ko: 'BMW M Club Korea 회원들과 시뮬레이싱을 하려고 AI로 만든 게임 VPN입니다.', en: 'A gaming VPN built with AI so BMW M Club Korea members can sim-race.' },
       desc: { ko: 'BMW M Club Korea IT 임원으로, 회원들과 시뮬레이싱을 함께 하려고 AI로 만든 게임 VPN입니다.',
               en: 'A gaming VPN built with AI as an IT officer of BMW M Club Korea, so club members can sim-race together.' },
       points: { ko: ['n2n P2P VPN으로 게이밍 LAN을 자동 구축', '설치 스크립트 하나로 VPN 연결부터 시스템 트레이 앱까지'],
                 en: ['Sets up a gaming LAN automatically over an n2n P2P VPN', 'One install script, from VPN connection to a system-tray app'] },
       tags: ['PowerShell', 'n2n', 'P2P VPN'] },
     { id: 'social', cls: 'c-social', title: 'ai-social-batch-publisher', kind: 'Private · Content Pipeline', url: '', meta: ['Live · @ai.info.from.officials', 'Private repo'], metaUrl: 'https://www.instagram.com/ai.info.from.officials/',
+      lead: { ko: 'AI 글을 카드뉴스와 숏폼 영상으로 만드는 배치 프로젝트입니다.', en: 'A batch pipeline that turns AI posts into card news and short videos.' },
       desc: { ko: 'Claude 블로그 변환 저장소와 DeepLearning.AI The Batch의 AI 글을 가져와, 로컬 Codex를 작업자로 써서 카드뉴스와 숏폼 영상으로 만드는 배치 프로젝트입니다. 지금 Codex가 인스타그램 @ai.info.from.officials 에 자동으로 올리고 있습니다.',
               en: 'A batch pipeline that takes AI posts from the Claude blog conversion repo and DeepLearning.AI’s The Batch, and uses a local Codex as the worker to turn them into card news and short-form video. Codex now posts them automatically to Instagram @ai.info.from.officials.' },
       points: { ko: ['소스별 새 글을 찾아 카드뉴스 10장 · 캡션 · 릴스/쇼츠 대본 생성', 'OpenAI API 키 없이 codex exec 세션으로 콘텐츠 JSON 생성', 'Instagram Carousel 1:1 · Reels/Shorts 9:16 프레임 + ElevenLabs TTS', 'SVG/HTML로 때운 산출물은 검증에서 떨어뜨리고 다시 생성'],
@@ -1965,6 +1982,8 @@ const coName = (k) => (k === 'etc' ? t('x.arc.etc') : L(DATA.companies[k]) || k)
 const short = (v) => String(v).replace(/\s+LLC$/, '');
 // a scene carries the first sentence of a description; the sheet has all of it
 const lead1 = (v) => { const s = String(L(v) || ''), m = /^.*?[.!?](?=\s|$)/.exec(s); return m && m[0].length >= 24 ? m[0] : s; };
+// the sentence of a scene: short and whole, the same on every screen. The description it comes from is in the sheet.
+const leadOf = (x) => (x.lead ? String(L(x.lead)) : lead1(x.desc));
 const figOf = (viz) => {
   const big = (n, k, cap) => `<div class="fig"><p class="big">${n}<small>${esc(k)}</small></p><span>${esc(cap)}</span></div>`;
   if (viz === 'compress') return big('10×', t('v.compress.unit'), t('v.compress.cap'));
@@ -2005,12 +2024,12 @@ const COPY = {
     const f = WK[i];
     return `${kick('05', t('ch.work'), `${pad2(i + 1)} / ${pad2(WK.length)}`)}<h2 class="h-l">${esc(L(f.title))}</h2>
       <p class="meta">${seq([esc(L(f.company)), esc(f.period), ...(f.badges || []).map((x) => L(x)).flatMap(dotted).map((x) => esc(x))])}</p>
-      ${figOf(f.viz)}<p class="lede">${esc(lead1(f.desc))}</p>${moreBtn(t('x.more'), `data-open="work" data-i="${i}"`, L(f.title))}`;
+      ${figOf(f.viz)}<p class="lede">${esc(leadOf(f))}</p>${moreBtn(t('x.more'), `data-open="work" data-i="${i}"`, L(f.title))}`;
   },
   lab: () => {
     const l = DATA.lab[labSel], n = DATA.lab.length;
     return `${kick('06', t('lab.r'), `${pad2(labSel + 1)} / ${pad2(n)}`)}<h2 class="h-l one">${esc(l.title)}</h2><p class="meta one">${seq([esc(l.kind), ...labMeta(l)])}</p>
-      <p class="lede one">${esc(lead1(l.desc))}</p>${chips(l.tags || [], 3, ' one')}
+      <p class="lede one">${esc(leadOf(l))}</p>${chips(l.tags || [], 3, ' one')}
       <div class="acts one">${moreBtn(t('x.more'), `data-open="lab" data-i="${labSel}"`, l.title)}${l.url ? ext(l.url, 'GitHub') : ''}${l.metaUrl ? ext(l.metaUrl, t('x.site')) : ''}</div>
       <div class="dots one" role="group" aria-label="${esc(t('lab.r'))}"><button class="arr" type="button" data-lab="${(labSel + n - 1) % n}" aria-label="${esc(t('x.prev'))}">←</button>${DATA.lab.map((x, k) => `<button type="button" data-lab="${k}" aria-pressed="${k === labSel}" aria-label="${esc(x.title)}"></button>`).join('')}<button class="arr" type="button" data-lab="${(labSel + 1) % n}" aria-label="${esc(t('x.next'))}">→</button></div>
       <ul class="lablist">${DATA.lab.map((x) => `<li><h3>${esc(x.title)}</h3><p class="meta">${seq([esc(x.kind), ...labMeta(x)])}</p><p>${esc(L(x.desc))}</p>${x.url ? ext(x.url, 'GitHub', 'lnk') : ''}</li>`).join('')}</ul>`;
