@@ -461,30 +461,47 @@ function fArchive(N, arc, years) {
   return finish(b, N, { anchors, pick: true, push: 0.4, dim: true, strip: true });
 }
 
-// the stack: a column for each field. One layer of a column is one tool. The core is on top: two layers thick, and the core of the core is orange.
-function fStack(N, groups, mobile, perRow) {
-  const b = builder(), anchors = {}, n = groups.length, per = perRow > 0 && perRow < n ? perRow : mobile ? Math.ceil(n / 2) : n, rowsN = Math.ceil(n / per), gap = rowsN > 1 ? 9 : 13, SZ = 4, h = (SZ - 1) / 2, dz = gap + 4;
-  const X = groups.map((_, gi) => ((gi % per) - (per - 1) / 2) * gap), ZR = groups.map((_, gi) => (rowsN > 1 ? (Math.floor(gi / per) - (rowsN - 1) / 2) * dz : 0));
-  const tools = groups.reduce((s, g) => s + g.reduce((q, w) => q + (w ? 2 : 1) * SZ * SZ, 0), 0);
-  // the days the tools do not use are the floor the columns stand on
-  const W0 = (per - 1) * gap + SZ + 2, left = Math.max(0, N - tools), Dmin = (rowsN - 1) * dz + SZ + 4;
-  let W = W0 + 2, D = Dmin, layers = 0, over = left;
-  for (let L = 1; L <= 4; L++) for (let w = W0; w <= W0 + 4; w++) for (let dd = Dmin; dd <= Dmin + 8; dd++) { const r = left - L * w * dd; if (r >= 0 && r < over) { over = r; W = w; D = dd; layers = L; } }
-  for (let y = 0; y < layers; y++) for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) b.add(x - (W - 1) / 2, y + 0.5, z - (D - 1) / 2, PLINTH, -1, 0.95);
-  let id = 0;
-  groups.forEach((g, gi) => {
-    let y = layers;
-    g.forEach((w) => {
-      const th = w ? 2 : 1;
-      for (let l = 0; l < th; l++) for (let z = 0; z < SZ; z++) for (let x = 0; x < SZ; x++) b.add(X[gi] + x - h, y + l + 0.5, ZR[gi] + z - h, w === 2 ? ACCENT : w === 1 ? BASE : SOFT, id);
-      y += th + 0.34; id++;
+// the stack: the core of the core is the dome in the middle of a round plate. Round it stand the fields, each a wedge of balls:
+// one ball for a tool, the tools of the core light and nearest the middle. The days the balls do not use are the plate: rings of days that go round, the inner ones faster.
+const ball = (r, half) => { const c = [], R = Math.ceil(r), r2 = r * r; for (let y = half ? 0 : -R; y <= R; y++) for (let z = -R; z <= R; z++) for (let x = -R; x <= R; x++) if (x * x + y * y + z * z <= r2) c.push([x, y, z]); return c; };
+function fStack(N, fields) {
+  // A ball is 3 beads across. In a row the balls are 4.4 apart, the rows 4.2, and a full wedge is 2, 3, 4, 5 balls from the dome out: that leaves a lane between two wedges.
+  const b = builder(), anchors = {}, DOME = ball(5, true), BALL = ball(1.5), CAPS = [2, 3, 4, 5], R1 = 9.6, ALONG = 4.4, OUT = 4.2, RIM = R1 + (CAPS.length - 1) * OUT + 2.6, IN = 6.4;
+  for (const [x, y, z] of DOME) b.add(x, y + 0.5, z, ACCENT, 0, 1, 0);
+  const rowsOf = (n) => { let r = 1; while (r < CAPS.length && CAPS.slice(0, r).reduce((s, v) => s + v, 0) < n) r++; return r; };
+  // The places go round from the front. The longest wedges take the places at the front, where a name hangs from the rim; the others stand at the back, with their names over them.
+  const n = fields.length, place = fields.map((_, i) => -Math.PI / 2 + (i * TAU) / n).sort((p, q) => Math.sin(p) - Math.sin(q) || Math.cos(q) - Math.cos(p));
+  const turn = fields.map((g, k) => [rowsOf(g.length), k]).sort((p, q) => q[0] - p[0] || p[1] - q[1]);
+  const first = [];
+  let id = 1;
+  for (const g of fields) { first.push(id); id += g.length; }
+  turn.forEach(([rows, k], slot) => {
+    const g = fields[k], mid = place[slot], m = g.length;
+    // the rows share the balls in the proportion of their lengths
+    const cap = CAPS.slice(0, rows), sum = cap.reduce((s, v) => s + v, 0), cnt = cap.map((v) => Math.floor((m * v) / sum)), rest = cap.map((v, j) => [((m * v) / sum) % 1, j]).sort((p, q) => q[0] - p[0] || p[1] - q[1]);
+    for (let q = 0, need = m - cnt.reduce((s, v) => s + v, 0); q < need; q++) cnt[rest[q % rows][1]]++;
+    let j = 0;
+    cnt.forEach((c, row) => {
+      const r = R1 + row * OUT;
+      for (let i = 0; i < c; i++, j++) {
+        // a ball is turned to the middle, so the balls of a wedge stand the same way to each other in every wedge
+        const a = mid + ((i - (c - 1) / 2) * ALONG) / r, ux = Math.cos(a), uz = -Math.sin(a);
+        for (const [x, y, z] of BALL) b.add(ux * (r + z) - uz * x, 2.9 + y, uz * (r + z) + ux * x, g[j] ? BASE : SOFT, first[k] + j, 1, 0);
+      }
     });
-    // In two rows, a name above a column of the front row would lie across the columns behind it: there the name stands at the foot of its own column.
-    // A name is wider than the step from column to column: every second name stands a step higher.
-    const two = rowsN > 1, front = two && Math.floor(gi / per) === rowsN - 1, odd = (gi % per) % 2 === 1, size = two ? (mobile ? 1.35 : 1.5) : mobile ? 1.4 : 1.7;
-    anchors['stk.' + gi] = front ? { p: [X[gi], layers + 1.2 + (odd ? 2.8 : 0), ZR[gi] + h + 1.2], size } : { p: [X[gi], y + 0.9 + (odd ? 3.3 : 0), ZR[gi]], size };
+    const cs = Math.cos(mid), sn = Math.sin(mid), ro = R1 + (rows - 1) * OUT + 2.6 * Math.abs(cs);
+    anchors['stk.' + k] = sn > 0.01 ? { p: [cs * ro, 6.2, -sn * ro], size: 1.7 } : { p: [cs * (RIM + 0.8), 0.4, -sn * (RIM + 0.8)], size: 1.7, top: true };
   });
-  return Object.assign(finish(b, N, { anchors, sort: 'none', strip: true, pick: true, push: 0.35 }), { X: X.slice(0, per), rows: rowsN, colHalf: SZ / 2 });
+  // the plate: rings of days from the dome to the rim, as many beads as are left, shared out by the length of the rings
+  const left = Math.max(0, N - b.count), pitch = Math.sqrt((Math.PI * (RIM * RIM - IN * IN)) / Math.max(1, left)), rings = Math.max(1, Math.round((RIM - IN) / pitch)), scl = clamp(pitch * 0.9, 0.3, 0.85), radOf = (q) => IN + ((q + 0.5) * (RIM - IN)) / rings;
+  let used = 0, sumR = 0;
+  for (let q = 0; q < rings; q++) sumR += radOf(q);
+  for (let q = 0; q < rings; q++) {
+    const r = radOf(q), cnt = q === rings - 1 ? left - used : Math.min(left - used, Math.round((left * r) / sumR)), speed = Math.pow(IN / r, 1.5);
+    for (let i = 0; i < cnt; i++) { const a = ((i + (q % 2) * 0.5) / cnt) * TAU; b.add(Math.cos(a) * r, scl / 2, Math.sin(a) * r, PLINTH, -1, scl, speed); }
+    used += cnt;
+  }
+  return finish(b, N, { anchors, sort: 'none', strip: true, pick: true, push: 0.35, spin: 0.2, pivot: [0, 0, 0], c: [0, 2.5, 0] });
 }
 
 // contact: the sign in the middle of the address
@@ -530,8 +547,8 @@ function defOf(id) {
     'perf-b': { form: 'perfB', fitAs: 'perfA', theme: 'pine', az: -20, el: 11, m: { az: -58, el: 12, hide: 'perfB.' } },
     loop: { form: 'loop', theme: 'pine', az: -24, el: 34 },
     lab: { form: 'lab', theme: 'pine', az: -12, el: 4 },
-    archive: { form: 'archive', theme: 'ivory', lay: 'S', az: -28, el: 44 },
-    stack: { form: 'stack', theme: 'pine', az: 0, el: 17, hide: 'stk.', cols: true, m: { az: -24, el: 30, hide: '' } },
+    archive: { form: 'archive', theme: 'ivory', az: -28, el: 44 },
+    stack: { form: 'stack', theme: 'pine', az: 0, el: 31, m: { el: 42 } },
     contact: { form: 'at', theme: 'ember', az: -22, el: 8 },
   };
   if (fixed[id]) return fixed[id];
@@ -696,7 +713,7 @@ function program(gl, vs, fs) {
 const lin = (hex) => [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255].map((c) => Math.pow(c, 2.2));
 const srgb = (hex) => [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
 
-export async function createWorld({ canvas, tier = 'mid', mobile = false, data, stops: stopIds, probe = '', per = 0, onHover = null, onTheme = null }) {
+export async function createWorld({ canvas, tier = 'mid', mobile = false, data, stops: stopIds, probe = '', onHover = null, onTheme = null }) {
   const N = clamp(Math.round(data.n || 3600), 1200, 9000), FOV = 26, tanF = Math.tan(rad(FOV) / 2), TODAY = N - 1;
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: tier !== 'low', depth: true, stencil: false, powerPreference: 'high-performance' });
   if (!gl) throw new Error('no webgl2');
@@ -741,13 +758,12 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
       block: fBlock(N), strata: fStrata(N), street: fStreet(N, data.spans, mobile), pipeline: fPipeline(N, mobile), zero: fZero(N),
       perfA: fPerf(N, data.perf, false, mobile), perfB: fPerf(N, data.perf, true, mobile), loop: fLoop(N, data.loop || 4),
       compress: fCompress(N), helix: fHelix(N), lock: fLock(N), clock: fClock(N), code: fCode(N), sun: fSun(N),
-      lab: fLab(N, data.lab, mobile), archive: fArchive(N, data.arc, years), stack: fStack(N, data.stack, mobile, per), at: fAt(N),
+      lab: fLab(N, data.lab, mobile), archive: fArchive(N, data.arc, years), stack: fStack(N, data.stack), at: fAt(N),
     };
     for (const k in forms) { forms[k].key = k; if (old[k]) { forms[k].sel = old[k].sel; forms[k].ang = old[k].ang; } }
     S = stopIds.map((st) => {
       const id = st.id || st, d = Object.assign({}, defOf(id)), was = S.find((x) => x.id === id) || {};
-      // Columns in two rows cannot stand under the columns of text. They are seen from the side then, with their names on them, as on a phone.
-      if ((mobile || (d.form === 'stack' && forms.stack.rows > 1)) && d.m) Object.assign(d, d.m);
+      if (mobile && d.m) Object.assign(d, d.m);
       const s = { id, form: forms[d.form], fitForm: forms[d.fitAs || d.form], theme: TS[d.theme], lay: mobile ? 'M' : d.lay || st.lay || 'R', az: rad(d.az), el: rad(d.el), fit: d.fit || 1, hide: d.hide || '', cols: !!d.cols, ax: was.ax || null, box: was.box || null, focus: -1 };
       const k = data.spans.findIndex((x) => x.id === id);
       if (k >= 0) { s.focus = k; s.az += (forms.street.plots[k].cx / Math.max(1, forms.street.half)) * -0.09; }
@@ -1221,7 +1237,7 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
       const rest = Math.abs(camV.tx) + Math.abs(camV.ty) + Math.abs(camV.tz) < 0.05 && Math.abs(camV.ld) < 0.002 && Math.abs(camV.cx) + Math.abs(camV.cy) < 0.001 && Math.abs(camV.az) + Math.abs(camV.el) < 0.002;
       return { stop: S[cur].id, form: F.key, beads: b.map(r1), mid: c.map(r1), tags, w: VW, h: VH, seen, rest };
     },
-    relayout(m, perRow = 0) { if (m === mobile && perRow === per) return false; mobile = m; per = perRow; buildForms(); resize(); launch(1); return true; },
+    relayout(m) { if (m === mobile) return false; mobile = m; buildForms(); resize(); launch(1); return true; },
     resize,
     setActive(v) { api.active = v; onVis(); },
     stats() { const f = {}; for (const k in forms) f[k] = [forms[k].used, forms[k].spare]; return { ms: emaMs, dpr: CW / VW, w: VW, h: VH, beads: N, samples: SAMPLES, shadows: shadowsOn, stop: cur, moving, settled: arrived && time - retAt > flyT + 0.5 && moving < 0.5, forms: f, loose: S[cur].loose, px: VH / (2 * Math.exp(cam.ld) * tanF), street: forms.street.plots.map((q) => [q.days, q.w, q.d, q.top]) }; },

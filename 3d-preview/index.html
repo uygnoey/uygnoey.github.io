@@ -438,7 +438,7 @@ window.track = function (name, params) { if (window.gtag) window.gtag('event', n
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){const l=document.createElement('link');l.rel='modulepreload';l.href='./assets/world.js?v=596ca8f61e';document.head.appendChild(l)}</script>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){const l=document.createElement('link');l.rel='modulepreload';l.href='./assets/world.js?v=00800408db';document.head.appendChild(l)}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Unbounded:wght@500..800&display=swap">
 <script>
@@ -582,13 +582,12 @@ html:not(.js) .boot,html.flat .boot{display:none}
 .copy.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s .17s linear,visibility 0s .17s}
 .step[data-lay="L"] .copy{left:auto;right:calc(var(--gx) + 40px)}
 .step[data-lay="T"] .copy{top:clamp(88px,12.5vh,140px);bottom:auto;margin-block:0;translate:none;width:min(54vw,820px)}
-.copy[data-id="stack"]{width:min(88vw,1240px)!important}
 .copy[data-id="flow"]{left:7vw;width:86vw!important}
 html.pick,html.pick body{cursor:pointer}
-.step[data-ch="exp"] .copy,.step[data-ch="arc"] .copy{width:min(88vw,1240px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto 1fr;column-gap:clamp(28px,5vw,96px);row-gap:14px;align-items:start}
-.step[data-ch="exp"] .kick,.step[data-ch="arc"] .kick{grid-column:1/-1}
-.step[data-ch="exp"] .h-l,.step[data-ch="exp"] .meta,.step[data-ch="arc"] .h-l,.step[data-ch="arc"] .meta{grid-column:1}
-.step[data-ch="exp"] .copy::before,.step[data-ch="arc"] .copy::before{display:none}
+.step[data-ch="exp"] .copy{width:min(88vw,1240px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto 1fr;column-gap:clamp(28px,5vw,96px);row-gap:14px;align-items:start}
+.step[data-ch="exp"] .kick{grid-column:1/-1}
+.step[data-ch="exp"] .h-l,.step[data-ch="exp"] .meta{grid-column:1}
+.step[data-ch="exp"] .copy::before{display:none}
 .step[data-lay="T"] .copy::before{inset:-5vh -4vw -3vh -10vw}
 .side{grid-column:2;grid-row:2/span 2;display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding-top:8px}
 .copy::before{content:"";position:absolute;z-index:-1;inset:-12vh -6vw -12vh -10vw;background:radial-gradient(closest-side,var(--bg) 0,var(--bg) 46%,transparent 100%);opacity:.88;pointer-events:none}
@@ -701,13 +700,7 @@ html.en .h-xl{font-size:clamp(54px,8.2vw,150px);letter-spacing:-.05em}
 .filters button i{font:500 10.5px/1 var(--f-mono);font-style:normal;margin-left:6px;color:var(--ink-3)}
 .filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .filters button[aria-pressed="true"] i{color:inherit;opacity:.7}
-.hint{min-height:3.1em;max-width:34em;font:450 14px/1.55 var(--f-sans);color:var(--ink-2)}
-.hint b{color:var(--ink);font-weight:700}
-.stk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px 26px;width:100%}
-.onlyflat,.lablist{display:none}
-.stk h3{font:500 10.5px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
-.stk p{font:450 13.5px/1.5 var(--f-sans);color:var(--ink-2)}
-.stk p b{color:var(--ink);font-weight:700}
+.lablist{display:none}
 .mail{font:700 clamp(30px,5vw,84px)/1 var(--f-disp);letter-spacing:-.055em}
 .mail a{text-decoration:none}
 .mail a:hover{text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.12em}
@@ -808,7 +801,6 @@ dialog[data-leaving]::backdrop{opacity:0}
 @media (hover:hover){.consent-a button:not(.ok):hover{background:#0b2a24;border-color:#0b2a24;color:#f6f1e6}}
 @media (max-width:479px){.consent{padding:18px}.consent-a,.consent-t{grid-template-columns:minmax(0,1fr)}}
 
-@media (max-width:1100px){.stk{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* phones and narrow windows: the sculpture takes the top, the words the bottom */
 @media (max-width:760px) and (max-aspect-ratio:1499/1000),(max-aspect-ratio:3/4){
   .bar{height:58px}
@@ -847,9 +839,9 @@ dialog[data-leaving]::backdrop{opacity:0}
   .dots{gap:2px}.dots button{height:40px}.dots .arr{width:40px;height:40px}
   .more,.btn{height:40px;padding:0 15px;font-size:13px}
   .day-n{font-size:clamp(30px,10.6vw,40px)}
-  .copy[data-id="flow"],.copy[data-id="stack"]{left:var(--gx);width:auto!important}
-  .step[data-ch="exp"] .copy,.step[data-ch="arc"] .copy{display:flex}
-  .step[data-ch="exp"] .copy::before,.step[data-ch="arc"] .copy::before{display:block}
+  .copy[data-id="flow"]{left:var(--gx);width:auto!important}
+  .step[data-ch="exp"] .copy{display:flex}
+  .step[data-ch="exp"] .copy::before{display:block}
   .step[data-lay="T"] .copy::before{inset:-9vh 0 0 0}
   .side{display:contents}
   .stages{grid-template-columns:1fr}
@@ -866,13 +858,9 @@ dialog[data-leaving]::backdrop{opacity:0}
   .filters{flex-wrap:nowrap;overflow-x:auto;max-width:none;width:calc(100% + 40px);margin:0 -20px;padding:0 20px;scrollbar-width:none}
   .filters::-webkit-scrollbar{display:none}
   .filters button{flex:none}
-  .hint{min-height:3.1em;font-size:13px}
   .foot{font-size:11px;letter-spacing:0}
   .sheet-in{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
   .index{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
-  .stk{grid-template-columns:1fr 1fr;gap:9px 16px}
-  .stk h3{margin-bottom:4px;font-size:9.5px}.stk p{font-size:11px;line-height:1.38}
-  .copy[data-id="stack"] .h-m{font-size:17px}
   .sheet .filters{margin:16px -20px 8px}
   .mail{font-size:clamp(26px,8.4vw,44px)}
   .sheet{inset:auto 0 0 0;width:100%;height:90vh;height:90dvh;border-radius:22px 22px 0 0;transform:translateY(100%)}
@@ -908,20 +896,12 @@ dialog[data-leaving]::backdrop{opacity:0}
   .copy{left:var(--lx);top:48px;bottom:max(6px,env(safe-area-inset-bottom));translate:none;width:min(50vw,540px);gap:clamp(6px,calc(var(--u)*2.3),10px)}
   .step[data-lay="L"] .copy{left:auto;right:var(--rx)}
   .step[data-lay="T"] .copy{top:54px;bottom:auto;width:min(62vw,820px)}
-  .step[data-ch="exp"] .copy,.step[data-ch="arc"] .copy{right:var(--rx);width:auto;grid-template-columns:minmax(0,6fr) minmax(0,8fr);column-gap:20px;row-gap:clamp(4px,calc(var(--u)*1.6),7px)}
+  .step[data-ch="exp"] .copy{right:var(--rx);width:auto;grid-template-columns:minmax(0,6fr) minmax(0,8fr);column-gap:20px;row-gap:clamp(4px,calc(var(--u)*1.6),7px)}
   .copy[data-id="flow"]{left:var(--lx);right:var(--rx);width:auto!important}
-  /* the stack: its six fields in three columns on the left, the shape on the right */
-  html:not(.flat) .step[data-lay="T"] .copy[data-id="stack"]{top:48px;bottom:max(6px,env(safe-area-inset-bottom));margin-block:auto;width:min(66vw,600px)!important}
   .copy::before{inset:-6vh -4vw -6vh -6vw}
   .step[data-lay="T"] .copy::before{inset:-4vh -3vw -3vh -6vw}
   .side{gap:clamp(5px,calc(var(--u)*1.9),8px);padding-top:2px}
-  .step[data-ch="exp"] .h-l,.step[data-ch="arc"] .h-l{font-size:clamp(20px,calc(var(--u)*6.5),28px)}
-  /* all the projects: the button stands under the title, the filters take the wide column */
-  .step[data-ch="arc"] .copy{grid-template-columns:minmax(0,5fr) minmax(0,9fr);grid-template-rows:auto auto auto auto}
-  .step[data-ch="arc"] .side{display:contents}
-  .step[data-ch="arc"] .filters{grid-column:2;grid-row:2/span 2;max-width:none}
-  .step[data-ch="arc"] .hint{grid-column:2;grid-row:4}
-  .step[data-ch="arc"] .more{grid-column:1;grid-row:4;align-self:start;justify-self:start}
+  .step[data-ch="exp"] .h-l{font-size:clamp(20px,calc(var(--u)*6.5),28px)}
   .kick{gap:5px 18px;font-size:10.5px;letter-spacing:.1em}
   .kick i,.kick .dot{margin-right:-9px}
   .kick em{margin-left:-9px;padding-left:8px}
@@ -968,15 +948,10 @@ dialog[data-leaving]::backdrop{opacity:0}
   .dots .arr{width:32px;height:32px}
   .filters{gap:5px}
   .filters button{height:28px;padding:0 10px;font-size:11.5px}
-  .hint{min-height:0;font-size:12px;line-height:1.45}
   .stages{gap:0 14px}
   .stages li{gap:4px;padding-top:8px}
   .stages b{font-size:clamp(14px,calc(var(--u)*4.4),17px)}
   .stages span{font-size:11.5px;line-height:1.35}
-  .stk{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,calc(var(--u)*2),8px) 14px}
-  .stk h3{margin-bottom:3px;font-size:9.5px}
-  .stk p{font-size:10.5px;line-height:1.34}
-  .copy[data-id="stack"] .h-m{font-size:clamp(15px,calc(var(--u)*4.6),18px)}
   .mail{font-size:clamp(24px,calc(var(--u)*8.6),40px)}
   .foot{font-size:10.5px;line-height:1.6}
   /* a very low screen (a small phone on its side while the browser shows its bars): the bar and the gaps give their room to the words */
@@ -986,9 +961,7 @@ dialog[data-leaving]::backdrop{opacity:0}
     .tiles{gap:5px}
     .kick.then{margin-top:0}
     .role{margin-top:0}
-    .stk p{font-size:10px;line-height:1.3}
     .step[data-lay="T"] .copy{top:46px}
-    html:not(.flat) .step[data-lay="T"] .copy[data-id="stack"]{top:42px;bottom:max(4px,env(safe-area-inset-bottom))}
     .dots button{height:26px}
     .dots .arr{width:28px;height:28px}
     .rail{top:calc(50% + 21px)}
@@ -1003,20 +976,17 @@ html.flat .step:first-child{padding-top:120px;border-top:0}
 html.flat .step .copy,html.flat .step[data-lay] .copy{position:static;height:auto;width:auto;max-width:820px;margin:0 auto;padding:0 24px;transform:none;translate:none;opacity:1;visibility:visible;pointer-events:auto}
 html.flat .copy::before{display:none!important}
 html.flat .copy>*{opacity:1;transform:none}
-html.flat .rail,html.flat .pager,html.flat .prog,html.flat .bar-mid,html.flat .day,html.flat .cue,html.flat .place,html.flat .only3d,html.flat .one,html.flat .step[data-ch="lab"] .kick em{display:none}
-html.flat .onlyflat{display:inline}
-html.flat .copy .filters{display:none}
+html.flat .rail,html.flat .pager,html.flat .prog,html.flat .bar-mid,html.flat .day,html.flat .cue,html.flat .place,html.flat .one,html.flat .step[data-ch="lab"] .kick em{display:none}
 html.flat .lablist{display:grid;gap:24px;width:100%}
 html.flat .lablist h3{font:750 19px/1.3 var(--f-sans);letter-spacing:-.02em}
 html.flat .lablist p{margin-top:6px;font:450 15px/1.65 var(--f-sans);color:var(--ink-2)}
 html.flat .lablist .lnk{display:inline-block;margin-top:8px;font:500 12.5px/1 var(--f-mono)}
-html.flat .stk{grid-template-columns:repeat(2,1fr)}
 html.flat .bar{position:absolute}
 html.flat .swap s,html.flat .ptab td:nth-child(2){color:var(--ink-2)}
 html.flat .swap b,html.flat .ptab td:nth-child(3){color:var(--acc)}
 html.flat .lede,html.flat .step .lede{--lines:initial}
 html.flat .copy[data-id]{width:auto!important}
-html.flat .step[data-ch="exp"] .copy,html.flat .step[data-ch="arc"] .copy{display:flex}
+html.flat .step[data-ch="exp"] .copy{display:flex}
 html.flat .side{display:contents}
 html.flat .stages{grid-template-columns:40px max-content 1fr}
 html.flat .stages li{grid-column:1/-1;grid-template-columns:subgrid;align-items:baseline}
@@ -1033,7 +1003,7 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <script>
 /* Preview only. A copy that the browser has kept is replaced by the newest one, once. */
 (function () {
-  var mine = '86f29d2';
+  var mine = '7fab17d';
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
       if (!v || !v.sha || v.sha === mine || sessionStorage.getItem('yy-preview') === v.sha) return;
@@ -1290,7 +1260,7 @@ const root = document.documentElement, clamp = (v, a, b) => Math.min(b, Math.max
 const ESC = new Map([['&', '&amp;'], ['<', '&lt;'], ['>', '&gt;'], ['"', '&quot;'], ["'", '&#39;']]);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ESC.get(c));
 const track = (n, p) => { try { if (window.track) window.track(n, p); } catch (e) { /* stats never break the page */ } };
-const MAIL = 'mail@yeongyu.me', WORLD_URL = './assets/world.js?v=596ca8f61e';
+const MAIL = 'mail@yeongyu.me', WORLD_URL = './assets/world.js?v=00800408db';
 
 // ?probe= turns parts of the stage off or on, to find what a device does with them: nogl (no stage at all), noshadow, low | mid | high (force a quality tier), tilt (a slow tilt without a sensor)
 const QS = new URLSearchParams(location.search), PROBE = QS.get('probe') || '';
@@ -1793,16 +1763,16 @@ const X = {
     'x.name': '양연규', 'x.day1': '일 · 2016.12부터', 'x.day2': '구슬 하나가 하루입니다.', 'x.cue': '아래로', 'x.more': '자세히', 'x.close': '닫기', 'x.prev': '이전 장면', 'x.next': '다음 장면', 'x.index': '목차', 'x.tilt': '센서', 'x.tilt.no': '브라우저가 센서 거부를 기억하고 있습니다. 브라우저를 완전히 종료하고 다시 열면 다시 묻습니다.', 'pl.lab': '실험실', 'pl.bank': '거래소', 'pl.air': '방송국', 'pl.shop': '장터', 'pl.desk': '창구', 'pl.lot': '예정 부지',
     'ch.intro': '시작', 'ch.about': '소개', 'ch.exp': '경력', 'ch.now': '최근 작업', 'ch.work': '대표 프로젝트', 'ch.lab': '오픈소스', 'ch.arc': '전체 프로젝트', 'ch.stack': '기술 스택', 'ch.contact': '연락처',
     'x.exp.more': '프로젝트 %n개', 'x.exp.one': '프로젝트 1개', 'x.exp.next': '예정', 'x.lead.next': '2027년부터 <em>FDE · AX</em>.', 'x.lead.now': '지금은 <em>FDE · AX</em>.', 'x.exp.from': '%s 합류 예정', 'x.about.next': '2027년 1월부터 BioNexus에서 FDE · AX를 맡습니다.', 'x.about.now': '지금은 BioNexus에서 FDE · AX를 맡고 있습니다.', 'x.about.h': '백엔드부터 인프라까지<br>직접 설계하고 만듭니다.', 'x.about.p': 'Java와 Spring Boot가 주력입니다. Kotlin, Go, Python, TypeScript로도 서비스를 만들었습니다.', 'x.num.pj': '회사에서 진행한 프로젝트', 'x.num.tp': 'DEEPOMICS FFPE Plus 월 처리량', 'x.flow.k': '데이터 흐름', 'x.zero.h': '불일치 <em>0</em>. 노출 <em>0</em>.',
-    'x.arc.h': '프로젝트 <em>%n</em>개.', 'x.arc.hint': '막대 하나가 프로젝트 하나입니다. 한 줄이 한 해입니다. 주황색은 PL로 이끈 프로젝트입니다.', 'x.arc.list': '전체 목록', 'x.arc.n': '%n개', 'x.arc.etc': '그 외',
-    'x.stack.h': '기둥 하나가 한 분야입니다. 마디 하나가 도구 하나입니다. 주황이 주력입니다.', 'x.stack.flat': 'Java · Spring Boot가 주력입니다.', 'x.tip.now': '이번 달', 'x.tip.live': '지금', 'x.tip.mail': '눌러서 메일 주소 복사', 'x.site': '사이트', 'x.stat.pl': 'PL로 이끈 프로젝트',
+    'x.arc.h': '프로젝트 <em>%n</em>개.', 'x.arc.hint': '막대 하나가 프로젝트 하나입니다. 한 줄이 한 해입니다. 주황색은 PL로 이끈 프로젝트입니다.', 'x.arc.list': '전체 목록', 'x.arc.etc': '그 외',
+    'x.stack.h': '<em>Java · Spring Boot</em>가 주력입니다.', 'x.stack.g': '분야 %n개', 'x.stack.t': '도구 %n개', 'x.tip.now': '이번 달', 'x.tip.live': '지금', 'x.tip.mail': '눌러서 메일 주소 복사', 'x.site': '사이트', 'x.stat.pl': 'PL로 이끈 프로젝트',
     'x.dom': ['방송', '광고', '이커머스', '금융', '바이오', '임상 데이터'], 'x.lock.k': '외부 서버 접속률', 'x.lock.cap': 'FTP 접속 방식 제거 · 납품 방식 문의 월 10건 → 2건', 'x.loop': '개발 루프', 'x.cmp.a': '원본 데이터',
   },
   en: {
     'x.name': 'Yeongyu<br>Yang', 'x.day1': 'days since 2016.12', 'x.day2': 'One bead is one day.', 'x.cue': 'Scroll', 'x.more': 'Details', 'x.close': 'Close', 'x.prev': 'Previous scene', 'x.next': 'Next scene', 'x.index': 'Index', 'x.tilt': 'Sensors', 'x.tilt.no': 'The browser remembers that the sensors were refused. Close the browser completely and open it again: it asks again.', 'pl.lab': 'Lab', 'pl.bank': 'Exchange', 'pl.air': 'Station', 'pl.shop': 'Market', 'pl.desk': 'Front desk', 'pl.lot': 'Reserved lot',
     'ch.intro': 'Intro', 'ch.about': 'About', 'ch.exp': 'Career', 'ch.now': 'Recent work', 'ch.work': 'Selected work', 'ch.lab': 'Open source', 'ch.arc': 'All projects', 'ch.stack': 'Stack', 'ch.contact': 'Contact',
     'x.exp.more': '%n projects', 'x.exp.one': '1 project', 'x.exp.next': 'Upcoming', 'x.lead.next': 'From 2027 — <em>FDE · AX</em>.', 'x.lead.now': 'Now — <em>FDE · AX</em>.', 'x.exp.from': 'Joining %s', 'x.about.next': 'From January 2027 I join BioNexus in an FDE · AX role.', 'x.about.now': 'Today I work at BioNexus in an FDE · AX role.', 'x.about.h': 'Back end to infra,<br>built hands-on.', 'x.about.p': 'Java and Spring Boot are my main stack. I have also built services in Kotlin, Go, Python and TypeScript.', 'x.num.pj': 'Projects delivered at companies', 'x.num.tp': 'DEEPOMICS FFPE Plus monthly throughput', 'x.flow.k': 'Data flow', 'x.zero.h': '<em>Zero</em> mismatches. <em>Zero</em> exposures.',
-    'x.arc.h': '<em>%n</em> projects.', 'x.arc.hint': 'One bar is one project. One row is one year. Orange marks the ones led as PL.', 'x.arc.list': 'Full list', 'x.arc.n': '%n', 'x.arc.etc': 'Other',
-    'x.stack.h': 'One column is one field. One segment is one tool. Orange is the core.', 'x.stack.flat': 'Java and Spring Boot are the core.', 'x.tip.now': 'this month', 'x.tip.live': 'Now', 'x.tip.mail': 'Press to copy the address', 'x.site': 'Site', 'x.stat.pl': 'Projects led as PL',
+    'x.arc.h': '<em>%n</em> projects.', 'x.arc.hint': 'One bar is one project. One row is one year. Orange marks the ones led as PL.', 'x.arc.list': 'Full list', 'x.arc.etc': 'Other',
+    'x.stack.h': '<em>Java · Spring Boot</em> at the core.', 'x.stack.g': '%n fields', 'x.stack.t': '%n tools', 'x.tip.now': 'this month', 'x.tip.live': 'Now', 'x.tip.mail': 'Press to copy the address', 'x.site': 'Site', 'x.stat.pl': 'Projects led as PL',
     'x.dom': ['Broadcast', 'Ads', 'Commerce', 'Finance', 'Bio', 'Clinical data'], 'x.lock.k': 'external server access', 'x.lock.cap': 'FTP access removed · delivery-method inquiries 10 → 2 a month', 'x.loop': 'Dev loop', 'x.cmp.a': 'Raw data',
   },
 };
@@ -1862,15 +1832,16 @@ const PILL = COKEYS.filter((k) => SCENECO.has(k) || PJ.filter((p) => p.co === k)
 const inCo = (p, co) => co === 'all' || (co === 'etc' ? !PILL.includes(p.co) : p.co === co);
 const ARC = PJ.map((p) => { const sp = span(p.period) || { lo: M0, hi: M0 }, a = clamp(sp.lo - M0, 0, M - 1), b = clamp(sp.hi - M0, a, M - 1); return { m0: a, len: b - a + 1, pl: !!p.pl, cells: Array.from({ length: b - a + 1 }, (_, j) => [Math.floor((M0 + a + j) / 12) - 2016, (M0 + a + j) % 12]) }; });
 const Y0 = 2016, Y1 = Math.floor((M0 + Math.max(...ARC.map((p) => p.m0 + p.len - 1))) / 12);
-// the stack: every tool of a group is a part of its column, listed from the bottom. 2 = the core of the core, 1 = core.
-const CORE = ['Java', 'Spring Boot'], STK = [];
+// the stack: the core of the core is the ball in the middle of the stage. Every other tool goes round it on the ring of its field. 1 = core.
+const CORE = ['Java', 'Spring Boot'], STK = [CORE.join(' · ')];
 const coreB = (h) => CORE.reduce((x, n) => (new RegExp('<b>[^<]*' + n + '[^<]*</b>').test(x) ? x : x.replace(new RegExp('(^|[^A-Za-z>])(' + n + ')(?![A-Za-z])'), '$1<b>$2</b>')), String(h || ''));
 const STKG = DATA.stack.map((s) => {
   const cut = (x) => x.split('·').map((y) => y.trim()).filter(Boolean), bold = [], rest = [];
   s.lines.forEach((ln) => { const h = String(L(ln)); for (const m of h.matchAll(/<b>(.*?)<\/b>/g)) bold.push(...cut(m[1])); rest.push(...cut(h.replace(/<b>.*?<\/b>/g, ' · ').replace(/[()]/g, ' · '))); });
-  const all = [...bold, ...rest], top = [...all.filter((n) => CORE.includes(n)), ...all.filter((n) => !CORE.includes(n))];
-  return top.reverse().map((n) => { STK.push(n); return CORE.includes(n) ? 2 : bold.includes(n) ? 1 : 0; });
+  return [...bold, ...rest].filter((n) => !CORE.includes(n)).map((n) => { STK.push(n); return bold.includes(n) ? 1 : 0; });
 });
+// every tool that has a name on the page
+const TOOLS = STK.length - 1 + CORE.length;
 
 /* ---------- scenes ---------- */
 const SECTIONS = [
@@ -1879,13 +1850,13 @@ const SECTIONS = [
   { id: 'now', ch: 'now', lay: 'T' }, { id: 'flow', ch: 'now', lay: 'T' }, { id: 'zero', ch: 'now', lay: 'L' },
   { id: 'perf', ch: 'now', lay: 'R', stops: ['perf-a', 'perf-b'] }, { id: 'loop', ch: 'now', lay: 'R' },
   ...WK.map((_, i) => ({ id: 'work-' + i, ch: 'work', lay: i % 2 ? 'L' : 'R' })),
-  { id: 'lab', ch: 'lab', lay: 'R' }, { id: 'archive', ch: 'arc', lay: 'T' }, { id: 'stack', ch: 'stack', lay: 'T' }, { id: 'contact', ch: 'contact', lay: 'R' },
+  { id: 'lab', ch: 'lab', lay: 'R' }, { id: 'archive', ch: 'arc', lay: 'L' }, { id: 'stack', ch: 'stack', lay: 'R' }, { id: 'contact', ch: 'contact', lay: 'R' },
 ];
 const STOPS = [];
 SECTIONS.forEach((s, si) => (s.stops || [s.id]).forEach((id) => STOPS.push({ id, lay: s.lay, sec: si, ch: s.ch })));
 const CHAPTERS = ['intro', 'about', 'exp', 'now', 'work', 'lab', 'arc', 'stack', 'contact'];
 const stopOf = (id) => STOPS.findIndex((s) => s.id === id);
-let labSel = 0, arcCo = 'all';
+let labSel = 0;
 
 // ---- how the text is set
 // What reads as one piece is set as one piece: a date and a span of time, a number with its unit, a short group in brackets, words tied by a mark
@@ -2158,13 +2129,13 @@ const COPY = {
       <div class="dots one" role="group" aria-label="${esc(t('lab.r'))}"><button class="arr" type="button" data-lab="${(labSel + n - 1) % n}" aria-label="${esc(t('x.prev'))}">←</button>${DATA.lab.map((x, k) => `<button type="button" data-lab="${k}" aria-pressed="${k === labSel}" aria-label="${esc(x.title)}"></button>`).join('')}<button class="arr" type="button" data-lab="${(labSel + 1) % n}" aria-label="${esc(t('x.next'))}">→</button></div>
       <ul class="lablist">${DATA.lab.map((x) => `<li><h3>${esc(x.title)}</h3><p class="meta">${seq([esc(x.kind), ...labMeta(x)])}</p><p>${esc(L(x.desc))}</p>${x.url ? ext(x.url, 'GitHub', 'lnk') : ''}</li>`).join('')}</ul>`;
   },
-  archive: () => `${kick('07', t('ch.arc'))}<h2 class="h-l">${t('x.arc.h').replace('%n', PJ.length)}</h2><p class="meta">${seq([esc(`${ymOf(Math.min(...ARC.map((p) => p.m0)))} — ${ymOf(Math.max(...ARC.map((p) => p.m0 + p.len - 1)))}`)])}</p>
-    <div class="side"><div class="filters" role="group" aria-label="${esc(t('aria.filter'))}">${filterBtns(arcCo, 'data-co')}</div><p class="hint only3d" id="arcHint">${esc(t('x.arc.hint'))}</p>${moreBtn(t('x.arc.list'), 'data-open="arc"', t('ch.arc'))}</div>`,
-  stack: () => `${kick('08', t('stack.r'))}<h2 class="h-m"><span class="only3d">${esc(t('x.stack.h'))}</span><span class="onlyflat">${esc(t('x.stack.flat'))}</span></h2><div class="stk">${DATA.stack.map((s) => `<div><h3>${esc(s.h)}</h3><p>${coreB(L(s.lines[0]))}</p><p>${coreB(L(s.lines[1]))}</p></div>`).join('')}</div>`,
+  archive: () => `${kick('07', t('ch.arc'))}<h2 class="h-l">${t('x.arc.h').replace('%n', PJ.length)}</h2><p class="meta">${seq([esc(`${ymOf(Math.min(...ARC.map((p) => p.m0)))} — ${ymOf(Math.max(...ARC.map((p) => p.m0 + p.len - 1)))}`)])}</p>${moreBtn(t('x.arc.list'), 'data-open="arc"', t('ch.arc'))}`,
+  stack: () => `${kick('08', t('stack.r'))}<h2 class="h-m">${t('x.stack.h')}</h2><p class="meta">${stackMeta()}</p>${moreBtn(t('x.more'), 'data-open="stack"', t('stack.r'))}`,
   contact: () => `${kick('09', t('contact.r'))}<h2 class="mail"><a href="mailto:${MAIL}">mail@<wbr>yeongyu.me</a></h2>
     <div class="acts"><button class="btn solid" type="button" id="copyMail">${esc(t('contact.copy'))}</button>${ext('https://github.com/uygnoey', 'GitHub')}${ext('https://yeongyucareer.notion.site/info', t('contact.notion'))}${ext('https://www.instagram.com/uygnoey/', 'Instagram')}</div>
     <p class="foot">${t('hero.handle')}<br>© ${TODAY.slice(0, 4)} Yeongyu Yang · <button class="lnk" type="button" id="cookieSettings">${esc(t('cookie.settings'))}</button></p>`,
 };
+const stackMeta = () => seq([esc(t('x.stack.g').replace('%n', DATA.stack.length)), esc(t('x.stack.t').replace('%n', TOOLS))]);
 const copyOf = (id) => { const [k, i] = id.split('-'); return COPY[k](+i); };
 
 /* ---------- the sheet: everything the scenes leave out ---------- */
@@ -2186,9 +2157,13 @@ const SHEET = {
   lab: ({ i }) => { const l = DATA.lab[i]; return ['ch.lab', `<h1 id="sheetTitle">${esc(l.title)}</h1><p class="sub">${seq([esc(l.kind), ...labMeta(l)])}</p><p>${esc(L(l.desc))}</p>${ul(L(l.points))}${tg(l.tags)}<p>${l.url ? ext(l.url, 'GitHub') : ''}${l.metaUrl ? ext(l.metaUrl, t('x.site')) : ''}</p>`]; },
   arc: ({ co = 'all', i = -1 }) => {
     const list = PJ.map((p, k) => [p, k]).filter(([p]) => inCo(p, co));
-    return ['ch.arc', `<h1 id="sheetTitle">${esc(co === 'all' ? t('ch.arc') : coName(co))} · ${list.length}</h1><div class="filters" role="group" aria-label="${esc(t('aria.filter'))}">${filterBtns(co, 'data-sheet-co')}</div>
+    // what the bars on the stage are is said here, where the list is: only while the stage shows them
+    const bars = !isFlat() && active >= 0 && STOPS[active].id === 'archive';
+    return ['ch.arc', `<h1 id="sheetTitle">${esc(co === 'all' ? t('ch.arc') : coName(co))} · ${list.length}</h1>${bars ? `<p>${esc(t('x.arc.hint'))}</p>` : ''}<div class="filters" role="group" aria-label="${esc(t('aria.filter'))}">${filterBtns(co, 'data-sheet-co')}</div>
       <div class="plist">${list.map(([p, k]) => `<details data-k="${k}"${k === i ? ' open' : ''}><summary><time>${esc(p.period)}</time><b>${esc(L(p.title))}${p.pl ? '<i>PL</i>' : ''}</b><span>${esc(coName(p.co))}</span></summary><div class="pd">${projBody(p)}</div></details>`).join('')}</div>`];
   },
+  // every tool by its field: the names in bold are the core
+  stack: () => ['ch.stack', `<h1 id="sheetTitle">${t('x.stack.h')}</h1><p class="sub">${stackMeta()}</p>${DATA.stack.map((s) => `<h2>${esc(s.h)}</h2><p>${coreB(L(s.lines[0]))}</p><p>${coreB(L(s.lines[1]))}</p>`).join('')}`],
 };
 
 /* ---------- elements ---------- */
@@ -2310,7 +2285,6 @@ const tierOf = () => {
   if (mem <= 2 || cores <= 2) return 'low';
   return matchMedia('(pointer:coarse)').matches || mem <= 4 || cores <= 4 ? 'mid' : 'high';
 };
-const stkPer = () => { const el = !mobileQ.matches && $('.stk', main); return el ? getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length : 0; };
 const canGL = () => { try { return !!(window.WebGL2RenderingContext && document.createElement('canvas').getContext('webgl2')); } catch (e) { return false; } };
 const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
 function labels() {
@@ -2373,26 +2347,23 @@ function frameStage() {
     // A shape is 140px high at the least. Where the words leave less than that, the shape reaches under the words: there it has no names on it.
     if (m) { const y0 = 64, y1 = Math.max(y0 + 140, r.top - H * 0.03); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, w: 0.9, h: ((y1 - y0) / H) * 0.94, bare: y1 > r.top + 0.5 }; }
     // on a low screen the shape takes the side its words leave free, from under the bar to the bottom
-    else if (low && (st.lay !== 'T' || st.id === 'stack')) { const x0 = st.lay === 'L' ? 12 : r.right + 12, x1 = st.lay === 'L' ? r.left - 12 : W - 44, y0 = barH + 4, y1 = H - 6; box = { cx: (x0 + x1) / 2 / W, cy: (y0 + y1) / 2 / H, w: ((x1 - x0) / W) * 0.94, h: ((y1 - y0) / H) * 0.9 }; }
+    else if (low && st.lay !== 'T') { const x0 = st.lay === 'L' ? 12 : r.right + 12, x1 = st.lay === 'L' ? r.left - 12 : W - 44, y0 = barH + 4, y1 = H - 6; box = { cx: (x0 + x1) / 2 / W, cy: (y0 + y1) / 2 / H, w: ((x1 - x0) / W) * 0.94, h: ((y1 - y0) / H) * 0.9 }; }
     else if (st.lay === 'T') { const y0 = (st.ch === 'exp' ? expBot : r.bottom) + (low ? 8 : 26), y1 = low ? Math.max(y0 + 72, H - 8) : Math.max(y0 + 160, H - 56); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, h: ((y1 - y0) / H) * 0.9 }; }
     world.frame(st.id, box);
   });
 }
-// the columns of beads of a scene with columns of text stand under their columns
+// the columns of beads of the scene with columns of text stand under their columns
 function alignCols() {
   if (!world) return;
   frameStage();
-  for (const [id, sel] of [['flow', '.stages li'], ['stack', '.stk > div']]) {
-    const els = $$(sel, copies[STOPS[stopOf(id)].sec]);
-    if (els.length < 2 || mobileQ.matches) { world.align(id, 0, 0); continue; }
-    const a = els[0].getBoundingClientRect(), b = els[els.length - 1].getBoundingClientRect();
-    if (id === 'stack') world.align(id, a.left, b.left, true); else world.align(id, a.left + a.width / 2, b.left + b.width / 2);
-  }
+  const els = $$('.stages li', copies[STOPS[stopOf('flow')].sec]);
+  if (els.length < 2 || mobileQ.matches) { world.align('flow', 0, 0); return; }
+  const a = els[0].getBoundingClientRect(), b = els[els.length - 1].getBoundingClientRect();
+  world.align('flow', a.left + a.width / 2, b.left + b.width / 2);
 }
 function applySel() {
   if (!world) return;
   world.select('lab', new Set([labSel]));
-  world.select('archive', arcCo === 'all' ? null : new Set(PJ.map((p, k) => (inCo(p, arcCo) ? k : -1)).filter((k) => k >= 0)));
 }
 const tipOf = (key, g) => {
   if (key === 'block') return `${ymOf(0)} — ${TODAY.slice(0, 7).replace('-', '.')}`;
@@ -2421,7 +2392,7 @@ function act(h) {
   if (h.key === 'block') world.burst();
   else if (h.key === 'street') { const s = SPANS[h.grp]; if (s) goTo(stopOf(s.id)); }
   else if (h.key === 'lab') setLab(h.grp);
-  else if (h.key === 'archive') { track('archive_open', { project: String(L(PJ[h.grp].title)) }); openSheet('arc', { co: inCo(PJ[h.grp], arcCo) ? arcCo : 'all', i: h.grp }); }
+  else if (h.key === 'archive') { track('archive_open', { project: String(L(PJ[h.grp].title)) }); openSheet('arc', { co: 'all', i: h.grp }); }
   else if (h.key === 'at') copyMail();
 }
 // A browser tints its own bars, and the area around the page, from the colour of the page. Safari 26 reads it from the background of the body,
@@ -2455,7 +2426,7 @@ async function stage() {
   try {
     const { createWorld } = await within(import(WORLD_URL), 10000);
     $('#stage').addEventListener('webglcontextlost', (e) => { e.preventDefault(); console.warn('stage off: context lost'); stageOff(); });
-    world = await createWorld({ canvas: $('#stage'), tier: tierOf(), mobile: mobileQ.matches, probe: PROBE, per: stkPer(), onHover, onTheme, stops: STOPS.map((s) => ({ id: s.id, lay: s.lay })),
+    world = await createWorld({ canvas: $('#stage'), tier: tierOf(), mobile: mobileQ.matches, probe: PROBE, onHover, onTheme, stops: STOPS.map((s) => ({ id: s.id, lay: s.lay })),
       data: { n: N, years: Y1 - Y0 + 1, spans: SPANS.map((s) => ({ id: s.id, days: s.days, gap: 0, cat: s.cat, kind: s.kind, lot: s.lot })), perf: NOW.perf.rows.map((r) => [r[1], r[2]]), loop: NOW.ai.loop.length, lab: DATA.lab.length, arc: ARC, stack: STKG } });
     await drawLabels();
     applySel(); measure(); alignCols();
@@ -2576,17 +2547,6 @@ function setLab(k, from) {
 }
 // the chip that is on is in sight: the row moves only as far as the chip needs
 const showOn = (f) => { const b = f && $('[aria-pressed="true"]', f); if (!b) return; const fr = f.getBoundingClientRect(), br = b.getBoundingClientRect(); if (br.left < fr.left + 20) f.scrollLeft -= fr.left + 20 - br.left; else if (br.right > fr.right - 20) f.scrollLeft += br.right - fr.right + 20; };
-// how: 'focus' — a chip of this row was pressed and it had the focus; 'press' — it was pressed without the focus; nothing — the choice came from somewhere else
-function setArc(co, how) {
-  arcCo = co;
-  const c = copies[STOPS[stopOf('archive')].sec], x = ($('.filters', c) || {}).scrollLeft || 0;
-  c.innerHTML = COPY.archive(); applySel();
-  if (co !== 'all') $('#arcHint').innerHTML = `<b>${esc(coName(co))}</b> · ${esc(t('x.arc.n').replace('%n', PJ.filter((p) => inCo(p, co)).length))}`;
-  tidy(c); fit(c); eol(c);
-  // The row keeps its place when it is drawn again: a chip that was pressed stays under the finger.
-  const f = $('.filters', c); if (f) { f.scrollLeft = x; if (!how) showOn(f); }
-  if (how === 'focus') { const b = $(`[data-co="${co}"]`, c); if (b) b.focus({ preventScroll: true }); }
-}
 let skipK = -1; // the project a sheet opens on is counted where it was picked, not again when its row unfolds
 // A dialog leaves the way it came: the sheet goes down, or to the side on a wide screen, and the index fades. The veil over the page clears with it.
 // Every way of closing takes this road: the ×, Esc, a press outside, a pull. The dialog stays on top of the page until it is out of sight, and then it closes.
@@ -2635,7 +2595,6 @@ function setLang(l) {
   const k = Math.max(0, active);
   render(); chrome(); chap = -1; active = -1; measure();
   if (!isFlat()) { setActive(k); sync(); drawLabels(); alignCols(); }
-  if (arcCo !== 'all') setArc(arcCo);
 }
 // moves the reader to the scene on stage
 function focusScene() { const c = isFlat() || active < 0 ? main : copies[STOPS[active].sec], h = $('h1,h2', c); if (h) { h.tabIndex = -1; h.focus({ preventScroll: !isFlat() }); } }
@@ -2727,7 +2686,7 @@ function setup() {
   let rz = 0;
   let rzW = innerWidth, rzLow = lowQ.matches;
   // the lines are made again when the width changes, and when a screen becomes low or stops being low: its sizes follow the height then
-  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const wide = innerWidth !== rzW || lowQ.matches !== rzLow; rzW = innerWidth; rzLow = lowQ.matches; if (world) { if (world.relayout(mobileQ.matches, stkPer())) { drawLabels(); applySel(); } else world.resize(); } if (wide) fit(); measure(); alignCols(); sync(); if (wide) eol(); }, 120); });
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const wide = innerWidth !== rzW || lowQ.matches !== rzLow; rzW = innerWidth; rzLow = lowQ.matches; if (world) { if (world.relayout(mobileQ.matches)) { drawLabels(); applySel(); } else world.resize(); } if (wide) fit(); measure(); alignCols(); sync(); if (wide) eol(); }, 120); });
   // A phone tells of its bars on the visual viewport, and not always on the window. A zoom with two fingers is not a new size.
   if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (Math.abs(visualViewport.scale - 1) < 0.01) dispatchEvent(new Event('resize')); });
   addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; }, { passive: true });
@@ -2744,7 +2703,7 @@ function setup() {
   addEventListener('touchend', () => { if (world && !tiltLive) world.pointer(0, 0, false, false); }, { passive: true });
   // delegated: every control on the page
   document.addEventListener('click', (e) => {
-    const el = e.target.closest('[data-open],[data-go],[data-lang],[data-lab],[data-co],[data-sheet-co],[data-close],#copyMail,#cookieSettings,#idxBtn,#tiltBtn,#prev,#next,a[href]');
+    const el = e.target.closest('[data-open],[data-go],[data-lang],[data-lab],[data-sheet-co],[data-close],#copyMail,#cookieSettings,#idxBtn,#tiltBtn,#prev,#next,a[href]');
     if (!el) {
       if (!world || overUI(e.target) || isFlat()) return;
       if (!touch) { act(world.hovered()); return; }
@@ -2761,11 +2720,10 @@ function setup() {
       if (el.dataset.go == null) return;
     }
     if (el.dataset.go != null) { e.preventDefault(); if (indexDlg.open) { closeDlg(indexDlg); if (world) world.setActive(true); } goTo(+el.dataset.go); } // the page moves at once, under the index as it clears
-    else if (el.dataset.open) { const d = el.dataset; if (d.open === 'arc') openSheet('arc', { co: d.co || arcCo }); else openSheet(d.open, { i: +d.i || 0 }); }
+    else if (el.dataset.open) { const d = el.dataset; if (d.open === 'arc') openSheet('arc', { co: d.co || 'all' }); else openSheet(d.open, { i: +d.i || 0 }); }
     else if (el.dataset.lang) setLang(el.dataset.lang);
     else if (el.dataset.lab != null) setLab(+el.dataset.lab, document.activeElement === el ? el : null);
-    else if (el.dataset.co) setArc(el.dataset.co, document.activeElement === el ? 'focus' : 'press');
-    else if (el.dataset.sheetCo) { const had = document.activeElement === el; setArc(el.dataset.sheetCo); openSheet('arc', { co: el.dataset.sheetCo }); if (had) { const b = $(`[data-sheet-co="${el.dataset.sheetCo}"]`, sheetIn); if (b) b.focus({ preventScroll: true }); } }
+    else if (el.dataset.sheetCo) { const had = document.activeElement === el; openSheet('arc', { co: el.dataset.sheetCo }); if (had) { const b = $(`[data-sheet-co="${el.dataset.sheetCo}"]`, sheetIn); if (b) b.focus({ preventScroll: true }); } }
     else if (el.dataset.close != null) closeDlg(el.closest('dialog'));
     else if (el.id === 'copyMail') copyMail();
     else if (el.id === 'cookieSettings') openConsent();
