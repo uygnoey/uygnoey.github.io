@@ -1,0 +1,588 @@
+{
+ "what": "The text that parts of a scene showed before those parts moved into the sheet of the scene: one entry for each run of text between two tags, without its spaces and its marks. kept.mjs looks for each entry in the scene and in its sheet. When the data of the page changes, the entries of that scene change with it.",
+ "left": [
+  {
+   "scene": "stack",
+   "ko": "기둥 하나가 한 분야입니다. 마디 하나가 도구 하나입니다. 주황이 주력입니다.",
+   "en": "One column is one field. One segment is one tool. Orange is the core.",
+   "why": "These three lines explained the columns. The columns are gone, and the lines went with them."
+  },
+  {
+   "scene": "archive",
+   "ko": "<회사> · N개",
+   "en": "<employer> · N",
+   "why": "This line showed after an employer was picked in the scene. The filters are in the sheet now, and each of them has its number."
+  },
+  {
+   "scene": "exp-*, lab-*",
+   "ko": "+N",
+   "en": "+N",
+   "why": "The number of the names that a row of chips did not show. The sheet shows every name."
+  },
+  {
+   "scene": "lab-*",
+   "ko": "← →",
+   "en": "← →",
+   "why": "The arrows and the dots went from one project to the next in one scene. Each project is a scene now."
+  }
+ ],
+ "words": {
+  "ko": {
+   "stack": [
+    "backend",
+    "java",
+    "kotlin",
+    "python",
+    "go",
+    "node",
+    "springboot",
+    "jpa",
+    "mybatis",
+    "echo",
+    "gorm",
+    "fastapi",
+    "bun",
+    "frontend",
+    "typescript",
+    "javascript",
+    "html",
+    "css3",
+    "react",
+    "svelte",
+    "sveltekit",
+    "tailwindcss",
+    "thymeleaf",
+    "handlebars",
+    "jquery",
+    "electron",
+    "data",
+    "mysql",
+    "oracle",
+    "postgresql",
+    "mariadb",
+    "mongodb",
+    "ferretdb",
+    "elasticsearch",
+    "sqlite",
+    "infrapipeline",
+    "aws",
+    "s3rdsecrecs",
+    "nginx",
+    "rabbitmq",
+    "airflow",
+    "smtp",
+    "docker",
+    "collaboration",
+    "git",
+    "svn",
+    "jira",
+    "confluence",
+    "slack",
+    "ai",
+    "claudecode",
+    "cursorai",
+    "codex",
+    "mcp",
+    "agentskills",
+    "chatgpt",
+    "claude",
+    "perplexity",
+    "elevenlabs"
+   ],
+   "archive": [
+    "전체",
+    "31",
+    "오프리메드",
+    "3",
+    "테라젠바이오",
+    "5",
+    "kidb자금중개",
+    "1",
+    "유앤아이티소프트",
+    "mbi솔루션",
+    "에이코닉",
+    "cjdbase",
+    "9",
+    "illuminarean",
+    "임플릿",
+    "8",
+    "리치온",
+    "막대하나가프로젝트하나입니다한줄이한해입니다주황색은pl로이끈프로젝트입니다"
+   ],
+   "about": [
+    "education",
+    "중부대학교컴퓨터학과",
+    "공학사",
+    "200903201502",
+    "languagestudy",
+    "newyork어학연수",
+    "201505201611",
+    "career",
+    "201612now",
+    "6개분야",
+    "31",
+    "projects",
+    "3",
+    "projectlead",
+    "10",
+    "throughput"
+   ],
+   "exp-1": [
+    "임상원본데이터플랫폼",
+    "의학용어통합검색mvp",
+    "pubmed전체정형파싱"
+   ],
+   "exp-2": [
+    "deepomicsffpeplus",
+    "pl",
+    "therastrandp1",
+    "theraradiant"
+   ],
+   "exp-3": [
+    "차세대시스템프로젝트"
+   ],
+   "exp-4": [
+    "lghellovision제철장터"
+   ],
+   "exp-5": [
+    "happytalkhappybot",
+    "코어"
+   ],
+   "exp-6": [
+    "코니아플랫폼v2"
+   ],
+   "exp-7": [
+    "oauth",
+    "2사내",
+    "통합인증",
+    "reportdatamailsender",
+    "sms전송솔루션"
+   ],
+   "exp-8": [
+    "energysharesjp",
+    "adminpl"
+   ],
+   "exp-9": [
+    "cj광고종량제uiplatform",
+    "광고청약시스템고도화",
+    "cjhellosmbot"
+   ],
+   "exp-10": [
+    "리치온홈페이지"
+   ],
+   "flow": [
+    "in",
+    "입수",
+    "형식이제각각인원본",
+    "l1",
+    "비식별",
+    "탐지는자동확정은사람",
+    "l2",
+    "정리",
+    "환자키",
+    "시간키공통형식",
+    "l3",
+    "표준화",
+    "cdiscsdtm국제표준",
+    "out",
+    "내보내기",
+    "분석",
+    "제출용데이터"
+   ],
+   "zero": [
+    "2899",
+    "만행",
+    "정답데이터와대조",
+    "204파일",
+    "불일치0",
+    "0",
+    "건",
+    "운영32만행점검",
+    "식별정보노출0건",
+    "215",
+    "api",
+    "화면57개",
+    "api215개서버",
+    "db",
+    "화면",
+    "시험까지구현",
+    "340",
+    "ai테스터로21라운드에서0건"
+   ],
+   "perf": [
+    "대상",
+    "이전",
+    "이후",
+    "롱폼필터조회",
+    "288초",
+    "0004초",
+    "대용량후보계산",
+    "54초",
+    "004초",
+    "데이터셋목록api",
+    "25초",
+    "0007초",
+    "값검색",
+    "로컬측정",
+    "215초",
+    "006초",
+    "키32회확정",
+    "1208초",
+    "27초",
+    "900만번째행조회",
+    "194초",
+    "09초",
+    "환자키조회",
+    "44초",
+    "035초",
+    "같은조건에서고치기전과뒤를잰값입니다"
+   ],
+   "loop": [
+    "만드는ai와판정하는ai를나눕니다",
+    "회의에서코드까지",
+    "이슈가0이될때까지도는ai테스터",
+    "같은기억을쓰는위키"
+   ],
+   "lab-0": [
+    "python",
+    "appkit",
+    "pyobjc",
+    "py2app",
+    "github",
+    "사이트"
+   ],
+   "lab-1": [
+    "javascript",
+    "i18n",
+    "jsonschema",
+    "github"
+   ],
+   "lab-2": [
+    "python",
+    "sqlite",
+    "bun",
+    "github"
+   ],
+   "lab-3": [
+    "python",
+    "claudecode",
+    "agentskills",
+    "github"
+   ],
+   "lab-4": [
+    "typescript",
+    "mcp",
+    "agentskill",
+    "github"
+   ],
+   "lab-5": [
+    "typescript",
+    "mcp",
+    "claudecode",
+    "github"
+   ],
+   "lab-6": [
+    "python",
+    "postgresql",
+    "agentskill",
+    "github"
+   ],
+   "lab-7": [
+    "powershell",
+    "n2n",
+    "p2pvpn",
+    "github"
+   ],
+   "lab-8": [
+    "typescript",
+    "bun",
+    "codexcli",
+    "사이트"
+   ]
+  },
+  "en": {
+   "stack": [
+    "backend",
+    "java",
+    "kotlin",
+    "python",
+    "go",
+    "node",
+    "springboot",
+    "jpa",
+    "mybatis",
+    "echo",
+    "gorm",
+    "fastapi",
+    "bun",
+    "frontend",
+    "typescript",
+    "javascript",
+    "html",
+    "css3",
+    "react",
+    "svelte",
+    "sveltekit",
+    "tailwindcss",
+    "thymeleaf",
+    "handlebars",
+    "jquery",
+    "electron",
+    "data",
+    "mysql",
+    "oracle",
+    "postgresql",
+    "mariadb",
+    "mongodb",
+    "ferretdb",
+    "elasticsearch",
+    "sqlite",
+    "infrapipeline",
+    "aws",
+    "s3rdsecrecs",
+    "nginx",
+    "rabbitmq",
+    "airflow",
+    "smtp",
+    "docker",
+    "collaboration",
+    "git",
+    "svn",
+    "jira",
+    "confluence",
+    "slack",
+    "ai",
+    "claudecode",
+    "cursorai",
+    "codex",
+    "mcp",
+    "agentskills",
+    "chatgpt",
+    "claude",
+    "perplexity",
+    "elevenlabs"
+   ],
+   "archive": [
+    "all",
+    "31",
+    "oprimed",
+    "3",
+    "theragenbio",
+    "5",
+    "kidb",
+    "1",
+    "uit",
+    "soft",
+    "mbisolution",
+    "aconic",
+    "cjdbase",
+    "9",
+    "illuminarean",
+    "implit",
+    "8",
+    "richôn",
+    "onebarisoneprojectonerowisoneyearorangemarkstheonesledaspl"
+   ],
+   "about": [
+    "education",
+    "joongbuuniversitycomputerscience",
+    "beng",
+    "200903201502",
+    "languagestudy",
+    "languagestudyinnewyork",
+    "201505201611",
+    "career",
+    "201612now",
+    "6fields",
+    "31",
+    "projects",
+    "3",
+    "projectlead",
+    "10",
+    "throughput"
+   ],
+   "exp-1": [
+    "clinicalsourcedataplatform",
+    "medicalterm",
+    "unifiedsearchmvp",
+    "fullpubmedstructuredparsing"
+   ],
+   "exp-2": [
+    "deepomicsffpeplus",
+    "pl",
+    "therastrandp1",
+    "theraradiant"
+   ],
+   "exp-3": [
+    "nextgeneration",
+    "systemproject"
+   ],
+   "exp-4": [
+    "lghellovisionjecheoljangteo"
+   ],
+   "exp-5": [
+    "happytalkhappybot",
+    "core"
+   ],
+   "exp-6": [
+    "coniaplatformv2"
+   ],
+   "exp-7": [
+    "oauth",
+    "2internal",
+    "sso",
+    "reportdatamailsender",
+    "smsdeliverysolution"
+   ],
+   "exp-8": [
+    "energysharesjp",
+    "adminpl"
+   ],
+   "exp-9": [
+    "cj",
+    "usagebased",
+    "aduiplatform",
+    "adbookingsystemupgrade",
+    "cjhellosmbot"
+   ],
+   "exp-10": [
+    "companywebsite"
+   ],
+   "flow": [
+    "in",
+    "intake",
+    "sourcefilesineveryshape",
+    "l1",
+    "deidentify",
+    "detectionisautomaticconfirmationishuman",
+    "l2",
+    "arrange",
+    "patientkey",
+    "timekeyonecommonshape",
+    "l3",
+    "standardize",
+    "cdiscsdtmtheinternationalstandard",
+    "out",
+    "export",
+    "dataforanalysisandsubmission"
+   ],
+   "zero": [
+    "2899m",
+    "rows",
+    "checkedagainstanswer",
+    "data",
+    "204files",
+    "0mismatches",
+    "0",
+    "identifierexposuresfoundina",
+    "320krow",
+    "productioncheck",
+    "215",
+    "api",
+    "57screens",
+    "215apisbuilt",
+    "fromserveranddbtouiandtests",
+    "340",
+    "downtozerobyround",
+    "21with",
+    "anaitester"
+   ],
+   "perf": [
+    "target",
+    "before",
+    "after",
+    "longformat",
+    "filterquery",
+    "288s",
+    "0004s",
+    "largevolume",
+    "candidatecalculation",
+    "54s",
+    "004s",
+    "datasetlistapi",
+    "25s",
+    "0007s",
+    "valuesearch",
+    "measuredlocally",
+    "215s",
+    "006s",
+    "confirmingkeys",
+    "32times",
+    "1208s",
+    "27s",
+    "readingthe",
+    "9millionth",
+    "row",
+    "194s",
+    "09s",
+    "patientkey",
+    "lookup",
+    "44s",
+    "035s",
+    "beforeandafterunderthesameconditions"
+   ],
+   "loop": [
+    "oneaibuildsanotherjudges",
+    "frommeetingtocode",
+    "anaitesterthatloopsuntilzeroissues",
+    "awikiassharedmemory"
+   ],
+   "lab-0": [
+    "python",
+    "appkit",
+    "pyobjc",
+    "py2app",
+    "github",
+    "site"
+   ],
+   "lab-1": [
+    "javascript",
+    "i18n",
+    "jsonschema",
+    "github"
+   ],
+   "lab-2": [
+    "python",
+    "sqlite",
+    "bun",
+    "github"
+   ],
+   "lab-3": [
+    "python",
+    "claudecode",
+    "agentskills",
+    "github"
+   ],
+   "lab-4": [
+    "typescript",
+    "mcp",
+    "agentskill",
+    "github"
+   ],
+   "lab-5": [
+    "typescript",
+    "mcp",
+    "claudecode",
+    "github"
+   ],
+   "lab-6": [
+    "python",
+    "postgresql",
+    "agentskill",
+    "github"
+   ],
+   "lab-7": [
+    "powershell",
+    "n2n",
+    "p2pvpn",
+    "github"
+   ],
+   "lab-8": [
+    "typescript",
+    "bun",
+    "codexcli",
+    "site"
+   ]
+  }
+ }
+}

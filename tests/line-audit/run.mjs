@@ -3,6 +3,7 @@
 // and, at three widths, the page as it will be on the day the next employer is joined.
 // On every screen with the stage it puts each stop on stage in turn: no shape and no name on a shape leaves the screen or stands on the words,
 // and the page tells the browser the colour of the scene.
+// A scene holds a summary: no table, no list and no group of cards stands in it, and it has no more to press and no more letters than was set.
 // Then it holds every width against the wide screen: the words that show in a scene are the same at every width.
 // It ends with an error when one line breaks where it must not, when words are cut or differ, when the page throws,
 // or when the page under test is not the one that was meant (the stage did not start, the web fonts did not come),

@@ -3,7 +3,8 @@
 //   3 January 2027, the day before the next employer is joined;
 //   4 January 2027, the day of joining.
 // On each of them the first screen names the employer of the day (and the one to come), and every employer has a scene of one size,
-// with its period written with its months and with the names of its projects, all of it on the screen.
+// with its period written with its months and with the control that opens the list of its projects, all of it on the screen.
+// The list that the control opens has as many projects as the control says.
 // And the day cannot be set from outside on the site itself: `?at=` is taken by a local copy and by the preview, not by the site.
 // It ends with an error when one of these is not so.
 // Usage: node dates.mjs [base url] [engine ...]   (no engine named: both)

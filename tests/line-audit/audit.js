@@ -24,6 +24,12 @@
 //   small     a shape, with the names on it, is less than 80% as wide as the largest place of its form that the scene leaves free on the side of the words
 //             where the shape stands: the screen from the block of the words on, less the bar, the steps and the pager. A street has no place to fill.
 //             A stop that is shown in the frame of another shape is not held against a place of its own: the other stop is.
+// What a scene holds (__frame): a scene is a summary, and what it leaves out is in the sheet that it opens. The same holds for every scene.
+//   list      a table or a list stands in a scene (table, ul, ol, dl)
+//   card      a group of cards stands in a scene: more than one block with a frame (a border on three sides or more, or a ground
+//             of its own) that holds two parts or more. What is pressed is not a card.
+//   cap       a scene has more than 6 things that are pressed, or more than one of them opens a sheet, or it has more letters than
+//             200 in Korean and 340 in English (spaces are not counted)
 // A line that the text ends on purpose (<br>) is not counted. A colon may end a line.
 // Each part comes back with the number of lines that were read in it. The driver fails where that number is 0.
 // With it, __texts gives the words that show, scene by scene: the driver holds a phone against a wide screen with it.
@@ -260,7 +266,27 @@
   // The stage, stop by stop. A stop is put on stage; then the stage tells where it drew its beads and its names.
   // fly: the flight to the stop is waited for, as a visitor sees it. Without it the stop is shown at once as it stands at the end of its flight.
   // A little later the page has told the browser the colour of the scene.
-  const SMALL = 0.8;
+  const SMALL = 0.8, PRESSED = 6, LETTERS = { ko: 200, en: 340 };
+  window.__frame = (c) => {
+    const flags = [], drawn = (e) => e.getClientRects().length > 0;
+    for (const e of c.querySelectorAll('table, ul, ol, dl')) if (drawn(e)) flags.push(`list: a ${e.tagName.toLowerCase()}${e.classList[0] ? '.' + e.classList[0] : ''} stands in the scene`);
+    const solid = (v) => { const m = String(v).match(/[\d.]+/g) || []; return m.length < 4 || +m[3] > 0.02; };
+    const cards = [...c.querySelectorAll('*')].filter((e) => {
+      if (!drawn(e) || e.children.length < 2 || e.closest('button, a[href], summary')) return false;
+      const cs = getComputedStyle(e), sides = ['Top', 'Right', 'Bottom', 'Left'].filter((s) => parseFloat(cs['border' + s + 'Width']) > 0 && cs['border' + s + 'Style'] !== 'none' && solid(cs['border' + s + 'Color'])).length;
+      return sides >= 3 || solid(cs.backgroundColor);
+    });
+    if (cards.length > 1) flags.push(`card: ${cards.length} framed blocks stand in the scene (${[...new Set(cards.map((e) => e.tagName.toLowerCase() + (e.classList[0] ? '.' + e.classList[0] : '')))].join(', ')})`);
+    const pressed = [...c.querySelectorAll('button, a[href], summary, input, select, [role="button"]')].filter(drawn), opens = pressed.filter((e) => e.matches('[data-open]'));
+    if (pressed.length > PRESSED) flags.push(`cap: ${pressed.length} things are pressed in the scene, more than ${PRESSED}`);
+    if (opens.length > 1) flags.push(`cap: ${opens.length} controls of the scene open a sheet, more than 1`);
+    let n = 0;
+    const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
+    for (let t = w.nextNode(); t; t = w.nextNode()) { const p = t.parentElement; if (p && drawn(p) && !p.closest('.sr-only')) n += t.nodeValue.replace(/\s+/g, '').length; }
+    const max = LETTERS[document.documentElement.lang] || LETTERS.en;
+    if (n > max) flags.push(`cap: the scene has ${n} letters, more than ${max}`);
+    return flags;
+  };
   window.__shapes = async (fly, from, to) => {
     const st = window.__stage, root = document.documentElement;
     if (!st || !st.world || !st.world.bounds || root.classList.contains('flat')) return [{ name: 'stage', lines: 0, flags: ['the stage is off'] }];
@@ -321,7 +347,7 @@
   // One part of the page at a time: 'scenes', 'sheets', 'list' (the sheet with every project, closed and unfolded), 'index'.
   window.__collect = async (part) => {
     still(); await settle();
-    const out = [], sheet = Q('#sheet'), lab = '.copy[data-id="lab"]';
+    const out = [], sheet = Q('#sheet');
     // The cookie notice is a modal on every visit. The lines of its two screens are read first; then it is answered with its switches as
     // they stand, which allows nothing more, so that the page behind it can be read.
     const ask = Q('#consent');
@@ -332,7 +358,6 @@
       card('notice, its settings');
       Q('#consentPick').click(); await S(60); await settle();
     }
-    const dot = (k) => Q(`${lab} .dots button[data-lab="${k}"][aria-pressed]`), nLab = QA(`${lab} .dots button[aria-pressed]`).length;
     const open = async (sel, name, all) => {
       const b = Q(sel); if (!b) { out.push({ name, lines: 0, flags: ['missing ' + sel] }); return; }
       b.click(); await S(60);
@@ -344,15 +369,17 @@
       out.push(r); sheet.close(); await S(30);
     };
     if (part === 'scenes') {
-      const scene = (c, name) => { const r = window.__audit(c, name); r.flags.push(...window.__fits(c), ...window.__rail(c)); out.push(r); };
+      const scene = (c, name) => { const r = window.__audit(c, name); r.flags.push(...window.__fits(c), ...window.__rail(c), ...window.__frame(c)); out.push(r); };
       for (const c of QA('.copy')) scene(c, c.dataset.id);
-      for (let k = 0; k < nLab; k++) { dot(k).click(); await S(40); await settle(); scene(Q(lab), 'lab:' + k); }
-      if (nLab) dot(0).click();
     } else if (part === 'sheets') {
-      for (const k of ['about', 'now', 'ai', 'stack']) await open(`[data-open="${k}"]`, 'sheet:' + k);
-      for (const i of [...new Set(QA('[data-open="work"][data-i]').map((b) => b.dataset.i))]) await open(`[data-open="work"][data-i="${i}"]`, 'sheet:work:' + i);
-      for (let k = 0; k < nLab; k++) { dot(k).click(); await S(30); await open(`${lab} [data-open="lab"]`, 'sheet:lab:' + k); }
-      if (nLab) dot(0).click();
+      // every sheet a scene opens, but the list of the projects (the part 'list' reads it)
+      const seen = new Set();
+      for (const b of QA('.copy [data-open]')) {
+        const k = b.dataset.open + (b.dataset.i != null ? ':' + b.dataset.i : '');
+        if (b.dataset.open === 'arc' || seen.has(k)) continue;
+        seen.add(k);
+        await open(`.copy [data-open="${b.dataset.open}"]${b.dataset.i != null ? `[data-i="${b.dataset.i}"]` : ''}`, 'sheet:' + k);
+      }
     } else if (part === 'list') {
       await open('.copy[data-id="archive"] [data-open="arc"]', 'sheet:arc');
       await open('.copy[data-id="archive"] [data-open="arc"]', 'sheet:arc:rows-open', true);
