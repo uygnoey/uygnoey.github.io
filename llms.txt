@@ -63,7 +63,7 @@ Pipeline: Intake (Source files in every shape) → De-identify (Detection is aut
 
 > Java · Spring Boot가 주력. 어떤 언어든 자신 있게 만듭니다.
 
-Java와 Spring Boot를 중심으로 Kotlin, Go, Python, TypeScript로도 서비스를 만들었고, 백엔드부터 프론트엔드, AWS 인프라까지 직접 설계하고 구현해 왔습니다.
+Java와 Spring Boot가 주력입니다. 백엔드부터 프론트엔드, AWS 인프라까지 직접 설계하고 구현합니다.
 
 ## 경력
 - **BioNexus** (2027.01 합류 예정, FDE · AX): FDE(Forward Deployed Engineer) · AX(AI Transformation)로 일할 예정입니다.

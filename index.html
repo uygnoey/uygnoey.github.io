@@ -479,8 +479,19 @@ a{color:inherit}
 button{font:inherit;color:inherit}
 em{font-style:normal}
 .nw{white-space:nowrap}
+/* a piece that is wider than its line is let go (the script marks it) */
+.nw.nwx{white-space:normal}
+/* the dot between two items of a list; where its line ends it is not shown (the script marks it) */
+.sp.eol{visibility:hidden}
+/* no last line of running text is one short word */
+body{text-wrap:pretty}
+/* a title that is one name, kept on one line (the script fits its letters to the line); a place to fold that was written into it does not count */
+.line1{white-space:nowrap}
+.line1 wbr{display:none}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+/* the label of a dialog takes the focus when the dialog opens; it is not a control, so it has no mark of focus */
+#sheetK:focus,#indexTitle:focus{outline:none}
 .skip{position:fixed;z-index:200;left:12px;top:-60px;padding:10px 14px;background:var(--ivory);color:var(--deep);border-radius:8px;font-weight:700;text-decoration:none}
 .skip:focus{top:12px}
 
@@ -598,7 +609,7 @@ html.en .h-xl{font-size:clamp(54px,8.2vw,150px);letter-spacing:-.05em}
 .lede{max-width:33em;font:450 clamp(15px,1.22vw,19px)/1.66 var(--f-sans);color:var(--ink-2);text-wrap:pretty}
 .lede b{color:var(--ink);font-weight:700}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font:500 13px/1.5 var(--f-mono);letter-spacing:.02em;color:var(--ink-2)}
-.live{display:inline-flex;align-items:center;gap:7px;padding:5px 10px 5px 9px;border-radius:999px;background:var(--ember);color:#0b2a24;font:700 11.5px/1 var(--f-sans);letter-spacing:0}
+.live{display:inline-flex;align-items:center;gap:7px;padding:6px 10px 6px 9px;border-radius:999px;background:var(--ember);color:#0b2a24;font:700 11.5px/1 var(--f-sans);letter-spacing:0}
 .live::before{content:"";width:6px;height:6px;border-radius:50%;background:#0b2a24}
 .live.soon{background:none;box-shadow:inset 0 0 0 1.5px var(--ember);color:var(--ink)}
 .live.soon::before{background:var(--ember)}
@@ -620,7 +631,7 @@ html.en .h-xl{font-size:clamp(54px,8.2vw,150px);letter-spacing:-.05em}
 .cue{display:flex;align-items:center;gap:10px;font:500 10.5px/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3)}
 .cue i{width:1px;height:26px;background:currentColor;transform-origin:50% 0;animation:cue 2s cubic-bezier(.6,0,.3,1) infinite}
 @keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
-.facts{display:grid;grid-template-columns:repeat(3,auto);gap:6px 28px}
+.facts{display:flex;flex-wrap:wrap;gap:14px 28px}
 .facts dt{font:500 10.5px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:7px}
 .facts dd{font:600 14px/1.4 var(--f-sans)}
 .facts dd span{display:block;font:500 12px/1.4 var(--f-mono);color:var(--ink-2)}
@@ -662,15 +673,18 @@ html.en .h-xl{font-size:clamp(54px,8.2vw,150px);letter-spacing:-.05em}
 .ways li::before{content:"0" counter(w);font:500 11px/1 var(--f-mono);letter-spacing:.08em;color:var(--acc)}
 .fig{display:grid;gap:8px;padding-left:16px;border-left:3px solid var(--acc)}
 .fig .big{font:700 clamp(40px,5vw,84px)/.95 var(--f-disp);letter-spacing:-.05em;color:var(--acc)}
-.fig .big small{margin-left:12px;font:600 14px/1.3 var(--f-sans);letter-spacing:0;color:var(--ink)}
+.fig .big{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.fig .big small{font:600 14px/1.3 var(--f-sans);letter-spacing:0;color:var(--ink)}
 .fig .line{font:800 clamp(19px,2vw,30px)/1.2 var(--f-sans);letter-spacing:-.03em;color:var(--acc)}
 .fig span{font:450 13.5px/1.5 var(--f-sans);color:var(--ink-2)}
-.dots{display:flex;align-items:center;gap:4px}
-.dots button{width:26px;height:36px;border:0;background:none;cursor:pointer;padding:0;display:grid;place-items:center}
+.dots{display:flex;align-items:center;gap:4px;max-width:100%}
+/* the block of the open-source scene has one height for all its projects: the row of steps stays at its foot */
+.copy[data-id="lab"] .dots{margin-top:auto}
+.dots button{width:26px;min-width:0;height:36px;border:0;background:none;cursor:pointer;padding:0;display:grid;place-items:center}
 .dots button::after{content:"";width:14px;height:3px;border-radius:2px;background:var(--ink-3);opacity:.6;transition:width .25s,height .25s,background .25s,opacity .25s}
 .dots button:hover::after{opacity:1}
 .dots button[aria-pressed="true"]::after{background:var(--acc);opacity:1;width:20px;height:5px}
-.dots .arr{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;font-size:14px}
+.dots .arr{flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;font-size:14px}
 .dots .arr::after{content:none}
 .dots .arr:hover{background:var(--ink);color:var(--bg)}
 .filters{display:flex;flex-wrap:wrap;gap:6px;max-width:560px}
@@ -694,8 +708,11 @@ html.en .h-xl{font-size:clamp(54px,8.2vw,150px);letter-spacing:-.05em}
 /* sheet */
 dialog{color:#0b2a24}
 dialog:modal{overscroll-behavior:contain}
-dialog::backdrop{overflow:hidden;overscroll-behavior:contain;background:rgba(4,22,18,.52);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-.sheet{--bg:#f6f1e6;--ink:#0b2a24;--ink-2:rgba(11,42,36,.84);--ink-3:rgba(11,42,36,.66);--line:rgba(11,42,36,.2);--chip:rgba(11,42,36,.05);--acc:#b83705;--on-acc:#fff6ea;position:fixed;inset:0 0 0 auto;margin:0;width:min(620px,100vw);height:100vh;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#f6f1e6;color:#0b2a24;transform:translateX(100%);transition-property:transform,overlay,display;transition-duration:.5s;transition-timing-function:cubic-bezier(.2,.8,.2,1);transition-behavior:allow-discrete}
+dialog::backdrop{overflow:hidden;overscroll-behavior:contain;background:rgba(4,22,18,.52);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transition:opacity var(--leave,.28s) linear}
+/* a dialog on its way out: the veil clears with it, and a press does nothing */
+dialog[data-leaving]{pointer-events:none}
+dialog[data-leaving]::backdrop{opacity:0}
+.sheet{--bg:#f6f1e6;--ink:#0b2a24;--ink-2:rgba(11,42,36,.84);--ink-3:rgba(11,42,36,.66);--line:rgba(11,42,36,.2);--chip:rgba(11,42,36,.05);--acc:#b83705;--on-acc:#fff6ea;position:fixed;inset:0 0 0 auto;margin:0;width:min(620px,100vw);height:100vh;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#f6f1e6;color:#0b2a24;transform:translateX(100%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .sheet[open]{transform:none}
 @starting-style{.sheet[open]{transform:translateX(100%)}}
 .sheet-bar{position:sticky;z-index:2;top:0;display:flex;align-items:center;justify-content:space-between;padding:16px clamp(20px,3vw,34px);background:#f6f1e6;border-bottom:1px solid rgba(11,42,36,.12);font:500 11.5px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(11,42,36,.62)}
@@ -709,9 +726,14 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain;background:rgba(4,2
 .sheet p{margin:12px 0 0;font:450 15.5px/1.74 var(--f-sans);color:rgba(11,42,36,.88);text-wrap:pretty}
 .sheet .li li{position:relative;padding:8px 0 8px 18px;font:450 15px/1.6 var(--f-sans);border-bottom:1px dashed rgba(11,42,36,.13)}
 .sheet .li li::before{content:"";position:absolute;left:1px;top:17px;width:6px;height:6px;border-radius:1px;background:#ff6a2b}
+.sheet .fig{margin-top:18px;padding-left:15px}
+.sheet p+.li{margin-top:10px}
 .sheet .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .sheet .tg li{padding:6px 10px;border:1px solid rgba(11,42,36,.2);border-radius:999px;font:500 12px/1.2 var(--f-mono)}
-.sheet .kv{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font:450 14.5px/1.5 var(--f-sans)}
+.sheet .kv{display:grid;grid-template-columns:var(--kvw,5.6rem) 1fr;align-items:baseline;gap:12px 18px;font:450 14.5px/1.5 var(--f-sans)}
+.sheet .kv dd{text-wrap:balance}
+.sheet .kv dd small{display:block;margin-top:1px;font:500 12px/1.6 var(--f-mono);color:rgba(11,42,36,.66)}
+.sheet .kv dt.n{font:700 21px/1 var(--f-disp);letter-spacing:-.03em;text-transform:none;color:#0b2a24}
 .sheet .kv dt{font:500 11px/1.9 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(11,42,36,.56)}
 .sheet .btn{border-color:#0b2a24;color:#0b2a24;margin:14px 8px 0 0}
 .sheet .btn:hover{background:#0b2a24;color:#f6f1e6}
@@ -726,7 +748,7 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain;background:rgba(4,2
 .plist summary time{font:500 11.5px/1.4 var(--f-mono);color:rgba(11,42,36,.6)}
 .plist summary b{font:700 15.5px/1.35 var(--f-sans);letter-spacing:-.015em}
 .plist summary b i{display:inline-block;margin-left:8px;padding:3px 7px;border-radius:999px;background:#ff6a2b;color:#0b2a24;font:700 10px/1 var(--f-mono);font-style:normal;letter-spacing:.06em;vertical-align:2px}
-.plist summary span{font:500 12px/1.4 var(--f-mono);color:rgba(11,42,36,.6);text-align:right}
+.plist summary span{font:500 12px/1.4 var(--f-mono);color:rgba(11,42,36,.6);text-align:right;white-space:nowrap}
 .plist details[open] summary b{color:#b53d0c}
 .plist .pd{padding:0 0 18px}
 .plist .pd h2{margin:18px 0 8px;padding-top:0;border:0}
@@ -734,7 +756,7 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain;background:rgba(4,2
 .sheet .filters{margin:16px 0 8px}
 .sheet .filters button{border-color:rgba(11,42,36,.24);color:#0b2a24}
 .sheet .filters button[aria-pressed="true"]{background:#0b2a24;color:#f6f1e6;border-color:#0b2a24}
-.index{--bg:#0d3b32;--ink:#f3ecdd;--line:rgba(243,236,221,.24);--acc:#ff7a3d;position:fixed;inset:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;padding:84px var(--gx) 40px;border:0;background:#0d3b32;color:#f3ecdd;opacity:0;transition-property:opacity,overlay,display;transition-duration:.35s;transition-behavior:allow-discrete}
+.index{--bg:#0d3b32;--ink:#f3ecdd;--line:rgba(243,236,221,.24);--acc:#ff7a3d;position:fixed;inset:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;padding:84px var(--gx) 40px;border:0;background:#0d3b32;color:#f3ecdd;opacity:0;transition:opacity .35s}
 .index[open]{opacity:1}
 @starting-style{.index[open]{opacity:0}}
 .index .x{position:absolute;right:var(--gx);top:14px;border-color:rgba(243,236,221,.3);color:#f3ecdd}
@@ -806,11 +828,14 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain;background:rgba(4,2
   .ptab{font-size:11.5px}.ptab td{padding:5px 0}
   .note{display:none}
   .ways li{padding:8px 0;font-size:14.5px}
-  .fig .big{font-size:42px}.fig .big small{font-size:12.5px;margin-left:8px}.fig .line{font-size:19px}.fig span{font-size:12.5px}
+  .fig .big{font-size:42px;column-gap:8px}.fig .big small{font-size:12.5px}.fig .line{font-size:19px}.fig span{font-size:12.5px}
   .filters{flex-wrap:nowrap;overflow-x:auto;max-width:none;width:calc(100% + 40px);margin:0 -20px;padding:0 20px;scrollbar-width:none}
   .filters::-webkit-scrollbar{display:none}
   .filters button{flex:none}
-  .hint{min-height:2.9em;font-size:13px}
+  .hint{min-height:3.1em;font-size:13px}
+  .foot{font-size:11px;letter-spacing:0}
+  .sheet-in{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  .index{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
   .stk{grid-template-columns:1fr 1fr;gap:9px 16px}
   .stk h3{margin-bottom:4px;font-size:9.5px}.stk p{font-size:11px;line-height:1.38}
   .copy[data-id="stack"] .h-m{font-size:17px}
@@ -853,7 +878,7 @@ html.flat .step[data-ch="exp"] .copy,html.flat .step[data-ch="arc"] .copy{displa
 html.flat .side{display:contents}
 html.flat .stages{grid-template-columns:1fr}
 html.flat .stages li{grid-template-columns:40px 6em 1fr;align-items:baseline}
-html.flat .facts{display:grid}
+html.flat .facts{display:flex}
 html.flat .note{display:block}
 
 /* no script: the résumé written for crawlers is the page */
@@ -871,7 +896,7 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <section lang="ko">
 <h2>양연규 · Full-Stack Engineer</h2>
 <p>Java · Spring Boot가 주력. 어떤 언어든 자신 있게 만듭니다.</p>
-<p>Java와 Spring Boot를 중심으로 Kotlin, Go, Python, TypeScript로도 서비스를 만들었고, 백엔드부터 프론트엔드, AWS 인프라까지 직접 설계하고 구현해 왔습니다.</p>
+<p>Java와 Spring Boot가 주력입니다. 백엔드부터 프론트엔드, AWS 인프라까지 직접 설계하고 구현합니다.</p>
 <h3>경력</h3>
 <ul>
 <li><strong>BioNexus</strong> (바이오넥서스) · 2027.01 합류 예정 · FDE · AX — FDE(Forward Deployed Engineer) · AX(AI Transformation)로 일할 예정입니다.</li>
@@ -977,7 +1002,7 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <section lang="en">
 <h2>Yeongyu Yang · Full-Stack Engineer</h2>
 <p>Java · Spring Boot at the core. Any language, built with confidence.</p>
-<p>Centered on Java and Spring Boot, I’ve also built services in Kotlin, Go, Python and TypeScript, designing and implementing everything from the back end to the front end and AWS infrastructure myself.</p>
+<p>Java and Spring Boot are my main stack. I design and build the back end, the front end and the AWS infrastructure myself.</p>
 <h3>Experience</h3>
 <ul>
 <li><strong>BioNexus</strong> (바이오넥서스) · Joining 2027.01 · FDE · AX — Joining as FDE (Forward Deployed Engineer) · AX (AI Transformation).</li>
@@ -1099,8 +1124,8 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <div class="pager"><span id="pageNo" aria-hidden="true"></span><button type="button" id="prev">↑</button><button type="button" id="next">↓</button></div>
 <div class="tip" id="tip" aria-hidden="true"></div>
 <div class="flash" id="hint" role="status" hidden></div>
-<dialog class="sheet" id="sheet" closedby="any" aria-labelledby="sheetTitle"><div class="sheet-bar"><span id="sheetK"></span><button class="x" type="button" data-close>×</button></div><div class="sheet-in" id="sheetIn"></div></dialog>
-<dialog class="index" id="index" closedby="any" aria-labelledby="indexTitle"><h1 class="sr-only" id="indexTitle">Index</h1><button class="x" type="button" data-close>×</button><ol id="indexList"></ol></dialog>
+<dialog class="sheet" id="sheet" closedby="any" aria-labelledby="sheetTitle"><div class="sheet-bar"><span id="sheetK" tabindex="-1" autofocus></span><button class="x" type="button" data-close>×</button></div><div class="sheet-in" id="sheetIn"></div></dialog>
+<dialog class="index" id="index" closedby="any" aria-labelledby="indexTitle"><h1 class="sr-only" id="indexTitle" tabindex="-1" autofocus>Index</h1><button class="x" type="button" data-close>×</button><ol id="indexList"></ol></dialog>
 <div class="consent" id="consent" hidden><span class="consent-k">Cookies</span><p id="consentMsg"></p><div class="consent-a"><button type="button" id="consentNo"></button><button type="button" class="ok" id="consentOk"></button></div></div>
 <script type="module">
 /* yeongyu.me — the page. The words are here; the beads are in assets/world.js. */
@@ -1146,9 +1171,8 @@ const STR = {
     'now.h.proj': '프로젝트', 'now.h.did': '한 일', 'now.h.res': '성과', 'now.h.ai': 'AI와 일한 방식', 'now.h.way': 'AI와 일하는 방식', 'now.h.loop': '개발 루프', 'now.h.perf': '조회 성능',
     'now.perf.c1': '대상', 'now.perf.c2': '이전', 'now.perf.c3': '이후', 'now.unit.s': '초',
     'about.r': '소개',
-    'about.lead': '2016년부터 <em><span class="nw">방송 ·</span> <span class="nw">광고 ·</span> <span class="nw">이커머스 ·</span> <span class="nw">금융 ·</span> <span class="nw">바이오 ·</span> <span class="nw">임상 데이터</span></em>.<br>{then}',
-    'about.p1': 'Java와 Spring Boot를 중심으로 Kotlin, Go, Python, TypeScript로도 서비스를 만들었고, 백엔드부터 프론트엔드, AWS 인프라까지 직접 설계하고 구현해 왔습니다.',
-    'about.p2': 'TheraSTRAND P1과 DEEPOMICS FFPE Plus에서는 PL로 기획·개발·운영 전 과정을 리딩했고, Oprimed에서는 임상 원본 데이터 플랫폼을 AI와 함께 만들었습니다. {now} 개인 프로젝트로 Token Pet, llmwiki, e2e-loop 같은 AI 도구를 만들며 오픈소스에도 기여하고 있습니다.',
+    'about.lead': '2016년부터 <em>방송 · 광고 · 이커머스 · 금융 · 바이오 · 임상 데이터</em>.<br>{then}',
+    'about.p1': 'Java와 Spring Boot가 주력입니다. 백엔드부터 프론트엔드, AWS 인프라까지 직접 설계하고 구현합니다.',
     'fact.edu.v': '중부대학교 컴퓨터학과', 'fact.edu.d': '공학사 · 2009.03 — 2015.02', 'fact.lang.v': 'New York 어학연수', 'fact.career.d': '6개 분야',
     'stat.projects': '<b>Projects</b>회사에서 진행한 프로젝트',
     'stat.tp': '<b>Throughput</b>DEEPOMICS FFPE Plus 월 처리량 10배 증가',
@@ -1189,9 +1213,8 @@ const STR = {
     'now.h.proj': 'Projects', 'now.h.did': 'What I did', 'now.h.res': 'Results', 'now.h.ai': 'How AI was used', 'now.h.way': 'How I work with AI', 'now.h.loop': 'Development loop', 'now.h.perf': 'Query performance',
     'now.perf.c1': 'Target', 'now.perf.c2': 'Before', 'now.perf.c3': 'After', 'now.unit.s': ' s',
     'about.r': 'Intro',
-    'about.lead': 'Since 2016 — <em><span class="nw">broadcast ·</span> <span class="nw">ads ·</span> <span class="nw">commerce ·</span> <span class="nw">finance ·</span> <span class="nw">bio ·</span> <span class="nw">clinical data</span></em>.<br>{then}',
-    'about.p1': 'Centered on Java and Spring Boot, I’ve also built services in Kotlin, Go, Python and TypeScript, designing and implementing everything from the back end to the front end and AWS infrastructure myself.',
-    'about.p2': 'As PL on TheraSTRAND P1 and DEEPOMICS FFPE Plus I led planning, development and operations end to end; at Oprimed I built a clinical source data platform together with AI. {now} On my own I build AI tools like Token Pet, llmwiki and e2e-loop and contribute to open source.',
+    'about.lead': 'Since 2016 — <em>broadcast · ads · commerce · finance · bio · clinical data</em>.<br>{then}',
+    'about.p1': 'Java and Spring Boot are my main stack. I design and build the back end, the front end and the AWS infrastructure myself.',
     'fact.edu.v': 'Joongbu University, Computer Science', 'fact.edu.d': 'B.Eng. · 2009.03 — 2015.02', 'fact.lang.v': 'Language study in New York', 'fact.career.d': '6 fields',
     'stat.projects': '<b>Projects</b>Delivered at companies',
     'stat.tp': '<b>Throughput</b>DEEPOMICS FFPE Plus monthly throughput up 10×',
@@ -1275,7 +1298,7 @@ const DATA = {
       { n: '215', u: 'API', k: 'Screens · APIs',
         cap: { ko: '화면 57개 · API 215개 — 서버 · DB · API · 화면 · 시험까지 구현', en: '57 screens · 215 APIs — built from server and DB to UI and tests' } },
       { n: '34 → 0', u: '', k: 'E2E issues',
-        cap: { ko: 'AI 테스터로 21라운드에서 0건', en: 'Down to zero by round 21 with an AI tester' } }
+        cap: { ko: 'AI 테스터로 21라운드에서 0건', en: 'Down to zero by round\u00a021 with an AI tester' } }
     ],
     projects: [
       { title: { ko: '임상 원본 데이터 플랫폼', en: 'Clinical Source Data Platform' }, tag: { ko: '비식별 · CDISC 표준화', en: 'De-identification · CDISC' },
@@ -1443,7 +1466,7 @@ const DATA = {
       tasks: { ko: ['서버 · DB · API · 화면 · 시험까지 구현 (화면 57개 · API 215개)', '개인정보 탐지는 자동, 확정은 사람이 하는 비식별 흐름', 'AI로 개발하고 다른 AI로 검증 — 지시서 → 구현 → 독립 검증 → E2E'],
                en: ['Built server, DB, API, UI and tests (57 screens · 215 APIs)', 'A de-identification flow where detection is automatic and a person confirms', 'Built with AI and verified by a different AI — brief → build → independent check → E2E'] },
       results: { ko: ['정답 데이터와 대조한 2,899만 행(204파일) 불일치 0', '운영 32만 행 점검에서 식별 정보 노출 0건', 'E2E 13라운드 6,289건 시험 · 결함 83건 중 70건 수정', 'AI 테스터 21라운드에서 이슈 34건 → 0건', '롱폼 필터 조회 28.8초 → 0.004초'],
-                 en: ['28.99M rows (204 files) checked against answer data — 0 mismatches', '0 identifier exposures in a 320k-row production check', '6,289 E2E test cases over 13 rounds · 70 of 83 defects fixed', 'Issues 34 → 0 by round 21 with an AI tester', 'Long-format filter query 28.8 s → 0.004 s'] },
+                 en: ['28.99M rows (204 files) checked against answer data — 0 mismatches', '0 identifier exposures in a 320k-row production check', '6,289 E2E test cases over 13 rounds · 70 of 83 defects fixed', 'Issues 34 → 0 by round\u00a021 with an AI tester', 'Long-format filter query 28.8 s → 0.004 s'] },
       tools: ['Claude Code', 'Codex', 'MCP'] },
     { title: { ko: '의학 용어 통합검색 MVP', en: 'Medical-Term Unified Search MVP' }, co: 'oprimed', period: '2026', tag: { ko: '검색', en: 'Search' },
       desc: { ko: '한 달로 잡힌 의학 용어 통합검색 MVP를, 검색을 만들어 본 경험을 살려 11일에 끝내면서 한영 오타 변환까지 넣었습니다.',
@@ -1596,7 +1619,7 @@ const X = {
   ko: {
     'x.name': '양연규', 'x.day1': '일 · 2016.12부터', 'x.day2': '구슬 하나가 하루입니다.', 'x.cue': '아래로', 'x.more': '자세히', 'x.close': '닫기', 'x.prev': '이전 장면', 'x.next': '다음 장면', 'x.index': '목차', 'x.tilt': '센서', 'x.tilt.no': '브라우저가 센서 거부를 기억하고 있습니다. 브라우저를 완전히 종료하고 다시 열면 다시 묻습니다.', 'pl.lab': '실험실', 'pl.bank': '거래소', 'pl.air': '방송국', 'pl.shop': '장터', 'pl.desk': '창구', 'pl.lot': '예정 부지', 'pl.rise': '짓는 중',
     'ch.intro': '시작', 'ch.about': '소개', 'ch.exp': '경력', 'ch.now': '최근 작업', 'ch.work': '대표 프로젝트', 'ch.lab': '오픈소스', 'ch.arc': '전체 프로젝트', 'ch.stack': '기술 스택', 'ch.contact': '연락처',
-    'x.exp.more': '프로젝트 %n개', 'x.exp.one': '프로젝트 1개', 'x.exp.next': '예정', 'x.lead.next': '2027년부터 <em>FDE · AX</em>.', 'x.lead.now': '지금은 <em>FDE · AX</em>.', 'x.exp.from': '%s 합류 예정', 'x.about.next': '2027년 1월부터 BioNexus에서 FDE · AX를 맡습니다.', 'x.about.now': '지금은 BioNexus에서 FDE · AX를 맡고 있습니다.', 'x.flow.k': '데이터 흐름', 'x.zero.h': '불일치 <em>0</em>. 노출 <em>0</em>.',
+    'x.exp.more': '프로젝트 %n개', 'x.exp.one': '프로젝트 1개', 'x.exp.next': '예정', 'x.lead.next': '2027년부터 <em>FDE · AX</em>.', 'x.lead.now': '지금은 <em>FDE · AX</em>.', 'x.exp.from': '%s 합류 예정', 'x.about.next': '2027년 1월부터 BioNexus에서 FDE · AX를 맡습니다.', 'x.about.now': '지금은 BioNexus에서 FDE · AX를 맡고 있습니다.', 'x.about.h': '백엔드부터 인프라까지<br>직접 설계하고 만듭니다.', 'x.about.p': 'Java와 Spring Boot가 주력입니다. Kotlin, Go, Python, TypeScript로도 서비스를 만들었습니다.', 'x.num.pj': '회사에서 진행한 프로젝트', 'x.num.tp': 'DEEPOMICS FFPE Plus 월 처리량', 'x.flow.k': '데이터 흐름', 'x.zero.h': '불일치 <em>0</em>. 노출 <em>0</em>.',
     'x.arc.h': '프로젝트 <em>%n</em>개.<br>%a — %b.', 'x.arc.hint': '막대 하나가 프로젝트 하나입니다. 한 줄이 한 해입니다. 주황색은 PL로 이끈 프로젝트입니다.', 'x.arc.list': '전체 목록', 'x.arc.n': '%n개', 'x.arc.etc': '그 외',
     'x.stack.h': '기둥 하나가 한 분야입니다. 마디 하나가 도구 하나입니다. 주황이 주력입니다.', 'x.stack.flat': 'Java · Spring Boot가 주력입니다.', 'x.tip.now': '이번 달', 'x.tip.live': '지금', 'x.tip.mail': '눌러서 메일 주소 복사', 'x.site': '사이트', 'x.stat.pl': 'PL로 이끈 프로젝트',
     'x.dom': ['방송', '광고', '이커머스', '금융', '바이오', '임상 데이터'], 'x.lock.k': '외부 서버 접속률', 'x.lock.cap': 'FTP 접속 방식 제거 · 납품 방식 문의 월 10건 → 2건', 'x.loop': '개발 루프', 'x.cmp.a': '원본 데이터',
@@ -1604,7 +1627,7 @@ const X = {
   en: {
     'x.name': 'Yeongyu<br>Yang', 'x.day1': 'days since 2016.12', 'x.day2': 'One bead is one day.', 'x.cue': 'Scroll', 'x.more': 'Details', 'x.close': 'Close', 'x.prev': 'Previous scene', 'x.next': 'Next scene', 'x.index': 'Index', 'x.tilt': 'Sensors', 'x.tilt.no': 'The browser remembers that the sensors were refused. Close the browser completely and open it again: it asks again.', 'pl.lab': 'Lab', 'pl.bank': 'Exchange', 'pl.air': 'Station', 'pl.shop': 'Market', 'pl.desk': 'Front desk', 'pl.lot': 'Reserved lot', 'pl.rise': 'Being built',
     'ch.intro': 'Intro', 'ch.about': 'About', 'ch.exp': 'Career', 'ch.now': 'Recent work', 'ch.work': 'Selected work', 'ch.lab': 'Open source', 'ch.arc': 'All projects', 'ch.stack': 'Stack', 'ch.contact': 'Contact',
-    'x.exp.more': '%n projects', 'x.exp.one': '1 project', 'x.exp.next': 'Upcoming', 'x.lead.next': 'From 2027 — <em>FDE · AX</em>.', 'x.lead.now': 'Now — <em>FDE · AX</em>.', 'x.exp.from': 'Joining %s', 'x.about.next': 'From January 2027 I join BioNexus in an FDE · AX role.', 'x.about.now': 'Today I work at BioNexus in an FDE · AX role.', 'x.flow.k': 'Data flow', 'x.zero.h': '<em>Zero</em> mismatches. <em>Zero</em> exposures.',
+    'x.exp.more': '%n projects', 'x.exp.one': '1 project', 'x.exp.next': 'Upcoming', 'x.lead.next': 'From 2027 — <em>FDE · AX</em>.', 'x.lead.now': 'Now — <em>FDE · AX</em>.', 'x.exp.from': 'Joining %s', 'x.about.next': 'From January 2027 I join BioNexus in an FDE · AX role.', 'x.about.now': 'Today I work at BioNexus in an FDE · AX role.', 'x.about.h': 'Back end to infra,<br>built hands-on.', 'x.about.p': 'Java and Spring Boot are my main stack. I have also built services in Kotlin, Go, Python and TypeScript.', 'x.num.pj': 'Projects delivered at companies', 'x.num.tp': 'DEEPOMICS FFPE Plus monthly throughput', 'x.flow.k': 'Data flow', 'x.zero.h': '<em>Zero</em> mismatches. <em>Zero</em> exposures.',
     'x.arc.h': '<em>%n</em> projects.<br>%a — %b.', 'x.arc.hint': 'One bar is one project. One row is one year. Orange marks the ones led as PL.', 'x.arc.list': 'Full list', 'x.arc.n': '%n', 'x.arc.etc': 'Other',
     'x.stack.h': 'One column is one field. One segment is one tool. Orange is the core.', 'x.stack.flat': 'Java and Spring Boot are the core.', 'x.tip.now': 'this month', 'x.tip.live': 'Now', 'x.tip.mail': 'Press to copy the address', 'x.site': 'Site', 'x.stat.pl': 'Projects led as PL',
     'x.dom': ['Broadcast', 'Ads', 'Commerce', 'Finance', 'Bio', 'Clinical data'], 'x.lock.k': 'external server access', 'x.lock.cap': 'FTP access removed · delivery-method inquiries 10 → 2 a month', 'x.loop': 'Dev loop', 'x.cmp.a': 'Raw data',
@@ -1708,6 +1731,205 @@ const CHAPTERS = ['intro', 'about', 'exp', 'now', 'work', 'lab', 'arc', 'stack',
 const stopOf = (id) => STOPS.findIndex((s) => s.id === id);
 let labSel = 0, arcCo = 'all';
 
+// ---- how the text is set
+// What reads as one piece is set as one piece: a date and a span of time, a number with its unit, a short group in brackets, words tied by a mark
+// (A → B, A — B, A & B), a word with a mark inside it (a version, the name of a site, a compound). A piece is set with white-space:nowrap:
+// that leaves a browser no place to end a line inside it, whatever its own rules for the end of a line are.
+// A dot between the items of a list stays with the item before it. Where its line ends the dot is not shown (eol, below).
+// So no line starts or ends with a mark that hangs, and the last line of a text is never one short word.
+// A piece and a dot are elements of a kind of their own (t-s): a rule of the page that names span or i does not reach them.
+const NB = '\u00a0';
+const DOT = '<t-s class="sp" aria-hidden="true">·</t-s>';
+// items in a row, a dot after each but the last; an item that ends with a dash is one item with the next: the dash never ends a line
+const seq = (a) => a.filter(Boolean).reduce((it, x) => { const z = it.length - 1; if (z >= 0 && /[—–]$/.test(it[z])) it[z] += NB + x; else it.push(x); return it; }, []).map((x, k, all) => `<span>${x}${k < all.length - 1 ? ' ' + DOT : ''}</span>`).join(' ');
+// a name with a dot in it is one piece, and so is a short group in brackets with what is written against it
+const KEEP = ['FDE · AX', 'Java · Spring Boot'];
+const KEEPRE = KEEP.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+const ATOM = new RegExp(KEEPRE + '|[^\\s()]*\\([^()]{1,44}\\)[^\\s()]*', 'g');
+// the items of a text that dots part, a name with a dot in it kept whole
+const dotted = (s) => String(s || '').split(new RegExp(`(${KEEPRE})`)).reduce((out, p, k) => { if (k % 2) out[out.length - 1] += p; else p.split(' · ').forEach((x, j) => { if (j) out.push(''); out[out.length - 1] += x; }); return out; }, ['']).map((x) => x.trim()).filter(Boolean);
+const NUMW = '\\d(?:[\\d,.]*\\d)?[kKM+%×]? \\p{L}[\\p{L}-]*', W = `(?:${NUMW}|\\S+)`; // a number with the word it counts; a word
+const PIECE = new RegExp([
+  '\\d{4}\\.\\d{2}(?: [—–](?: (?:\\d{4}\\.\\d{2}|Now|현재))?)?', // 2016.12 — 2017.05, 2016.12 — Now, 2027.01 —
+  '\\d{4} [—–] \\d{4}', // 2016 — 2026
+  '\\d{4}년 \\d{1,2}월(?: \\d{1,2}일)?', // 2027년 1월
+  '\\d[\\d,.]*(?:[–~-]\\d[\\d,.]*)? ?(?:[KMGT]B|ms|px|fps|Hz|s)(?![\\p{L}\\p{N}])', // 100 MB, 30–60 GB, 1 s
+  '★ ?\\S+', // ★ 102k
+  `${W}(?: [→←↔&/×+—–] ${W})+`, // words tied by a mark: 10건 → 2건, A & B, 05 / 11, 1 month → 2 weeks, a word — the word after it
+  NUMW, // 215 APIs, 204 files
+  '\\S+ ↗', // a name and the arrow that says it leads out
+  '\\S*[^\\p{L}\\p{N}\\s][\\p{L}\\p{N}]\\S*', // a word with a mark inside it: 1.2.3, token-pet.yeongyu.me, (2025년, 기획·개발·운영
+].join('|'), 'gu');
+// how wide a text is, in letters of Hangul: enough to say whether it is short
+const emW = (s) => { let w = 0; for (const c of s) w += /[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(c) ? 1 : /\s/.test(c) ? 0.3 : 0.58; return w; };
+const nwOf = (...kids) => { const e = document.createElement('t-s'); e.className = 'nw'; e.append(...kids); return e; };
+const spOf = () => { const e = document.createElement('t-s'); e.className = 'sp'; e.setAttribute('aria-hidden', 'true'); e.textContent = '·'; return e; };
+const tie = (s) => s.replace(/ /g, NB);
+// the pieces of a text; what is not a piece stays text
+const pieces = (s) => {
+  const out = []; let i = 0, m; PIECE.lastIndex = 0;
+  while ((m = PIECE.exec(s))) { if (emW(m[0]) > 18) continue; if (m.index > i) out.push(s.slice(i, m.index)); out.push(nwOf(tie(m[0]))); i = m.index + m[0].length; }
+  if (i < s.length) out.push(s.slice(i));
+  return out;
+};
+const marked = (s) => { ATOM.lastIndex = 0; PIECE.lastIndex = 0; return /·|[—–]\s*$|^\s*[—–]/.test(s) || ATOM.test(s) || PIECE.test(s); };
+// one: the text stands right in a row or a grid, where every element is an item of its own; what replaces the text stays one item
+function setText(n, one) {
+  const s = n.nodeValue, frag = document.createDocumentFragment(), parts = [];
+  let i = 0, m; ATOM.lastIndex = 0;
+  while ((m = ATOM.exec(s))) { if (emW(m[0]) > 18 && !KEEP.includes(m[0])) continue; if (m.index > i) parts.push(s.slice(i, m.index)); parts.push({ atom: m[0] }); i = ATOM.lastIndex; }
+  if (i < s.length) parts.push(s.slice(i));
+  // the items: what stands between two dots
+  const items = [[]];
+  for (const p of parts) {
+    if (typeof p !== 'string') items[items.length - 1].push(p);
+    else p.split(/\s+·\s+|^·\s+|\s+·$/).forEach((x, k) => { if (k) items.push([]); if (x) items[items.length - 1].push(x); });
+  }
+  const draw = (it) => it.flatMap((p) => (typeof p === 'string' ? pieces(p) : [nwOf(tie(p.atom))]));
+  const put = (a) => frag.append(...a.filter((x) => x !== ''));
+  if (items.length === 1) {
+    // no dots: a dash at an edge of the text is tied to the element on its other side
+    const it = items[0].slice(), z = it.length - 1; let head = [], tail = [];
+    if (it.length && typeof it[0] === 'string' && n.previousSibling) { const e = /^\s*([—–]) (\S+)/.exec(it[0]); if (e) { head = [NB, nwOf(e[1] + NB + e[2])]; it[0] = it[0].slice(e[0].length); } }
+    if (it.length && typeof it[z] === 'string' && n.nextSibling) { const e = /(\S+) ([—–])\s*$/.exec(it[z]); if (e) { tail = [nwOf(e[1] + NB + e[2]), NB]; it[z] = it[z].slice(0, e.index); } }
+    put([...head, ...draw(it), ...tail]);
+  } else {
+    if (/^\s/.test(s) && items[0].length) frag.append(' ');
+    items.forEach((raw, j) => {
+      const dot = j < items.length - 1, it = raw.slice(), z = it.length - 1;
+      if (it.length && typeof it[0] === 'string') it[0] = it[0].replace(/^\s+/, '');
+      if (it.length && typeof it[z] === 'string') it[z] = it[z].replace(/\s+$/, '');
+      const txt = it.map((p) => (typeof p === 'string' ? p : p.atom)).join('');
+      if (!txt) {
+        if (j) return;
+        // the text starts with a dot: the dot belongs to what stands before the text
+        const prev = n.previousSibling, el = prev && prev.nodeType === 1 ? prev : null;
+        if (el && el.classList.contains('nw')) el.append(NB, spOf());
+        else if (el && emW(el.textContent) <= 11 && /^(B|EM|STRONG|SPAN|A|CODE|TIME)$/.test(el.tagName)) { const box = nwOf(); el.replaceWith(box); box.append(el, NB, spOf()); }
+        else if (el) frag.append(NB, spOf());
+        else frag.append('·');
+        frag.append(' ');
+        return;
+      }
+      if (emW(txt) <= 11) { const e = nwOf(tie(txt)); if (dot) e.append(NB, spOf()); frag.append(e); }
+      else {
+        const out = draw(it);
+        if (dot) {
+          const last = out[out.length - 1];
+          if (typeof last !== 'string') last.append(NB, spOf());
+          else { const v = last.replace(/\s+$/, ''), at = v.search(/\S+$/); out[out.length - 1] = v.slice(0, at); out.push(nwOf(v.slice(at), NB, spOf())); }
+        }
+        put(out);
+      }
+      if (dot) frag.append(' ');
+    });
+    if (/\s$/.test(s) && items[items.length - 1].length) frag.append(' ');
+  }
+  if (one && frag.childNodes.length > 1) { const box = document.createElement('t-s'); box.append(frag); n.replaceWith(box); } else n.replaceWith(frag);
+}
+// a dot that a template wrote is held by what stands before it
+function bindDots(root) {
+  for (const dot of $$('.sp', root)) {
+    if (dot.parentElement.classList.contains('nw')) continue;
+    let p = dot.previousSibling;
+    while (p && p.nodeType === 3 && !/\S/.test(p.nodeValue)) { const q = p.previousSibling; p.remove(); p = q; }
+    if (!p) continue;
+    if (p.nodeType === 1 && p.classList.contains('nw')) { p.append(NB, dot); continue; }
+    const box = nwOf();
+    if (p.nodeType === 3) { const v = p.nodeValue.replace(/\s+$/, ''), at = emW(v) <= 11 ? 0 : v.search(/\S+$/); p.nodeValue = v.slice(0, at); dot.before(box); box.append(tie(v.slice(at)), NB, dot); }
+    else { p.before(box); box.append(p, NB, dot); }
+  }
+}
+// the last line of a text is not one short word: a short last word is tied to the word before it
+const LAST = 'p,li,dd,figcaption,.fig span,.tiles span,.stages span,.day-c,.plist summary b';
+function widow(root) {
+  for (const el of $$(LAST, root)) {
+    if (el.closest('.kick,.meta,.chips,.tg,.filters,.dots,.acts,.nums') || el.querySelector('p,li,dd,ul,ol,dl,div')) continue;
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), ts = [];
+    for (let x = w.nextNode(); x; x = w.nextNode()) ts.push(x);
+    let k = ts.length - 1; while (k >= 0 && !/\S/.test(ts[k].nodeValue)) k--;
+    if (k < 0 || ts[k].parentElement.classList.contains('sp')) continue;
+    const piece = ts[k].parentElement.closest('.nw');
+    if (piece && el.contains(piece) && piece !== el) {
+      const prev = piece.previousSibling;
+      if (piece.textContent.replace(/[^\p{L}\p{N}]/gu, '').length <= 5 && prev && prev.nodeType === 3 && /[^\S\u00a0]$/.test(prev.nodeValue)) prev.nodeValue = prev.nodeValue.replace(/\s+$/, '') + NB;
+      continue;
+    }
+    const v = ts[k].nodeValue.replace(/\s+$/, ''), at = v.search(/\S+$/), word = v.slice(at), head = v.slice(0, at);
+    if (word.replace(/[^\p{L}\p{N}]/gu, '').length > 5) continue;
+    if (/\S/.test(head)) { if (/[^\S\u00a0]$/.test(head)) ts[k].nodeValue = head.replace(/\s+$/, '') + NB + word; }
+    else if (head) ts[k].nodeValue = NB + word;
+    else if (k > 0 && /\s$/.test(ts[k - 1].nodeValue)) ts[k - 1].nodeValue = ts[k - 1].nodeValue.replace(/\s+$/, '') + NB;
+  }
+}
+// every text that is written goes through here, once, right after it is written: what measures the page reads the lines as they will be
+function tidy(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    if (n.parentElement.closest('.nw,.sp,script,style,svg')) continue;
+    // a word of one letter (I, a) stays with the word after it
+    if (/(?:^|[\s(])[IaA] \p{L}/u.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/(^|[\s(])([IaA]) (?=\p{L})/gu, `$1$2${NB}`);
+    if (marked(n.nodeValue)) nodes.push(n);
+  }
+  const one = nodes.map((n) => /flex|grid/.test(getComputedStyle(n.parentElement).display));
+  nodes.forEach((n, k) => setText(n, one[k]));
+  bindDots(root); widow(root);
+}
+// A piece that is wider than its line cannot be held: it is let go and folds like any text, so nothing runs out of its block.
+function fit(root = document) {
+  fitLine(root);
+  for (const e of $$('.nwx', root)) e.classList.remove('nwx');
+  const all = $$('.nw', root); if (!all.length) return;
+  const seen = new Map();
+  // the right edge of what an element holds: null — it is part of a line; false — it keeps one line or moves sideways by design
+  const edge = (el) => {
+    let v = seen.get(el);
+    if (v === undefined) { const cs = getComputedStyle(el); v = cs.display === 'inline' || cs.display === 'contents' ? null : cs.whiteSpace === 'nowrap' || /auto|scroll/.test(cs.overflowX) ? false : el.getBoundingClientRect().right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth); seen.set(el, v); }
+    return v;
+  };
+  const wide = all.map((e) => {
+    const r = e.getBoundingClientRect(); if (!r.width) return false;
+    for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
+      if (a.classList.contains('nw')) continue;
+      const v = edge(a); if (v === null) continue; if (v === false) return false;
+      if (r.right > v + 0.5) return true;
+      if (a.classList.contains('copy') || a.id === 'sheetIn') return false;
+    }
+    return false;
+  });
+  all.forEach((e, i) => { if (wide[i]) e.classList.add('nwx'); });
+}
+// A title that is one name stands on one line. Where the line is too short for it, its letters are made smaller, down to a limit; past the limit it folds.
+function fitLine(root = document) {
+  const rg = document.createRange();
+  for (const h of $$('.h-l.one,.mail,.sheet[data-kind="lab"] h1', root)) {
+    h.style.fontSize = ''; h.classList.add('line1');
+    const box = h.parentElement, cs = getComputedStyle(box), max = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    rg.selectNodeContents(h);
+    const w = rg.getBoundingClientRect().width; if (!w || max <= 0 || w <= max) continue;
+    if (max / w < 0.6) { h.classList.remove('line1'); continue; }
+    h.style.fontSize = (parseFloat(getComputedStyle(h).fontSize) * (max / w) * 0.995).toFixed(2) + 'px';
+  }
+}
+// A dot that ends its line is not shown: the line ends with the item, and the next line starts with the next item.
+// Only the dot is hidden, so nothing moves and the lines stay as they are. The lines are read again when they can change.
+function eol(root = document) {
+  const dots = $$('.sp', root); if (!dots.length) return;
+  const rg = document.createRange();
+  const ends = dots.map((dot) => {
+    const a = dot.getBoundingClientRect(); if (!a.height) return null;
+    const scope = dot.closest('p,li,dd,dt,h1,h2,h3,h4,summary,div,small') || document.body, w = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+    w.currentNode = dot;
+    for (let x = w.nextNode(); x; x = w.nextNode()) {
+      if (dot.contains(x)) continue;
+      const i = x.nodeValue.search(/\S/); if (i < 0) continue;
+      rg.setStart(x, i); rg.setEnd(x, i + 1);
+      const b = rg.getBoundingClientRect(); if (b.height) return (b.top + b.bottom) / 2 > a.bottom - 1;
+    }
+    return false;
+  });
+  dots.forEach((dot, i) => { if (ends[i] != null) dot.classList.toggle('eol', ends[i]); });
+}
 const kick = (no, label, more) => `<p class="kick"><i>${no}</i><span>${esc(label)}</span>${more ? `<em>${esc(more)}</em>` : ''}</p>`;
 // the visible words of a button say what it does; its name for a screen reader also says for what
 const moreBtn = (label, attrs, of) => `<button class="more" type="button" ${attrs}${of ? ` aria-label="${esc(label)} — ${esc(of)}"` : ''}>${esc(label)}<b aria-hidden="true">→</b></button>`;
@@ -1727,7 +1949,7 @@ const figOf = (viz) => {
   if (viz === 'ring2') return big('70%', t('v.ring2.t'), t('v.ring2.cap'));
   return `<div class="fig"><p class="line">${esc(t('v.code.ok1').replace(/^✓\s*/, ''))}</p><span>${esc(t('v.code.old'))}</span></div>`;
 };
-const labMeta = (l) => (l.meta || []).map((m, i) => { const key = l.gh && l.gh.keys && l.gh.keys[i]; return `<span${key ? ` data-gh="${esc(l.gh.repo)}|${key}|${esc(l.gh.alt || '')}"` : ''}>· ${esc(L(m))}</span>`; }).join('');
+const labMeta = (l) => (l.meta || []).map((m, i) => { const key = l.gh && l.gh.keys && l.gh.keys[i]; return `<span${key ? ` data-gh="${esc(l.gh.repo)}|${key}|${esc(l.gh.alt || '')}"` : ''}>${esc(L(m))}</span>`; });
 const filterBtns = (cur, attr) => [['all', t('arc.all')], ...PILL.map((k) => [k, coName(k)]), ['etc', coName('etc')]].map(([k, n]) => [k, n, PJ.filter((p) => inCo(p, k)).length]).filter((f) => f[2]).map(([k, n, c]) => `<button type="button" ${attr}="${k}" aria-pressed="${k === cur}">${esc(n)}<i>${c}</i></button>`).join('');
 
 const COPY = {
@@ -1741,7 +1963,7 @@ const COPY = {
   exp: (i) => {
     const e = E[i], name = L(e.name), alt = L(e.alt), projs = (L(e.projects) || []), co = EXPCO[i], cnt = co ? PJ.filter((p) => p.co === co).length : 0, pos = EXP.findIndex((x) => x.i === i), sp = SPANS[pos], brief = sp.kind === 'short', sum = L(e.next && e.soon ? e.soon : e.summary);
     return `${kick('03', t('ch.exp'), `${pad2(pos + 1)} / ${pad2(EXP.length)}`)}<h2 class="h-l">${esc(name)}${alt && alt !== name ? `<small>${esc(alt)}</small>` : ''}</h2>
-      <p class="meta"><span class="place">${esc(t(sp.lot ? (e.next ? 'pl.lot' : 'pl.rise') : 'pl.' + sp.cat))}</span>${e.current ? `<span class="live">${esc(t('exp.live'))}</span>` : e.next ? `<span class="live soon">${esc(t('x.exp.next'))}</span><span>${esc(fromYm(e))} —</span>` : `<span>${esc(e.period)}</span>`}${[L(e.domain), L(e.role)].filter(Boolean).map((x, k) => `<span>${k || !e.current ? '· ' : ''}${esc(x)}</span>`).join('')}</p>
+      <p class="meta"><span class="place">${esc(t(sp.lot ? (e.next ? 'pl.lot' : 'pl.rise') : 'pl.' + sp.cat))}</span>${e.current ? `<span class="live">${esc(t('exp.live'))}</span>` : e.next ? `<span class="live soon">${esc(t('x.exp.next'))}</span>` : ''}${seq([e.current ? '' : e.next ? `${esc(fromYm(e))} —` : esc(e.period), ...[L(e.domain), L(e.role)].flatMap(dotted).map((x) => esc(x))])}</p>
       <div class="side">${sum ? `<p class="lede">${esc(sum)}</p>` : ''}${projs.length && !brief ? chips(projs) : ''}${cnt ? moreBtn(cnt === 1 ? t('x.exp.one') : t('x.exp.more').replace('%n', cnt), `data-open="arc" data-co="${co}"`, name) : ''}</div>`;
   },
   now: () => `${kick('04', t('now.r'))}<h2 class="h-m">${t('now.lead')}</h2><p class="lede">${esc(t('now.sub'))}</p>${moreBtn(t('x.exp.more').replace('%n', NOW.projects.length), 'data-open="now"', t('ch.now'))}`,
@@ -1757,16 +1979,16 @@ const COPY = {
   work: (i) => {
     const f = WK[i];
     return `${kick('05', t('ch.work'), `${pad2(i + 1)} / ${pad2(WK.length)}`)}<h2 class="h-l">${esc(L(f.title))}</h2>
-      <p class="meta"><span>${esc(L(f.company))}</span><span>· ${esc(wkPeriod(f))}</span>${(f.badges || []).map((x) => `<span>· ${esc(L(x))}</span>`).join('')}</p>
+      <p class="meta">${seq([esc(L(f.company)), esc(wkPeriod(f)), ...(f.badges || []).map((x) => L(x)).flatMap(dotted).map((x) => esc(x))])}</p>
       ${figOf(f.viz)}<p class="lede">${esc(lead1(f.desc))}</p>${moreBtn(t('x.more'), `data-open="work" data-i="${i}"`, L(f.title))}`;
   },
   lab: () => {
     const l = DATA.lab[labSel], n = DATA.lab.length;
-    return `${kick('06', t('lab.r'), `${pad2(labSel + 1)} / ${pad2(n)}`)}<h2 class="h-l one">${esc(l.title)}</h2><p class="meta one"><span>${esc(l.kind)}</span>${labMeta(l)}</p>
+    return `${kick('06', t('lab.r'), `${pad2(labSel + 1)} / ${pad2(n)}`)}<h2 class="h-l one">${esc(l.title)}</h2><p class="meta one">${seq([esc(l.kind), ...labMeta(l)])}</p>
       <p class="lede one">${esc(lead1(l.desc))}</p>${chips(l.tags || [], 3, ' one')}
       <div class="acts one">${moreBtn(t('x.more'), `data-open="lab" data-i="${labSel}"`, l.title)}${l.url ? ext(l.url, 'GitHub') : ''}${l.metaUrl ? ext(l.metaUrl, t('x.site')) : ''}</div>
       <div class="dots one" role="group" aria-label="${esc(t('lab.r'))}"><button class="arr" type="button" data-lab="${(labSel + n - 1) % n}" aria-label="${esc(t('x.prev'))}">←</button>${DATA.lab.map((x, k) => `<button type="button" data-lab="${k}" aria-pressed="${k === labSel}" aria-label="${esc(x.title)}"></button>`).join('')}<button class="arr" type="button" data-lab="${(labSel + 1) % n}" aria-label="${esc(t('x.next'))}">→</button></div>
-      <ul class="lablist">${DATA.lab.map((x) => `<li><h3>${esc(x.title)}</h3><p class="meta"><span>${esc(x.kind)}</span>${labMeta(x)}</p><p>${esc(L(x.desc))}</p>${x.url ? ext(x.url, 'GitHub', 'lnk') : ''}</li>`).join('')}</ul>`;
+      <ul class="lablist">${DATA.lab.map((x) => `<li><h3>${esc(x.title)}</h3><p class="meta">${seq([esc(x.kind), ...labMeta(x)])}</p><p>${esc(L(x.desc))}</p>${x.url ? ext(x.url, 'GitHub', 'lnk') : ''}</li>`).join('')}</ul>`;
   },
   archive: () => `${kick('07', t('ch.arc'))}<h2 class="h-l">${t('x.arc.h').replace('%n', PJ.length).replace('%a', Y0).replace('%b', Y1)}</h2>
     <div class="side"><div class="filters" role="group" aria-label="${esc(t('aria.filter'))}">${filterBtns(arcCo, 'data-co')}</div><p class="hint only3d" id="arcHint">${esc(t('x.arc.hint'))}</p>${moreBtn(t('x.arc.list'), 'data-open="arc"', t('ch.arc'))}</div>`,
@@ -1781,17 +2003,19 @@ const copyOf = (id) => { const [k, i] = id.split('-'); return COPY[k](+i); };
 const ul = (a) => `<ul class="li">${(a || []).map((x) => `<li>${esc(L(x))}</li>`).join('')}</ul>`;
 const tg = (a) => `<ul class="tg">${(a || []).map((x) => `<li>${esc(L(x))}</li>`).join('')}</ul>`;
 const projBody = (p) => `<p>${esc(L(p.desc))}</p>${p.contrib ? `<h2>${esc(t('arc.contrib'))}</h2><p>${esc(L(p.contrib))}</p>` : ''}${p.tasks ? `<h2>${esc(t('arc.tasks'))}</h2>${ul(L(p.tasks))}` : ''}${p.results ? `<h2>${esc(t('arc.results'))}</h2>${ul(L(p.results))}` : ''}${p.tech ? `<h2>${esc(t('arc.tech'))}</h2>${tg(p.tech)}` : ''}${p.tools ? `<h2>${esc(t('arc.tools'))}</h2>${tg(p.tools)}` : ''}`;
-const stat = (k) => { const m = /<b>(.*?)<\/b>(.*)/.exec(t(k)); return m ? m[2] : t(k); };
 const SHEET = {
-  about: () => ['ch.about', `<h1 id="sheetTitle">${aboutLead()}</h1><p>${esc(t('about.p1'))}</p><p>${esc(t('about.p2').replace('{now}', t(NEXT ? 'x.about.next' : 'x.about.now')))}</p>
-    <h2>Profile</h2><dl class="kv"><dt>Education</dt><dd>${esc(t('fact.edu.v'))} · ${esc(t('fact.edu.d'))}</dd><dt>Language</dt><dd>${esc(t('fact.lang.v'))} · 2015.05 — 2016.11</dd><dt>Career</dt><dd>2016.12 — Now · ${esc(t('fact.career.d'))}</dd></dl>
-    <h2>Numbers</h2><dl class="kv"><dt>${PJ.length}</dt><dd>${esc(stat('stat.projects'))}</dd><dt>${PJ.filter((p) => p.pl).length}</dt><dd>${esc(t('x.stat.pl'))} — ${PJ.filter((p) => p.pl).map((p) => esc(L(p.title))).join(' · ')}</dd><dt>10×</dt><dd>${esc(stat('stat.tp'))}</dd></dl>`],
+  about: () => {
+    const who = NEXT || E.find((e) => e.current), pl = PJ.filter((p) => p.pl);
+    return ['ch.about', `<h1 id="sheetTitle">${t('x.about.h')}</h1><p>${esc(t('x.about.p'))}</p>
+    <h2>Profile</h2><dl class="kv"><dt>Education</dt><dd>${esc(t('fact.edu.v'))}<small>${esc(t('fact.edu.d'))}</small></dd><dt>Language</dt><dd>${esc(t('fact.lang.v'))}<small>2015.05 — 2016.11</small></dd><dt>Career</dt><dd>${t('x.dom').map(esc).join(' · ')}<small>2016.12 — Now</small></dd>${who ? `<dt>${NEXT ? 'Next' : 'Now'}</dt><dd>${[L(who.name), L(who.role)].filter(Boolean).map(esc).join(' · ')}<small>${esc(fromYm(who))} —</small></dd>` : ''}</dl>
+    <h2>Numbers</h2><dl class="kv"><dt class="n">${PJ.length}</dt><dd>${esc(t('x.num.pj'))}</dd><dt class="n">${pl.length}</dt><dd>${esc(t('x.stat.pl'))}<small>${pl.map((p) => esc(L(p.title))).join(' · ')}</small></dd><dt class="n">10×</dt><dd>${esc(t('x.num.tp'))}</dd></dl>`];
+  },
   now: () => ['ch.now', `<h1 id="sheetTitle">${t('now.lead')}</h1><p>${esc(t('now.sub'))}</p>${NOW.projects.map((p) => `<h2>${esc(L(p.tag))}</h2><h3>${esc(L(p.title))}</h3><p class="sub">${esc(L(p.role))}</p><p>${esc(L(p.desc))}</p>
     ${L(p.did) ? `<h3>${esc(t('now.h.did'))}</h3>${ul(L(p.did))}` : ''}${L(p.results) ? `<h3>${esc(t('now.h.res'))}</h3>${ul(L(p.results))}` : ''}${L(p.ai) ? `<h3>${esc(t('now.h.ai'))}</h3><p>${esc(L(p.ai))}</p>` : ''}${tg(p.tags)}`).join('')}`],
   ai: () => ['ch.now', `<h1 id="sheetTitle">${esc(t('now.h.way'))}</h1><p>${esc(L(NOW.ai.lead))}</p>${NOW.ai.items.map((it) => `<h2 class="hh">${esc(L(it.h))}</h2><p>${esc(L(it.p))}</p>`).join('')}
     <h2>${esc(t('x.loop'))}</h2><p>${NOW.ai.loop.map((s) => esc(L(s))).join(' → ')}</p><p><b>${esc(L(NOW.ai.human))}</b></p>`],
   work: ({ i }) => { const f = WK[i]; return ['ch.work', `<h1 id="sheetTitle">${esc(L(f.title))}</h1><p class="sub">${esc(L(f.company))} · ${esc(wkPeriod(f))}${(f.badges || []).map((x) => ` · ${esc(L(x))}`).join('')}</p><p>${esc(L(f.desc))}</p>${figOf(f.viz)}<h2>${esc(t('arc.tasks'))}</h2>${ul(L(f.points))}<h2>${esc(t('arc.tech'))}</h2>${tg(f.tech)}`]; },
-  lab: ({ i }) => { const l = DATA.lab[i]; return ['ch.lab', `<h1 id="sheetTitle">${esc(l.title)}</h1><p class="sub">${esc(l.kind)} ${labMeta(l)}</p><p>${esc(L(l.desc))}</p>${ul(L(l.points))}${tg(l.tags)}<p>${l.url ? ext(l.url, 'GitHub') : ''}${l.metaUrl ? ext(l.metaUrl, t('x.site')) : ''}</p>`]; },
+  lab: ({ i }) => { const l = DATA.lab[i]; return ['ch.lab', `<h1 id="sheetTitle">${esc(l.title)}</h1><p class="sub">${seq([esc(l.kind), ...labMeta(l)])}</p><p>${esc(L(l.desc))}</p>${ul(L(l.points))}${tg(l.tags)}<p>${l.url ? ext(l.url, 'GitHub') : ''}${l.metaUrl ? ext(l.metaUrl, t('x.site')) : ''}</p>`]; },
   arc: ({ co = 'all', i = -1 }) => {
     const list = PJ.map((p, k) => [p, k]).filter(([p]) => inCo(p, co));
     return ['ch.arc', `<h1 id="sheetTitle">${esc(co === 'all' ? t('ch.arc') : coName(co))} · ${list.length}</h1><div class="filters" role="group" aria-label="${esc(t('aria.filter'))}">${filterBtns(co, 'data-sheet-co')}</div>
@@ -1808,10 +2032,12 @@ const isFlat = () => root.classList.contains('flat');
 const marks = (s) => { const n = (s.stops || [0]).length; return Array.from({ length: n }, (_, k) => `<i class="snap" style="top:${n === 1 ? 50 : +(27 + (46 * k) / (n - 1)).toFixed(2)}%"></i>`).join(''); };
 function render() {
   main.innerHTML = SECTIONS.map((s) => `<section class="step${s.stops ? ' s2' : ''}${s.cls ? ' ' + s.cls : ''}" id="s-${s.id}" data-ch="${s.ch}" data-lay="${s.lay}"><div class="copy" data-id="${s.id}">${copyOf(s.id)}</div>${marks(s)}</section>`).join('');
+  tidy(main);
   secEls = $$('.step', main); copies = secEls.map((s) => s.firstElementChild); snapEls = $$('.snap', main);
   // only the scene on stage can be read and reached; without the stage every scene is on the page
   copies.forEach((c) => { c.inert = !isFlat(); });
   applyGh();
+  fit(main); eol(main);
 }
 function chrome() {
   root.lang = lang; root.classList.toggle('en', lang === 'en');
@@ -1829,20 +2055,20 @@ function chrome() {
   idxBtns = $$('#indexList button');
   $('#prev').setAttribute('aria-label', t('x.prev')); $('#next').setAttribute('aria-label', t('x.next'));
   $$('[data-close]').forEach((b) => b.setAttribute('aria-label', t('x.close')));
-  $('#consentMsg').textContent = t('cookie.msg'); $('#consentOk').textContent = t('cookie.ok'); $('#consentNo').textContent = t('cookie.no');
+  $('#consentMsg').textContent = t('cookie.msg'); tidy($('#consentMsg').parentElement); $('#consentOk').textContent = t('cookie.ok'); $('#consentNo').textContent = t('cookie.no');
 }
 function applyGh(scope = document) {
   if (!GH) return;
   $$('[data-gh]', scope).forEach((el) => {
     const [repo, key, alt] = el.dataset.gh.split('|'), r = GH[repo] || GH[alt];
     if (!r) return;
-    if (key === 'version' && r.version) el.textContent = '· ' + r.version;
-    if (key === 'releases' && r.releases) el.textContent = `· ${r.releases} releases`;
-    if (key === 'commits' && r.commits) el.textContent = `· ${r.commits} commits`;
+    if (key === 'version' && r.version) el.textContent = r.version;
+    if (key === 'releases' && r.releases) el.textContent = `${r.releases} releases`;
+    if (key === 'commits' && r.commits) el.textContent = `${r.commits} commits`;
   });
 }
 // release numbers are refreshed by a scheduled job; the values in DATA stay as the fallback
-async function loadGh() { try { const r = await fetch('data/github.json', { cache: 'no-cache' }); if (r.ok) { GH = (await r.json()).repos || {}; applyGh(); } } catch (e) { /* keep the built-in values */ } }
+async function loadGh() { try { const r = await fetch('data/github.json', { cache: 'no-cache' }); if (r.ok) { GH = (await r.json()).repos || {}; applyGh(); eol(); } } catch (e) { /* keep the built-in values */ } }
 
 /* ---------- scroll: the document says which stop is nearest; the stage goes there in its own time ---------- */
 function measure() {
@@ -1936,10 +2162,27 @@ async function drawLabels() {
   if (world) world.setLabels(m);
 }
 // The shape of a stop takes the part of the screen its words leave free. The words are measured: a long text gets a smaller shape, never a shape behind it.
+let labH = { key: '', h: 0 };
 function frameStage() {
   const H = innerHeight, m = mobileQ.matches, SAME = ['exp', 'work'];
   // On a phone the scenes of one chapter take the height of their tallest text: a title stays where it was from one scene to the next, and so does the shape.
   copies.forEach((c) => { if (c.style.minHeight) c.style.minHeight = ''; });
+  // The open-source scene shows its projects one at a time in one block. The block takes the height of its tallest project:
+  // the title, the shape and the row of steps stay where they are from one project to the next. The heights are read in a copy that is not shown,
+  // and read again only when the lines can be different: another width, another language, the fonts or the numbers of GitHub just in.
+  {
+    const c = copies[SECTIONS.findIndex((s) => s.id === 'lab')];
+    if (c) {
+      const key = [innerWidth, lang, document.fonts ? document.fonts.status : '', GH ? 1 : 0].join('|');
+      if (labH.key !== key) {
+        const probe = c.cloneNode(false), keep = labSel; let hi = 0;
+        probe.style.minHeight = '0'; probe.style.visibility = 'hidden'; probe.style.pointerEvents = 'none'; c.after(probe);
+        for (let k = 0; k < DATA.lab.length; k++) { labSel = k; probe.innerHTML = COPY.lab(); tidy(probe); applyGh(probe); fit(probe); hi = Math.max(hi, probe.getBoundingClientRect().height); }
+        labSel = keep; probe.remove(); labH = { key, h: Math.ceil(hi) };
+      }
+      c.style.minHeight = labH.h + 'px';
+    }
+  }
   let rects = copies.map((c) => c.getBoundingClientRect());
   if (m) {
     for (const ch of SAME) { let hi = 0; SECTIONS.forEach((s, i) => { if (s.ch === ch) hi = Math.max(hi, rects[i].height); }); SECTIONS.forEach((s, i) => { if (s.ch === ch) copies[i].style.minHeight = Math.ceil(hi) + 'px'; }); }
@@ -2013,6 +2256,7 @@ function onTheme(bg, theme, end) {
 }
 function flat() {
   root.classList.remove('stage-on'); root.classList.add('flat', 'ready');
+  requestAnimationFrame(() => { fit(); eol(); });
   copies.forEach((c) => { c.style.minHeight = ''; });
   clearTimeout(metaT); pageBg = ''; root.style.removeProperty('--page'); root.style.removeProperty('--bg'); root.dataset.theme = 'ivory';
   if (themeMeta) themeMeta.content = '#f1ebdd';
@@ -2033,7 +2277,7 @@ async function stage() {
     if (k !== active) setActive(k);
     world.jump(k);
     root.classList.add('stage-on', 'ready');
-    document.fonts.ready.then(() => { drawLabels(); alignCols(); });
+    document.fonts.ready.then(() => { fit(); drawLabels(); alignCols(); eol(); });
     setupTilt();
     window.__stage = { world, goTo, stops: STOPS, m: M, n: N, spans: SPANS };
   } catch (e) { console.warn('stage off:', e && e.message); stageOff(); }
@@ -2133,22 +2377,57 @@ function setupTilt() {
 let touch = false;
 const overUI = (el) => !!(el && el.closest && el.closest('.copy.on, .bar, .rail, .pager, dialog, .consent'));
 const ndc = (e) => [(e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1];
-function setLab(k, focus) { labSel = k; const c = copies[STOPS[stopOf('lab')].sec]; c.innerHTML = COPY.lab(); applyGh(c); applySel(); if (world && mobileQ.matches) frameStage(); if (focus) { const b = $(`[data-lab="${k}"][aria-pressed]`, c); if (b) b.focus({ preventScroll: true }); } }
-function setArc(co, focus) {
+// The open-source scene shows one project at a time in one block of one height. A control that had the focus keeps it: an arrow stays an arrow, so that it can be pressed again.
+function setLab(k, from) {
+  labSel = k;
+  const c = copies[STOPS[stopOf('lab')].sec], arrow = from && from.classList.contains('arr') ? (from.previousElementSibling ? 1 : 0) : -1;
+  c.innerHTML = COPY.lab(); tidy(c); applyGh(c); applySel(); fit(c); eol(c);
+  if (from) { const b = arrow >= 0 ? $$('.dots .arr', c)[arrow] : $(`[data-lab="${k}"][aria-pressed]`, c); if (b) b.focus({ preventScroll: true }); }
+}
+// the chip that is on is in sight: the row moves only as far as the chip needs
+const showOn = (f) => { const b = f && $('[aria-pressed="true"]', f); if (!b) return; const fr = f.getBoundingClientRect(), br = b.getBoundingClientRect(); if (br.left < fr.left + 20) f.scrollLeft -= fr.left + 20 - br.left; else if (br.right > fr.right - 20) f.scrollLeft += br.right - fr.right + 20; };
+// how: 'focus' — a chip of this row was pressed and it had the focus; 'press' — it was pressed without the focus; nothing — the choice came from somewhere else
+function setArc(co, how) {
   arcCo = co;
-  const c = copies[STOPS[stopOf('archive')].sec];
+  const c = copies[STOPS[stopOf('archive')].sec], x = ($('.filters', c) || {}).scrollLeft || 0;
   c.innerHTML = COPY.archive(); applySel();
   if (co !== 'all') $('#arcHint').innerHTML = `<b>${esc(coName(co))}</b> · ${esc(t('x.arc.n').replace('%n', PJ.filter((p) => inCo(p, co)).length))}`;
-  if (focus) { const b = $(`[data-co="${co}"]`, c); if (b) b.focus({ preventScroll: true }); }
+  tidy(c); fit(c); eol(c);
+  // The row keeps its place when it is drawn again: a chip that was pressed stays under the finger.
+  const f = $('.filters', c); if (f) { f.scrollLeft = x; if (!how) showOn(f); }
+  if (how === 'focus') { const b = $(`[data-co="${co}"]`, c); if (b) b.focus({ preventScroll: true }); }
 }
 let skipK = -1; // the project a sheet opens on is counted where it was picked, not again when its row unfolds
+// A dialog leaves the way it came: the sheet goes down, or to the side on a wide screen, and the index fades. The veil over the page clears with it.
+// Every way of closing takes this road: the ×, Esc, a press outside, a pull. The dialog stays on top of the page until it is out of sight, and then it closes.
+// The move starts from where the dialog is: at rest, under a finger, or still on its way in.
+const going = new Map();
+function atRest(d) { const a = going.get(d); if (a) { going.delete(d); a.cancel(); } d.removeAttribute('data-leaving'); d.style.removeProperty('--leave'); if (d === sheet) { sheet.classList.remove('drag'); sheet.style.transform = ''; } }
+function closeDlg(d, ms = 0, ease = '') {
+  if (!d.open || going.has(d)) return;
+  if (!d.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { d.close(); return; }
+  const dur = ms || (d === sheet ? 280 : 180);
+  const a = d.animate(d === sheet ? { transform: mobileQ.matches ? 'translateY(100%)' : 'translateX(100%)' } : { opacity: 0 }, { duration: dur, easing: ease || (d === sheet ? 'cubic-bezier(.4,0,.9,.5)' : 'linear'), fill: 'forwards' });
+  going.set(d, a); d.style.setProperty('--leave', dur + 'ms'); d.setAttribute('data-leaving', '');
+  const end = () => { if (going.get(d) === a) d.close(); };
+  a.onfinish = end; setTimeout(end, dur + 400);
+}
+// A dialog opens with the focus on its label, which is not a control: no mark of focus is drawn after a press of the pointer.
+// After a key the focus goes to a control, where its mark shows: the × of the sheet, the current chapter of the index.
+let byKey = false;
+const show = (d) => { atRest(d); if (d.open) return; d.showModal(); const f = (byKey && $(d === indexDlg ? '[aria-current="true"]' : '.x', d)) || $('[autofocus]', d); if (f && document.activeElement !== f) f.focus({ preventScroll: true }); };
+// the tables of one sheet share the column of their labels: every value starts at the same place
+const kvw = () => { sheetIn.style.removeProperty('--kvw'); const rg = document.createRange(); let w = 0; for (const el of $$('.kv dt', sheetIn)) { rg.selectNodeContents(el); w = Math.max(w, rg.getBoundingClientRect().width); } if (w) sheetIn.style.setProperty('--kvw', Math.ceil(w + 1) + 'px'); };
 function openSheet(kind, arg = {}) {
-  const [ch, html] = SHEET[kind](arg);
+  const [ch, html] = SHEET[kind](arg), again = sheet.open && sheet.dataset.kind === kind, f0 = again ? $('.filters', sheetIn) : null, x = f0 ? f0.scrollLeft : 0;
   skipK = kind === 'arc' && arg.i != null ? arg.i : -1;
   setTimeout(() => { skipK = -1; }, 400);
-  $('#sheetK').textContent = t(ch); sheetIn.innerHTML = html; sheet.dataset.kind = kind; applyGh(sheetIn);
-  if (!sheet.open) sheet.showModal();
-  sheet.scrollTop = 0;
+  $('#sheetK').textContent = t(ch); sheetIn.innerHTML = html; sheet.dataset.kind = kind; tidy(sheetIn); applyGh(sheetIn);
+  show(sheet);
+  // a sheet that is drawn again from a press inside it stays where it was: the chip that was pressed stays under the finger
+  if (!again) sheet.scrollTop = 0;
+  kvw(); fit(sheetIn); eol(sheetIn);
+  const f = $('.filters', sheetIn); if (f) { f.scrollLeft = x; if (!again) showOn(f); }
   // the row a sheet opens on stands just under the bar, its title first. Only the sheet is moved: the page under it stays where it is.
   const open = $('details[open]', sheetIn);
   if (open) sheet.scrollTop += open.getBoundingClientRect().top - $('.sheet-bar', sheet).getBoundingClientRect().bottom - 8;
@@ -2185,7 +2464,8 @@ function setup() {
   const openConsent = setupConsent();
   addEventListener('scroll', onScroll, { passive: true });
   let rz = 0;
-  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (world) { if (world.relayout(mobileQ.matches, stkPer())) { drawLabels(); applySel(); } else world.resize(); } measure(); alignCols(); sync(); }, 120); });
+  let rzW = innerWidth;
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const wide = innerWidth !== rzW; rzW = innerWidth; if (world) { if (world.relayout(mobileQ.matches, stkPer())) { drawLabels(); applySel(); } else world.resize(); } if (wide) fit(); measure(); alignCols(); sync(); if (wide) eol(); }, 120); });
   addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; }, { passive: true });
   // The pointer always turns the view a little, also over the words. It picks a part of the stage only where nothing of the page is under it.
   addEventListener('pointermove', (e) => {
@@ -2216,16 +2496,16 @@ function setup() {
       else if (/^https?:/.test(href) && new URL(href).hostname !== location.hostname) track('outbound_click', { link_domain: new URL(href).hostname, link_url: href, link_text: el.textContent.trim().slice(0, 60), section });
       if (el.dataset.go == null) return;
     }
-    if (el.dataset.go != null) { e.preventDefault(); if (indexDlg.open) indexDlg.close(); goTo(+el.dataset.go); }
+    if (el.dataset.go != null) { e.preventDefault(); if (indexDlg.open) { closeDlg(indexDlg); if (world) world.setActive(true); } goTo(+el.dataset.go); } // the page moves at once, under the index as it clears
     else if (el.dataset.open) { const d = el.dataset; if (d.open === 'arc') openSheet('arc', { co: d.co || arcCo }); else openSheet(d.open, { i: +d.i || 0 }); }
     else if (el.dataset.lang) setLang(el.dataset.lang);
-    else if (el.dataset.lab != null) setLab(+el.dataset.lab, true);
-    else if (el.dataset.co) setArc(el.dataset.co, true);
-    else if (el.dataset.sheetCo) { setArc(el.dataset.sheetCo); openSheet('arc', { co: el.dataset.sheetCo }); const b = $(`[data-sheet-co="${el.dataset.sheetCo}"]`, sheetIn); if (b) b.focus({ preventScroll: true }); }
-    else if (el.dataset.close != null) el.closest('dialog').close();
+    else if (el.dataset.lab != null) setLab(+el.dataset.lab, document.activeElement === el ? el : null);
+    else if (el.dataset.co) setArc(el.dataset.co, document.activeElement === el ? 'focus' : 'press');
+    else if (el.dataset.sheetCo) { const had = document.activeElement === el; setArc(el.dataset.sheetCo); openSheet('arc', { co: el.dataset.sheetCo }); if (had) { const b = $(`[data-sheet-co="${el.dataset.sheetCo}"]`, sheetIn); if (b) b.focus({ preventScroll: true }); } }
+    else if (el.dataset.close != null) closeDlg(el.closest('dialog'));
     else if (el.id === 'copyMail') copyMail();
     else if (el.id === 'cookieSettings') openConsent();
-    else if (el.id === 'idxBtn') indexDlg.showModal();
+    else if (el.id === 'idxBtn') show(indexDlg);
     else if (el.id === 'tiltBtn') { tiltBtn.classList.add('used'); askAtPress(false); if (tiltWant) tiltOff(); else { const t0 = performance.now(); tiltOn().then((r) => { if (r === 'denied' && performance.now() - t0 < 500) say(t('x.tilt.no')); }); } }
     else if (el.id === 'prev') goTo(active - 1);
     else if (el.id === 'next') goTo(active + 1);
@@ -2247,26 +2527,34 @@ function setup() {
     if (k == null) return;
     e.preventDefault(); goTo(k);
   });
+  // which came last, a key or the pointer: it says where the focus goes when a dialog opens
+  addEventListener('keydown', (e) => { if (e.key !== 'Escape') byKey = true; }, true);
+  addEventListener('pointerdown', () => { byKey = false; }, true);
+  // a row that unfolds has new lines to read
+  sheetIn.addEventListener('toggle', (e) => { fit(e.target); eol(e.target); }, true);
   // the stage rests while a sheet covers it
   for (const d of [sheet, indexDlg]) {
-    d.addEventListener('close', () => { if (world && !document.querySelector('dialog[open]')) world.setActive(true); });
+    d.addEventListener('close', () => { atRest(d); if (world && !document.querySelector('dialog[open]')) world.setActive(true); });
+    // Esc, and a press outside where the browser does that itself, ask before they close: the dialog leaves by the same road as with the ×.
+    // When the browser does not let the answer be no, it closes the dialog at once, and the line above puts things back.
+    d.addEventListener('cancel', (e) => { if (e.cancelable) { e.preventDefault(); closeDlg(d); } });
     new MutationObserver(() => { if (world && d.open) { world.pointer(0, 0, false, false); world.setActive(false); hideTip(); } }).observe(d, { attributes: true, attributeFilter: ['open'] });
     // closedby="any" closes on a press outside; browsers without it get the same from the pointer
     if (!('closedBy' in HTMLDialogElement.prototype)) {
       let down = false;
       const out = (e) => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); };
       d.addEventListener('pointerdown', (e) => { down = out(e); });
-      d.addEventListener('pointerup', (e) => { if (down && out(e)) d.close(); down = false; });
+      d.addEventListener('pointerup', (e) => { if (down && out(e)) closeDlg(d); down = false; });
     }
   }
   // Where the sheet comes up from below, its bar is a handle: pulled down, the sheet goes with the finger.
-  // Let go far down, or at the end of a quick pull, and the sheet closes. Let go sooner, and it comes back. The × and Esc close it without a pull.
+  // Let go far down, or at the end of a quick pull, and the sheet goes on down and closes. Let go sooner, and it comes back.
   {
     const bar = $('.sheet-bar', sheet);
-    let held = false, y0 = 0, dy = 0, v = 0, ly = 0, lt = 0, leaving = null;
-    const rest = () => { if (leaving) { leaving.cancel(); leaving = null; } held = false; sheet.classList.remove('drag'); sheet.style.transform = ''; };
+    let held = false, y0 = 0, dy = 0, v = 0, ly = 0, lt = 0;
+    const rest = () => { held = false; atRest(sheet); };
     bar.addEventListener('pointerdown', (e) => {
-      if (!mobileQ.matches || e.button !== 0 || !e.isPrimary || leaving || e.target.closest('button,a')) return;
+      if (!mobileQ.matches || e.button !== 0 || !e.isPrimary || going.has(sheet) || e.target.closest('button,a')) return;
       held = true; y0 = ly = e.clientY; lt = e.timeStamp; dy = 0; v = 0;
       bar.setPointerCapture(e.pointerId);
     });
@@ -2285,14 +2573,11 @@ function setup() {
       const h = sheet.offsetHeight, quick = e.timeStamp - lt < 90 && v > 0.45 && dy > 20;
       if (dy < h * 0.28 && !quick) return; // the capture ends right after this, and the sheet comes back
       held = false;
-      // The sheet goes on down from where the finger let go. It stays on top of the page until it is out of sight, and then it closes.
-      sheet.style.transform = 'translateY(100%)';
-      if (!sheet.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { sheet.close(); return; }
-      leaving = sheet.animate([{ transform: `translateY(${dy.toFixed(1)}px)` }, { transform: 'translateY(100%)' }], { duration: clamp((h - dy) / Math.max(v, 1.3), 120, 320), easing: 'cubic-bezier(.3,.3,.5,1)' });
-      leaving.onfinish = () => { leaving = null; sheet.close(); };
+      // The sheet goes on down from where the finger let go, as fast as the finger went.
+      closeDlg(sheet, clamp((h - dy) / Math.max(v, 1.3), 120, 320), 'cubic-bezier(.3,.3,.5,1)');
     });
     bar.addEventListener('lostpointercapture', () => { if (held) rest(); });
-    sheet.addEventListener('close', rest);
+    sheet.addEventListener('close', () => { held = false; });
   }
   mobileQ.addEventListener('change', () => dispatchEvent(new Event('resize')));
 }
