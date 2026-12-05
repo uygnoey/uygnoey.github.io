@@ -289,7 +289,7 @@ function fPipeline(N, mobile) {
   }
   const ls = mobile ? 2.2 : 2.0;
   [[-37, 18.6], [-18.5, 16], [0, mobile ? 12.5 : 8.6], [18.5, 14.4], [37, 12.4]].forEach(([x, y], k) => { anchors['pipe.' + k] = { p: [x, y, 0], size: ls, lean: !!mobile }; });
-  return finish(b, N, { anchors, c: [0, 6, 0] });
+  return Object.assign(finish(b, N, { anchors, c: [0, 6, 0] }), { X: [-37, -18.5, 0, 18.5, 37], colHalf: 0 });
 }
 
 // the result that matters most at the last job: zero
@@ -541,7 +541,7 @@ function defOf(id) {
     hero: { form: 'block', theme: 'pine', az: -35, el: 20 },
     about: { form: 'strata', theme: 'pine', az: 32, el: 12 },
     now: { form: 'pipeline', theme: 'pine', az: -18, el: 19, m: { az: -47, el: 30 } },
-    flow: { form: 'pipeline', theme: 'pine', az: 0, el: 15, m: { az: -68, el: 30 } },
+    flow: { form: 'pipeline', theme: 'pine', lay: 'F', az: 0, el: 15, hide: 'pipe.', cols: true, m: { az: -68, el: 30, hide: '' } },
     zero: { form: 'zero', theme: 'pine', az: 24, el: 9 },
     'perf-a': { form: 'perfA', theme: 'pine', az: -20, el: 11, m: { az: -58, el: 12 } },
     'perf-b': { form: 'perfB', fitAs: 'perfA', theme: 'pine', az: -20, el: 11, m: { az: -58, el: 12, hide: 'perfB.' } },
@@ -765,7 +765,7 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
     S = stopIds.map((st) => {
       const id = st.id || st, d = Object.assign({}, defOf(id)), was = S.find((x) => x.id === id) || {};
       if (mobile && d.m) Object.assign(d, d.m);
-      const s = { id, form: forms[d.form], fitForm: forms[d.fitAs || d.form], theme: TS[d.theme], lay: mobile ? 'M' : d.lay || st.lay || 'R', az: rad(d.az), el: rad(d.el), fit: d.fit || 1, hide: d.hide || '', box: was.box || null, focus: -1 };
+      const s = { id, form: forms[d.form], fitForm: forms[d.fitAs || d.form], theme: TS[d.theme], lay: mobile ? 'M' : d.lay || st.lay || 'R', az: rad(d.az), el: rad(d.el), fit: d.fit || 1, hide: d.hide || '', cols: !!d.cols, ax: was.ax || null, box: was.box || null, focus: -1 };
       const k = data.spans.findIndex((x) => x.id === id);
       if (k >= 0) { s.focus = k; s.az += (forms.street.plots[k].cx / Math.max(1, forms.street.half)) * -0.09; }
       return s;
@@ -870,9 +870,16 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
       u0 = Math.min(u0, ua - 0.8); u1 = Math.max(u1, ua + lw + 0.8); v0 = Math.min(v0, va - 0.6); v1 = Math.max(v1, va + lh + 0.6); w0 = Math.min(w0, w); w1 = Math.max(w1, w);
     }
     const hw = (u1 - u0) / 2, hh = (v1 - v0) / 2, hd = (w1 - w0) / 2, uc = (u0 + u1) / 2, vc = (v0 + v1) / 2, wc = (w0 + w1) / 2;
-    const d = Math.max(hh / (tanF * Lf.h), hw / (tanF * aspect * Lf.w)) * s.fit + hd * (F.extent ? 0.3 : 0.6);
-    const tx = ca * uc - se * sa * vc + ce * sa * wc, ty = ce * vc + se * wc, tz = -sa * uc - se * ca * vc + ce * ca * wc;
-    return { tx, ty, tz, az: s.az, el: s.el, d, cx: Lf.cx, cy: Lf.cy, r: Math.hypot(hw, hh, hd) };
+    let d = Math.max(hh / (tanF * Lf.h), hw / (tanF * aspect * Lf.w)) * s.fit + hd * (F.extent ? 0.3 : 0.6), lined = false;
+    let tx = ca * uc - se * sa * vc + ce * sa * wc, ty = ce * vc + se * wc, tz = -sa * uc - se * ca * vc + ce * ca * wc;
+    // The columns of text above this shape are measured by the page. The first and the last column of beads are put under the first and the last column of text.
+    if (s.ax && s.cols && F.X && !mobile && Math.abs(s.az) < 1e-4) {
+      const X = F.X, px = (s.ax[1] - s.ax[0]) / (X[X.length - 1] - X[0]);
+      const dc = px > 0.5 ? VH / (2 * px * tanF) : 0;
+      // text that starts at the left of its column has the beads start there too
+      if (dc >= (hh / (tanF * Lf.h)) * 0.9) { d = dc; tx = X[0] - (s.ax[2] ? F.colHalf || 0 : 0) - (s.ax[0] - Lf.cx * VW) / px; tz = 0; ty = vc / ce; lined = true; }
+    }
+    return { tx, ty, tz, az: s.az, el: s.el, d, cx: Lf.cx, cy: Lf.cy, r: Math.hypot(hw, hh, hd), lined };
   }
   // What the eye sees of a pose: the box of the shape and of its names on the canvas, as parts of its width and of its height.
   // The outline of solve() is flat. Here a bead near the eye is larger than a far one, as it is drawn.
@@ -885,7 +892,7 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
       if (X - rw < q[0]) q[0] = X - rw; if (Y - ry < q[1]) q[1] = Y - ry; if (X + rw > q[2]) q[2] = X + rw; if (Y + ry > q[3]) q[3] = Y + ry;
     };
     for (const t of s.mates || [s]) {
-      const G = t.form, off = t === s ? hide : t.hide;
+      const G = t.form, off = t === s ? hide : t.loose ? '' : t.hide;
       outline(G, t, eat);
       // a shape that reaches under the words of its scene has no names on it
       if (s.bare) continue;
@@ -913,9 +920,12 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
     if (q[0] <= q[2]) { p.cx += b.cx - (q[0] + q[2]) / 2; p.cy += cy - (q[1] + q[3]) / 2; }
     return p;
   }
+  // A shape that stands under columns of text has no names on it: the text names its columns. Where it cannot be put under them, it has its names.
   function pose(s) {
-    const p = solve(s, s.hide);
-    if (s.box && s.box.fit && !s.fitForm.extent) fill(s, p, s.hide);
+    let p = solve(s, s.hide);
+    s.loose = !!(s.cols && s.hide && !p.lined);
+    if (s.loose) p = solve(s, '');
+    if (s.box && s.box.fit && !p.lined && !s.fitForm.extent) fill(s, p, s.loose ? '' : s.hide);
     // where the shape may stand while the eye is turned is found when the stop comes on stage
     s.lim = undefined;
     return keep(s, p);
@@ -955,7 +965,7 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
       if (X - rw < q[0]) q[0] = X - rw; if (Y - ry < q[1]) q[1] = Y - ry; if (X + rw > q[2]) q[2] = X + rw; if (Y + ry > q[3]) q[3] = Y + ry;
     };
     for (const t of s.mates || [s]) {
-      const G = t.form, off = t === s ? s.hide : t.hide;
+      const G = t.form, off = t.loose ? '' : t.hide;
       if (G.extent) { const P = G.pos; for (let i = 0; i < N; i++) if (G.scl[i] > 0.05) { const h = up(P[i * 3 + 1]); eat(P[i * 3] + lx * h, P[i * 3 + 1], P[i * 3 + 2] + lz * h, 0.5 * G.scl[i]); } }
       else { const R = rim(G, t); for (let i = 0; i < R.length; i += 4) { const h = up(R[i + 1]); eat(R[i] + lx * h, R[i + 1], R[i + 2] + lz * h, R[i + 3]); } }
       if (s.bare) continue;
@@ -975,7 +985,8 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
   function limits(s, p) {
     const b = s.box;
     if (!b) return null;
-    const w = b.w || 1, L = [b.cx - w / 2, (b.cy - b.h / 2) * seen, b.cx + w / 2, (b.cy + b.h / 2) * seen], el = clamp(p.el, 0.03, 1.4);
+    // A band has no sides of its own: its shape keeps 8px from the edges of the screen. room: the height of the band, which the shape fills to nine tenths at rest.
+    const w = b.w || 1, pad = b.w ? 0 : 8 / VW, hh = b.room || b.h, L = [b.cx - w / 2 + pad, (b.cy - hh / 2) * seen, b.cx + w / 2 - pad, (b.cy + hh / 2) * seen], el = clamp(p.el, 0.03, 1.4);
     for (const d of [0, -DRIFT, DRIFT]) {
       const q = seenBox(s, { tx: p.tx, ty: p.ty, tz: p.tz, az: p.az + d, el, d: p.d, cx: p.cx, cy: p.cy });
       if (q[1] > q[3]) return null;
@@ -1286,7 +1297,7 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
       for (const s of slots.values()) {
         if (s.kind !== kind) continue;
         let target = s.form === F && (arrived || m > 0.78) ? 1 : 0;
-        if (target && St.hide && s.id.startsWith(St.hide)) target = 0;
+        if (target && St.hide && !St.loose && s.id.startsWith(St.hide)) target = 0;
         if (target && F.labelOn && !F.labelOn(s.id, F)) target = 0;
         // a shape that reaches under the words of its scene has no names on it: a name would stand on a line of text
         if (target && St.bare && kind === 'sprite') target = 0;
@@ -1355,17 +1366,18 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
     burst() { api.pop = 13; },
     setLabels,
     // the page tells where the first and the last column of text stand, in CSS pixels; left: the text starts at the left of its column
+    align(id, x0, x1, left) { const k = S.findIndex((s) => s.id === id); if (k < 0) return; S[k].ax = x1 > x0 ? [x0, x1, !!left] : null; poses[k] = pose(S[k]); },
     // the page tells which part of the screen the words of a stop leave to its shape, as fractions of the viewport
     frame(id, box) { const k = S.findIndex((s) => s.id === id); if (k < 0) return; S[k].box = box || null; S[k].bare = !!(box && box.bare); poses[k] = pose(S[k]); },
     // The width of a shape over its height, as the eye sees it at its stop with its names on: the page looks for a place of that form.
-    // 0: the shape has no form of its own to place (a street runs past both sides of the screen).
+    // 0: the shape has no form of its own to place (a street runs past both sides of the screen; columns of beads stand under the columns of their text).
     // bare: the form of the shape without its names, for a place where it reaches under the words.
     aspect(id, bare) {
       const s = S.find((x) => x.id === id);
-      if (!s || s.fitForm.extent) return 0;
+      if (!s || s.fitForm.extent || (s.cols && s.ax && !mobile)) return 0;
       const was = s.bare;
       s.bare = !!bare;
-      const q = sight(s, solve(s, s.hide), s.hide), w = (q[2] - q[0]) * VW, h = (q[3] - q[1]) * VH;
+      const hide = s.loose ? '' : s.hide, q = sight(s, solve(s, hide), hide), w = (q[2] - q[0]) * VW, h = (q[3] - q[1]) * VH;
       s.bare = was;
       return w > 0 && h > 0 ? w / h : 0;
     },
@@ -1397,7 +1409,7 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
         if (p[0] - r < c[0]) c[0] = p[0] - r; if (p[1] - r < c[1]) c[1] = p[1] - r; if (p[0] + r > c[2]) c[2] = p[0] + r; if (p[1] + r > c[3]) c[3] = p[1] + r;
       }
       for (const s of slots.values()) {
-        if (s.kind !== 'sprite' || s.form !== F || St.bare || (St.hide && s.id.startsWith(St.hide)) || (F.labelOn && !F.labelOn(s.id, F))) continue;
+        if (s.kind !== 'sprite' || s.form !== F || St.bare || (St.hide && !St.loose && s.id.startsWith(St.hide)) || (F.labelOn && !F.labelOn(s.id, F))) continue;
         const a = s.an, hl = Math.max(0, a.p[1] - 0.5), cx = a.p[0] + lx * hl, cy = a.p[1], cz = a.p[2] + lz * hl, q = [1e9, 1e9, -1e9, -1e9];
         for (const qx of [-s.ox, 1 - s.ox]) for (const qy of [-s.oy, 1 - s.oy]) { at(cx + rx * s.w * qx + ux * s.h * qy, cy + uy * s.h * qy, cz + rz * s.w * qx + uz * s.h * qy); if (p[0] < q[0]) q[0] = p[0]; if (p[1] < q[1]) q[1] = p[1]; if (p[0] > q[2]) q[2] = p[0]; if (p[1] > q[3]) q[3] = p[1]; }
         tags.push({ id: s.id, box: q.map(r1), on: (s.goal || 0) >= 0.5 });
@@ -1408,7 +1420,7 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
     relayout(m) { if (m === mobile) return false; mobile = m; buildForms(); resize(); launch(1); return true; },
     resize,
     setActive(v) { api.active = v; onVis(); },
-    stats() { const f = {}; for (const k in forms) f[k] = [forms[k].used, forms[k].spare]; return { turn: turn.slice(), hold: [Math.exp(hold.k), hold.x, hold.y], ms: emaMs, dpr: CW / VW, w: VW, h: VH, beads: N, samples: SAMPLES, shadows: shadowsOn, stop: cur, moving, settled: arrived && time - retAt > flyT + 0.5 && moving < 0.5, forms: f, px: VH / (2 * Math.exp(cam.ld) * tanF), street: forms.street.plots.map((q) => [q.days, q.w, q.d, q.top]) }; },
+    stats() { const f = {}; for (const k in forms) f[k] = [forms[k].used, forms[k].spare]; return { turn: turn.slice(), hold: [Math.exp(hold.k), hold.x, hold.y], ms: emaMs, dpr: CW / VW, w: VW, h: VH, beads: N, samples: SAMPLES, shadows: shadowsOn, stop: cur, moving, settled: arrived && time - retAt > flyT + 0.5 && moving < 0.5, forms: f, loose: S[cur].loose, px: VH / (2 * Math.exp(cam.ld) * tanF), street: forms.street.plots.map((q) => [q.days, q.w, q.d, q.top]) }; },
     dispose() {
       cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onVis);
       clearLabels();
