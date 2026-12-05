@@ -438,7 +438,7 @@ window.track = function (name, params) { if (window.gtag) window.gtag('event', n
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){const l=document.createElement('link');l.rel='modulepreload';l.href='./assets/world.js?v=5dbc0ce691';document.head.appendChild(l)}</script>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]probe=nogl/.test(location.search)&&window.WebGL2RenderingContext){const l=document.createElement('link');l.rel='modulepreload';l.href='./assets/world.js?v=55e29657d9';document.head.appendChild(l)}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Unbounded:wght@500..800&display=swap">
 <script>
@@ -685,12 +685,22 @@ html.en .h-xl{font-size:clamp(54px,8.2vw,150px);letter-spacing:-.05em}
 .fig .big small{font:600 14px/1.3 var(--f-sans);letter-spacing:0;color:var(--ink)}
 .fig .line{font:800 clamp(19px,2vw,30px)/1.2 var(--f-sans);letter-spacing:-.03em;color:var(--acc)}
 .fig span{font:450 13.5px/1.5 var(--f-sans);color:var(--ink-2)}
+.dots{display:flex;align-items:center;gap:4px;max-width:100%}
 /* the block of the open-source scene has one height for all its projects: the row of steps stays at its foot */
+.copy[data-id="lab"] .dots{margin-top:auto}
+.dots button{width:26px;min-width:0;height:36px;border:0;background:none;cursor:pointer;padding:0;display:grid;place-items:center}
+.dots button::after{content:"";width:14px;height:3px;border-radius:2px;background:var(--ink-3);opacity:.6;transition:width .25s,height .25s,background .25s,opacity .25s}
+.dots button:hover::after{opacity:1}
+.dots button[aria-pressed="true"]::after{background:var(--acc);opacity:1;width:20px;height:5px}
+.dots .arr{flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;font-size:14px}
+.dots .arr::after{content:none}
+.dots .arr:hover{background:var(--ink);color:var(--bg)}
 .filters{display:flex;flex-wrap:wrap;gap:6px;max-width:560px}
 .filters button{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:none;font:500 12.5px/1 var(--f-sans);cursor:pointer}
 .filters button i{font:500 10.5px/1 var(--f-mono);font-style:normal;margin-left:6px;color:var(--ink-3)}
 .filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .filters button[aria-pressed="true"] i{color:inherit;opacity:.7}
+.lablist{display:none}
 .hint{min-height:3.1em;max-width:34em;font:450 14px/1.55 var(--f-sans);color:var(--ink-2)}
 .hint b{color:var(--ink);font-weight:700}
 .stk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 26px;width:100%}
@@ -831,6 +841,7 @@ dialog[data-leaving]::backdrop{opacity:0}
   .nums span{font-size:9.5px;margin-top:6px}
   .chips li{padding:6px 9px;font-size:11px}
   .cue i{height:18px}
+  .dots{gap:2px}.dots button{height:40px}.dots .arr{width:40px;height:40px}
   .more,.btn{height:40px;padding:0 15px;font-size:13px}
   .day-n{font-size:clamp(30px,10.6vw,40px)}
   .copy[data-id="flow"]{left:var(--gx);width:auto!important}
@@ -855,8 +866,9 @@ dialog[data-leaving]::backdrop{opacity:0}
   .hint{min-height:3.1em;font-size:13px}
   .stk{gap:9px 16px}
   .stk h3{margin-bottom:4px;font-size:9.5px}.stk p{font-size:11px;line-height:1.38}
-  /* the name of the field at the front hangs under the shape, right over the words: the backdrop of the words starts under that name */
-  .copy[data-id="stack"]::before{inset:-6px 0 0 0;background:linear-gradient(to bottom,transparent 0,var(--bg) 6px,var(--bg) 100%)}
+  /* A name hangs at the foot of these two shapes, right over the words: the backdrop of the words starts under that name.
+     A shape that reaches under the words has no names, and keeps the long fade. */
+  .copy[data-id="stack"]:not(.bare)::before,.copy[data-id="lab"]:not(.bare)::before{inset:-6px 0 0 0;background:linear-gradient(to bottom,transparent 0,var(--bg) 6px,var(--bg) 100%)}
   .foot{font-size:11px;letter-spacing:0}
   .sheet-in{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
   .index{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
@@ -942,6 +954,9 @@ dialog[data-leaving]::backdrop{opacity:0}
   .fig .big small{font-size:12px}
   .fig .line{font-size:clamp(15.5px,calc(var(--u)*4.8),20px)}
   .fig span{font-size:11.5px;line-height:1.4}
+  .dots{gap:2px}
+  .dots button{height:30px}
+  .dots .arr{width:32px;height:32px}
   .filters{gap:5px}
   .filters button{height:28px;padding:0 10px;font-size:11.5px}
   .hint{min-height:0;font-size:12px;line-height:1.45}
@@ -962,6 +977,8 @@ dialog[data-leaving]::backdrop{opacity:0}
     .kick.then{margin-top:0}
     .role{margin-top:0}
     .step[data-lay="T"] .copy{top:46px}
+    .dots button{height:26px}
+    .dots .arr{width:28px;height:28px}
     .rail{top:calc(50% + 21px)}
   }
 }
@@ -974,7 +991,11 @@ html.flat .step:first-child{padding-top:120px;border-top:0}
 html.flat .step .copy,html.flat .step[data-lay] .copy{position:static;height:auto;width:auto;max-width:820px;margin:0 auto;padding:0 24px;transform:none;translate:none;opacity:1;visibility:visible;pointer-events:auto}
 html.flat .copy::before{display:none!important}
 html.flat .copy>*{opacity:1;transform:none}
-html.flat .rail,html.flat .pager,html.flat .prog,html.flat .bar-mid,html.flat .day,html.flat .cue,html.flat .place,html.flat .only3d{display:none}
+html.flat .rail,html.flat .pager,html.flat .prog,html.flat .bar-mid,html.flat .day,html.flat .cue,html.flat .place,html.flat .one,html.flat .step[data-ch="lab"] .kick em,html.flat .only3d{display:none}
+html.flat .lablist{display:grid;gap:24px;width:100%}
+html.flat .lablist h3{font:750 19px/1.3 var(--f-sans);letter-spacing:-.02em}
+html.flat .lablist p{margin-top:6px;font:450 15px/1.65 var(--f-sans);color:var(--ink-2)}
+html.flat .lablist .lnk{display:inline-block;margin-top:8px;font:500 12.5px/1 var(--f-mono)}
 html.flat .copy .filters{display:none}
 html.flat .bar{position:absolute}
 html.flat .swap s,html.flat .ptab td:nth-child(2){color:var(--ink-2)}
@@ -1242,7 +1263,7 @@ const root = document.documentElement, clamp = (v, a, b) => Math.min(b, Math.max
 const ESC = new Map([['&', '&amp;'], ['<', '&lt;'], ['>', '&gt;'], ['"', '&quot;'], ["'", '&#39;']]);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ESC.get(c));
 const track = (n, p) => { try { if (window.track) window.track(n, p); } catch (e) { /* stats never break the page */ } };
-const MAIL = 'mail@yeongyu.me', WORLD_URL = './assets/world.js?v=5dbc0ce691';
+const MAIL = 'mail@yeongyu.me', WORLD_URL = './assets/world.js?v=55e29657d9';
 
 // ?probe= turns parts of the stage off or on, to find what a device does with them: nogl (no stage at all), noshadow, low | mid | high (force a quality tier), tilt (a slow tilt without a sensor)
 const QS = new URLSearchParams(location.search), PROBE = QS.get('probe') || '';
@@ -1832,15 +1853,14 @@ const SECTIONS = [
   { id: 'now', ch: 'now', lay: 'T' }, { id: 'flow', ch: 'now', lay: 'T' }, { id: 'zero', ch: 'now', lay: 'L' },
   { id: 'perf', ch: 'now', lay: 'R', stops: ['perf-a', 'perf-b'] }, { id: 'loop', ch: 'now', lay: 'R' },
   ...WK.map((_, i) => ({ id: 'work-' + i, ch: 'work', lay: i % 2 ? 'L' : 'R', run: true })),
-  ...DATA.lab.map((_, i) => ({ id: 'lab-' + i, ch: 'lab', lay: 'R', run: true })),
-  { id: 'archive', ch: 'arc', lay: 'L' }, { id: 'stack', ch: 'stack', lay: 'R' }, { id: 'contact', ch: 'contact', lay: 'R' },
+  { id: 'lab', ch: 'lab', lay: 'R' }, { id: 'archive', ch: 'arc', lay: 'L' }, { id: 'stack', ch: 'stack', lay: 'R' }, { id: 'contact', ch: 'contact', lay: 'R' },
 ];
 const STOPS = [];
 // run: the scenes of a chapter that goes through one list, one scene for each employer or project
 SECTIONS.forEach((s, si) => (s.stops || [s.id]).forEach((id, at) => STOPS.push({ id, lay: s.lay, sec: si, ch: s.ch, run: !!s.run, at })));
 const CHAPTERS = ['intro', 'about', 'exp', 'now', 'work', 'lab', 'arc', 'stack', 'contact'];
 const stopOf = (id) => STOPS.findIndex((s) => s.id === id);
-let arcCo = 'all';
+let labSel = 0, arcCo = 'all';
 
 // ---- how the text is set
 // What reads as one piece is set as one piece: a date and a span of time, a number with its unit, a short group in brackets, words tied by a mark
@@ -1965,7 +1985,7 @@ function bindDots(root) {
 const LAST = 'p,li,dd,figcaption,.fig span,.tiles span,.stages span,.day-c,.plist summary b';
 function widow(root) {
   for (const el of $$(LAST, root)) {
-    if (el.closest('.kick,.meta,.chips,.tg,.filters,.acts,.nums') || el.querySelector('p,li,dd,ul,ol,dl,div')) continue;
+    if (el.closest('.kick,.meta,.chips,.tg,.filters,.dots,.acts,.nums') || el.querySelector('p,li,dd,ul,ol,dl,div')) continue;
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), ts = [];
     for (let x = w.nextNode(); x; x = w.nextNode()) ts.push(x);
     let k = ts.length - 1; while (k >= 0 && !/\S/.test(ts[k].nodeValue)) k--;
@@ -2119,10 +2139,13 @@ const COPY = {
       <p class="meta">${seq([esc(L(f.company)), esc(f.period), ...(f.badges || []).map((x) => L(x)).flatMap(dotted).map((x) => esc(x))])}</p>
       ${figOf(f.viz)}<p class="lede">${esc(leadOf(f))}</p>${moreBtn(t('x.more'), `data-open="work" data-i="${i}"`, L(f.title))}`;
   },
-  lab: (i) => {
-    const l = DATA.lab[i];
-    return `${kick('06', t('lab.r'), `${pad2(i + 1)} / ${pad2(DATA.lab.length)}`)}<h2 class="h-l one">${esc(l.title)}</h2><p class="meta">${seq([esc(l.kind), ...labMeta(l)])}</p>
-      <p class="lede">${esc(leadOf(l))}</p>${moreBtn(t('x.more'), `data-open="lab" data-i="${i}"`, l.title)}`;
+  lab: () => {
+    const l = DATA.lab[labSel], n = DATA.lab.length;
+    return `${kick('06', t('lab.r'), `${pad2(labSel + 1)} / ${pad2(n)}`)}<h2 class="h-l one">${esc(l.title)}</h2><p class="meta one">${seq([esc(l.kind), ...labMeta(l)])}</p>
+      <p class="lede one">${esc(leadOf(l))}</p>${chips(l.tags || [], 3, ' one')}
+      <div class="acts one">${moreBtn(t('x.more'), `data-open="lab" data-i="${labSel}"`, l.title)}${l.url ? ext(l.url, 'GitHub') : ''}${l.metaUrl ? ext(l.metaUrl, t('x.site')) : ''}</div>
+      <div class="dots one" role="group" aria-label="${esc(t('lab.r'))}"><button class="arr" type="button" data-lab="${(labSel + n - 1) % n}" aria-label="${esc(t('x.prev'))}">←</button>${DATA.lab.map((x, k) => `<button type="button" data-lab="${k}" aria-pressed="${k === labSel}" aria-label="${esc(x.title)}"></button>`).join('')}<button class="arr" type="button" data-lab="${(labSel + 1) % n}" aria-label="${esc(t('x.next'))}">→</button></div>
+      <ul class="lablist">${DATA.lab.map((x) => `<li><h3>${esc(x.title)}</h3><p class="meta">${seq([esc(x.kind), ...labMeta(x)])}</p><p>${esc(L(x.desc))}</p>${x.url ? ext(x.url, 'GitHub', 'lnk') : ''}</li>`).join('')}</ul>`;
   },
   archive: () => `${kick('07', t('ch.arc'))}<h2 class="h-l">${t('x.arc.h').replace('%n', PJ.length)}</h2><p class="meta">${seq([esc(`${ymOf(Math.min(...ARC.map((p) => p.m0)))} — ${ymOf(Math.max(...ARC.map((p) => p.m0 + p.len - 1)))}`)])}</p>
     <div class="filters" role="group" aria-label="${esc(t('aria.filter'))}">${filterBtns(arcCo, 'data-co')}</div><p class="hint only3d" id="arcHint">${esc(t('x.arc.hint'))}</p>${moreBtn(t('x.arc.list'), 'data-open="arc"', t('ch.arc'))}`,
@@ -2311,12 +2334,28 @@ async function drawLabels() {
   if (world) world.setLabels(m);
 }
 // The shape of a stop takes the part of the screen its words leave free. The words are measured: a long text gets a smaller shape, never a shape behind it.
-let fontGen = 0, fq = 0, fw = 0, fontsArmed = false;
+let labH = { key: '', h: 0 }, fontGen = 0, fq = 0, fw = 0, fontsArmed = false;
 function frameStage() {
   if (!world) return;
   const H = innerHeight, W = innerWidth, m = mobileQ.matches, low = !m && lowQ.matches, runs = [...new Set(SECTIONS.filter((s) => s.run).map((s) => s.ch))];
   // On a phone the scenes of a chapter that goes through one list take the height of their tallest text: a title stays where it was from one scene to the next, and so does the shape.
   copies.forEach((c) => { if (c.style.minHeight) c.style.minHeight = ''; });
+  // The open-source scene shows its projects one at a time in one block. The block takes the height of its tallest project:
+  // the title, the shape and the row of steps stay where they are from one project to the next. The heights are read in a copy that is not shown,
+  // and read again only when the lines can be different: another width, another language, the fonts or the numbers of GitHub just in.
+  {
+    const c = copies[SECTIONS.findIndex((s) => s.id === 'lab')];
+    if (c) {
+      const key = [innerWidth, low ? H : 0, lang, fontGen, GH ? 1 : 0].join('|');
+      if (labH.key !== key) {
+        const probe = c.cloneNode(false), keep = labSel; let hi = 0;
+        probe.style.minHeight = '0'; probe.style.visibility = 'hidden'; probe.style.pointerEvents = 'none'; c.after(probe);
+        for (let k = 0; k < DATA.lab.length; k++) { labSel = k; probe.innerHTML = COPY.lab(); tidy(probe); applyGh(probe); fit(probe); hi = Math.max(hi, probe.getBoundingClientRect().height); }
+        labSel = keep; probe.remove(); labH = { key, h: Math.ceil(hi) };
+      }
+      c.style.minHeight = labH.h + 'px';
+    }
+  }
   let rects = copies.map((c) => c.getBoundingClientRect());
   if (m) {
     for (const ch of runs) { let hi = 0; SECTIONS.forEach((s, i) => { if (s.ch === ch) hi = Math.max(hi, rects[i].height); }); SECTIONS.forEach((s, i) => { if (s.ch === ch) copies[i].style.minHeight = Math.ceil(hi) + 'px'; }); }
@@ -2365,6 +2404,7 @@ function frameStage() {
     else if (m) { const y0 = 64, y1 = Math.max(y0 + 140, r.top - H * 0.03); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, w: 0.9, h: ((y1 - y0) / H) * 0.94, bare: y1 > r.top + 0.5 }; }
     else if (st.lay === 'T') { const y0 = (st.run ? floor[st.ch] : r.bottom) + (low ? 8 : 26), y1 = low ? Math.max(y0 + 72, H - 8) : Math.max(y0 + 160, H - 56); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, h: ((y1 - y0) / H) * 0.9, room: (y1 - y0) / H }; }
     world.frame(st.id, box);
+    copies[st.sec].classList.toggle('bare', !!(box && box.bare));
   });
 }
 // the columns of beads of the scene with columns of text stand under their columns
@@ -2376,11 +2416,9 @@ function alignCols() {
   const a = els[0].getBoundingClientRect(), b = els[els.length - 1].getBoundingClientRect();
   world.align('flow', a.left + a.width / 2, b.left + b.width / 2);
 }
-// the project of the scene on stage is the one that is lit on the shelves
 function applySel() {
   if (!world) return;
-  const id = active >= 0 ? STOPS[active].id : '';
-  world.select('lab', new Set(id.startsWith('lab-') ? [+id.slice(4)] : []));
+  world.select('lab', new Set([labSel]));
   world.select('archive', arcCo === 'all' ? null : new Set(PJ.map((p, k) => (inCo(p, arcCo) ? k : -1)).filter((k) => k >= 0)));
 }
 const tipOf = (key, g) => {
@@ -2409,7 +2447,7 @@ function act(h) {
   if (!h || !world) return;
   if (h.key === 'block') world.burst();
   else if (h.key === 'street') { const s = SPANS[h.grp]; if (s) goTo(stopOf(s.id)); }
-  else if (h.key === 'lab') goTo(stopOf('lab-' + h.grp));
+  else if (h.key === 'lab') setLab(h.grp);
   else if (h.key === 'archive') { track('archive_open', { project: String(L(PJ[h.grp].title)) }); openSheet('arc', { co: inCo(PJ[h.grp], arcCo) ? arcCo : 'all', i: h.grp }); }
   else if (h.key === 'at') copyMail();
 }
@@ -2556,6 +2594,13 @@ function setupTilt() {
 let touch = false;
 const overUI = (el) => !!(el && el.closest && el.closest('.copy.on, .bar, .rail, .pager, dialog, .consent'));
 const ndc = (e) => [(e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1];
+// The open-source scene shows one project at a time in one block of one height. A control that had the focus keeps it: an arrow stays an arrow, so that it can be pressed again.
+function setLab(k, from) {
+  labSel = k;
+  const c = copies[STOPS[stopOf('lab')].sec], arrow = from && from.classList.contains('arr') ? (from.previousElementSibling ? 1 : 0) : -1;
+  c.innerHTML = COPY.lab(); tidy(c); applyGh(c); applySel(); fit(c); eol(c);
+  if (from) { const b = arrow >= 0 ? $$('.dots .arr', c)[arrow] : $(`[data-lab="${k}"][aria-pressed]`, c); if (b) b.focus({ preventScroll: true }); }
+}
 // the chip that is on is in sight: the row moves only as far as the chip needs
 const showOn = (f) => { const b = f && $('[aria-pressed="true"]', f); if (!b) return; const fr = f.getBoundingClientRect(), br = b.getBoundingClientRect(); if (br.left < fr.left + 20) f.scrollLeft -= fr.left + 20 - br.left; else if (br.right > fr.right - 20) f.scrollLeft += br.right - fr.right + 20; };
 // how: 'focus' — a chip of this row was pressed and it had the focus; 'press' — it was pressed without the focus; nothing — the choice came from somewhere else
@@ -2726,7 +2771,7 @@ function setup() {
   addEventListener('touchend', () => { if (world && !tiltLive) world.pointer(0, 0, false, false); }, { passive: true });
   // delegated: every control on the page
   document.addEventListener('click', (e) => {
-    const el = e.target.closest('[data-open],[data-go],[data-lang],[data-co],[data-sheet-co],[data-close],#copyMail,#cookieSettings,#idxBtn,#tiltBtn,#prev,#next,a[href]');
+    const el = e.target.closest('[data-open],[data-go],[data-lang],[data-lab],[data-co],[data-sheet-co],[data-close],#copyMail,#cookieSettings,#idxBtn,#tiltBtn,#prev,#next,a[href]');
     if (!el) {
       if (!world || overUI(e.target) || isFlat()) return;
       if (!touch) { act(world.hovered()); return; }
@@ -2745,6 +2790,7 @@ function setup() {
     if (el.dataset.go != null) { e.preventDefault(); if (indexDlg.open) { closeDlg(indexDlg); if (world) world.setActive(true); } goTo(+el.dataset.go); } // the page moves at once, under the index as it clears
     else if (el.dataset.open) { const d = el.dataset; if (d.open === 'arc') openSheet('arc', { co: d.co || arcCo }); else openSheet(d.open, { i: +d.i || 0 }); }
     else if (el.dataset.lang) setLang(el.dataset.lang);
+    else if (el.dataset.lab != null) setLab(+el.dataset.lab, document.activeElement === el ? el : null);
     else if (el.dataset.co) setArc(el.dataset.co, document.activeElement === el ? 'focus' : 'press');
     else if (el.dataset.sheetCo) { const had = document.activeElement === el; setArc(el.dataset.sheetCo); openSheet('arc', { co: el.dataset.sheetCo }); if (had) { const b = $(`[data-sheet-co="${el.dataset.sheetCo}"]`, sheetIn); if (b) b.focus({ preventScroll: true }); } }
     else if (el.dataset.close != null) closeDlg(el.closest('dialog'));

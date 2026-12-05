@@ -553,7 +553,6 @@ function defOf(id) {
   };
   if (fixed[id]) return fixed[id];
   if (id.startsWith('exp-')) return { form: 'street', theme: 'ivory', lay: 'S', az: -13, el: 12, m: { az: -22, el: 14 } };
-  if (id.startsWith('lab-')) return fixed.lab;
   if (id.startsWith('work-')) { const k = +id.slice(5); return { form: WORK[k % WORK.length], theme: 'ivory', az: k % 2 ? 24 : -24, el: 9 }; }
   return fixed.hero;
 }
