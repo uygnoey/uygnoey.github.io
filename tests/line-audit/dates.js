@@ -3,7 +3,6 @@
   const Q = (s, r) => (r || document).querySelector(s), QA = (s, r) => [...(r || document).querySelectorAll(s)];
   const text = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : '');
   const has = (s, part) => s.toLowerCase().includes(String(part).toLowerCase());
-  const S = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // the number of days on the first screen
   window.__day = () => text(Q('.day-n'));
@@ -15,8 +14,8 @@
   //   jobs: [{ id, name, period, projects: [names] }], every employer, as the data has it
   //   stage: true when the page is the one with the stage (its scenes are screens of one size)
   // }
-  window.__dates = async (want) => {
-    const wrong = [], W = want.words, lists = [];
+  window.__dates = (want) => {
+    const wrong = [], W = want.words;
 
     // 1. The first screen: the employer of the day, and under it the one to come, if there is one.
     const kicks = QA('#s-hero .kick').map((k) => ({ then: k.classList.contains('then'), t: text(k) }));
@@ -58,30 +57,17 @@
       }
       if (/(^|[^\d.])\d{4}( —|$| ·)/.test(meta)) wrong.push(`the scene of ${j.name} shows a year without its month: "${meta}"`);
 
-      // its projects: an employer that has projects opens the list of them from its scene, whatever the length of the stay
-      const more = Q('.more[data-open]', c);
-      if (j.projects.length && !more) wrong.push(`the scene of ${j.name} has no control that opens the list of its projects`);
-      else if (more) lists.push([j, more]);
+      // the names of its projects: an employer that has projects shows them, whatever the length of the stay
+      const chips = QA('.chips li', c), names = chips.map(text);
+      j.projects.slice(0, 3).forEach((p, k) => { if (names[k] !== p) wrong.push(`the scene of ${j.name} does not show its project "${p}" (it shows: ${names.join(', ') || 'none'})`); });
       // nothing of the scene is under the edge of the screen, or not laid out at all
       if (want.stage) {
-        for (const e of QA('h2, .meta, .lede, .more', c)) {
+        for (const e of QA('h2, .meta, .lede, .chips li, .more', c)) {
           const b = e.getBoundingClientRect();
           if (!b.width || !b.height) wrong.push(`in the scene of ${j.name}, "${text(e).slice(0, 30)}" is not laid out`);
           else if (b.bottom > innerHeight + 0.5 || b.right > innerWidth + 0.5 || b.left < -0.5) wrong.push(`in the scene of ${j.name}, "${text(e).slice(0, 30)}" is out of the screen (${Math.round(b.left)} – ${Math.round(b.right)} across, down to ${Math.round(b.bottom)}; the screen is ${innerWidth} × ${innerHeight})`);
         }
       }
-    }
-
-    // 3. The list that such a control opens: it has as many projects as the control says, and one at the least.
-    const sheet = Q('#sheet');
-    for (const [j, more] of lists) {
-      more.click();
-      await S(250);
-      const n = sheet ? QA('.plist details', sheet).length : 0, said = +(text(more).match(/\d+/) || [1])[0];
-      if (!sheet || !sheet.open) wrong.push(`the control of the scene of ${j.name} opens no list`);
-      else if (!n || n !== said) wrong.push(`the list that the scene of ${j.name} opens has ${n} project(s); its control says ${said}`);
-      if (sheet && sheet.open) sheet.close();
-      await S(60);
     }
     return wrong;
   };

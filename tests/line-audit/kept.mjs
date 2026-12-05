@@ -1,14 +1,15 @@
 // The text that left a scene is in the sheet that the scene opens.
-//   A scene holds a summary. What it held besides (a table, a list of names, a row of filters, a group of cards) went into its sheet.
+//   The scene of the tech stack shows the core of each field, and its sheet has every tool. The scene of an open-source project
+//   shows its summary, and its sheet has its tags and its links.
 //   kept.json has, for each such scene and each language, the text that those parts showed before they moved: one entry for each
-//   block of text, and for each item that a dot parts inside a block, as its words (letters and digits in small letters). A number
-//   that stood alone is one entry with the text it counts.
+//   block of text, and for each item that a dot parts inside a block, as its words (letters and digits in small letters).
 //   Every entry is said by the scene or by its sheet now as whole words: "go" is not found in "gorm", nor "svelte" in "sveltekit".
 //   It is said as often as before: an entry that is also a part of other entries ("claude" in "claude code") is looked for once for
 //   itself and once for each of them. The spaces inside an entry are not held against the page: a tag or a mark may part two words.
 //   What was left out on purpose is listed in kept.json, with the reason. When the data of the page changes, the entries of that
 //   scene change with it.
 //   The stage goes to each scene before its sheet is opened, as a visitor does: the page is read with the stage on.
+//   Only what is drawn counts: a text that the screen hides is not said. The page is read on a wide screen and on a phone.
 // It ends with an error when a text is gone, when a scene of the list is not on the page, or when the stage does not start.
 // Usage: node kept.mjs [base url] [engine ...]   (no engine named: both)
 import { readFileSync } from 'node:fs';
@@ -18,6 +19,7 @@ const base = (process.argv[2] || 'http://127.0.0.1:4173/').replace(/\/?$/, '/');
 const PROBE = readFileSync(new URL('./kept.js', import.meta.url), 'utf8');
 const KEPT = JSON.parse(readFileSync(new URL('./kept.json', import.meta.url), 'utf8')).words;
 const only = process.argv.slice(3);
+const SIZES = [[1440, 900], [390, 844]]; // a wide screen, and a phone
 // Chromium without a GPU draws WebGL in software only when it is told to. The plain start is tried first.
 const ENGINES = [
   ['webkit', webkit, [[]]],
@@ -31,8 +33,9 @@ const count = (hay, entry) => { const e = entry.split(' ').join(''); let n = 0; 
 const first = (e) => String((e && e.message) || e).split('\n')[0];
 let bad = 0;
 
-const open = async (browser, lang) => {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: lang === 'ko' ? 'ko-KR' : 'en-US' });
+const open = async (browser, lang, [w, h] = SIZES[0]) => {
+  const phone = w < 700;
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: phone ? 2 : 1, isMobile: phone, hasTouch: phone, locale: lang === 'ko' ? 'ko-KR' : 'en-US' });
   await ctx.addInitScript({ content: PROBE });
   const page = await ctx.newPage();
   await page.goto(`${base}?lang=${lang}`, { waitUntil: 'load', timeout: 60000 });
@@ -53,10 +56,11 @@ for (const [name, type, tries] of ENGINES) {
   }
   if (!browser) { say(`${name}: the stage did not start (no WebGL here). The page was not read.`); bad++; continue; }
   say(`== ${name} ${browser.version()}`);
-  for (const lang of Object.keys(KEPT)) {
+  for (const lang of Object.keys(KEPT)) for (const size of SIZES) {
     let wrong = 0, read = 0, ctx = null;
+    const at = `${size[0]}x${size[1]} ${lang}`;
     try {
-      const o = await open(browser, lang), page = o.page;
+      const o = await open(browser, lang, size), page = o.page;
       ctx = o.ctx;
       if (!(await staged(page))) throw new Error('the stage is off');
       // the cookie notice is answered as a visitor answers it: its settings, then what the switches say
@@ -72,10 +76,10 @@ for (const [name, type, tries] of ENGINES) {
         read += words.length;
         if (gone.length) { wrong += gone.length; lines.push(`     ${id}: ${gone.length} of its ${new Set(words).size} texts are said less often than before by the scene and its sheet: ${gone.slice(0, 12).join(' | ')}`); }
       }
-      say(`${name} ${lang}: ${wrong} (${read} texts of ${Object.keys(KEPT[lang]).length} scenes looked for)`);
+      say(`${name} ${at}: ${wrong} (${read} texts of ${Object.keys(KEPT[lang]).length} scenes looked for)`);
       if (lines.length) say(lines.join('\n'));
       if (!read) { wrong++; say('     no text was looked for'); }
-    } catch (e) { wrong++; say(`${name} ${lang}: FAILED TO RUN — ${first(e)}`); } finally { if (ctx) await ctx.close().catch(() => {}); }
+    } catch (e) { wrong++; say(`${name} ${at}: FAILED TO RUN — ${first(e)}`); } finally { if (ctx) await ctx.close().catch(() => {}); }
     bad += wrong;
   }
   await browser.close();

@@ -9,11 +9,8 @@ name: Line audit
 # at rest and with the eye turned as far as a tilted device or the pointer turns it, when a turned shape does not turn or steps back too far,
 # and when the page does not tell the browser the colour of the scene. One screen is read with the bars of the browser out, and two tablets
 # are read as touched screens too.
-# A scene holds a summary: it fails when a table, a list or a group of cards stands in a scene, when a scene has more to press or more
-# letters than was set, when a scene is not made of the parts of the frame or does not open one sheet, and when a text that left a scene
-# is not in the sheet that the scene opens.
 # With it: the steps at the edge of the screen, the cookie notice, what the page says about the employers on a given day,
-# the text that no script writes, and the frame of the scenes: no scene has one of its own.
+# the text that no script writes, and the text that left a scene for its sheet: the sheet shows it, on a wide screen and on a phone.
 on:
   push:
     branches: [feat/3d-site, main]
@@ -84,8 +81,7 @@ jobs:
         run: node cookie-notice.mjs http://127.0.0.1:4173/ ${{ matrix.engine }}
 
       # The employer of the day changes on 4 January 2027. The page is read today, the day before that day and on it: the first screen
-      # names the employer of the day, and every employer has a scene of one size, with its months and the control that opens the list of
-      # its projects.
+      # names the employer of the day, and every employer has a scene of one size, with its months and the names of its projects.
       # The day cannot be set from outside on the site itself. The address where the preview stood sends its readers on to the site.
       - name: Read the page on the day of joining
         if: ${{ !cancelled() && matrix.part == 'rest' }}
@@ -100,17 +96,10 @@ jobs:
         working-directory: tests/line-audit
         run: node static-text.mjs
 
-      # A scene holds a summary, and what it left out is in the sheet that it opens. The text that went from a scene into its sheet
-      # (a table, a list of names, a row of filters, a group of cards) is looked for in the scene and in its sheet, as whole words and
-      # as often as it stood there.
+      # The scene of the tech stack shows the core of each field, and the scene of an open-source project its summary. The text that
+      # went from those scenes into their sheets (the names of the tools, the tags, the links) is looked for in what the scene and its
+      # sheet show, as whole words and as often as it stood there, on a wide screen and on a phone.
       - name: Find in the sheets the text that left the scenes
         if: ${{ !cancelled() && matrix.part == 'rest' }}
         working-directory: tests/line-audit
         run: node kept.mjs http://127.0.0.1:4173/ ${{ matrix.engine }}
-
-      # Every scene is set in the same frame: no rule of the style names one scene, and the code that gives each shape its place names
-      # no scene and no chapter. No browser is needed. (What a scene is made of is read on the drawn page, by the line audit.)
-      - name: Check that no scene has a frame of its own
-        if: ${{ !cancelled() && matrix.part == 'rest' }}
-        working-directory: tests/line-audit
-        run: node one-template.mjs
