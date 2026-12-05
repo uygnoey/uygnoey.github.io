@@ -307,8 +307,8 @@ async function sensors(browser, name, again) {
     await page.waitForFunction(() => document.documentElement.classList.contains('ready'), null, { timeout: 45000 });
     await page.waitForTimeout(1500);
     const asks = () => page.evaluate(() => window.__asks);
-    const tap = async (sel) => {
-      const at = sel ? await page.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel) : [6, 6];
+    const tap = async (sel, where) => {
+      const at = sel ? await page.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel) : where;
       await page.touchscreen.tap(...at); await page.waitForTimeout(350);
     };
     const start = await asks();
@@ -320,7 +320,8 @@ async function sensors(browser, name, again) {
       if ((await asks()) !== start) wrong.push('"manage settings" asks for the motion sensors');
       await tap('#consentAds'); await tap('#consentNeed');
       if ((await asks()) !== start) wrong.push('a switch asks for the motion sensors');
-      await tap(null);
+      // outside the card: on the strip of the top edge, which the veil leaves free, and on the veil
+      await tap(null, [6, 6]); await tap(null, [6, 40]);
       if ((await asks()) !== start) wrong.push('a tap outside the card asks for the motion sensors');
       if (!(await state(page)).open) wrong.push('the notice is closed before an answer');
       await tap('#consentPick');

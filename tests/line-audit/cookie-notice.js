@@ -16,13 +16,16 @@
     if (N.seen === null && c && c.open) {
       const cs = getComputedStyle(c), r = c.getBoundingClientRect();
       if (cs.display !== 'none' && cs.visibility === 'visible' && +cs.opacity > 0.99 && r.width > 0 && r.height > 0) {
-        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), corner = document.elementFromPoint(root.clientWidth - 3, 3); // inside the page: a scrollbar that takes room is not part of it
+        // The veil starts under the strip of the top edge, which it leaves free for the browser that reads that edge, and dims the strip with a
+        // shadow of its own colour: to the eye it covers the page to its corner. Inside the page: a scrollbar that takes room is not part of it.
+        const vs = getComputedStyle(c, '::backdrop'), strip = parseFloat(vs.top) || 0;
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), corner = document.elementFromPoint(root.clientWidth - 3, strip + 3);
         N.seen = {
           frame: N.frames, at: Math.round(performance.now()),
           modal: c.matches(':modal'),
           startScreen: !root.classList.contains('ready') && !!document.querySelector('.boot'), // the screen shown while the page starts is still up
           onTop: !!top && c.contains(top),
-          veil: corner === c, // the veil of the notice covers the page to its corner
+          veil: corner === c && strip <= 12 && (strip === 0 || vs.boxShadow === vs.backgroundColor + ' 0px -' + strip + 'px 0px 0px'), // the veil of the notice covers the page to its corner
           inView: r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight + 0.5 && r.right <= innerWidth + 0.5,
           edge: Math.round(Math.min(r.top, r.left, innerHeight - r.bottom, innerWidth - r.right)), // the nearest edge of the screen
           words: [...c.querySelectorAll('h2,p,button')].map((e) => e.textContent.trim().length), // of both screens

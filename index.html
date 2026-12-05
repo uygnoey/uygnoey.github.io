@@ -495,6 +495,10 @@ body{text-wrap:pretty}
 .stage{position:fixed;z-index:0;left:0;top:0;width:100%;height:100vh;height:100lvh;pointer-events:none;opacity:0;transition:opacity .8s}
 .edge{position:absolute;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none}
 .edge.f{position:fixed}
+/* A strip along the top edge, over the bar, in the colour of the page and too thin to see. A browser that reads the top edge only once, before the first touch, reads it. */
+.brim{position:fixed;z-index:8;left:0;top:0;width:100%;height:12px;pointer-events:none;background-color:color-mix(in srgb,var(--page,var(--bg)) 2%,transparent)}
+.boot~.brim{z-index:101}
+html.flat .brim,html.boot-failed .brim,html:not(.js) .brim{display:none}
 .stage canvas{display:block;width:100%;height:100%}
 .stage::after{content:"";position:absolute;inset:0;background:radial-gradient(125% 95% at 50% 42%,transparent 58%,rgba(3,18,14,.26) 100%)}
 html.stage-on .stage{opacity:1}
@@ -781,7 +785,8 @@ dialog[data-leaving]::backdrop{opacity:0}
 .consent-s{display:grid;gap:12px}
 .consent-s[hidden]{display:none}
 .consent-s>*{min-width:0}
-.consent::backdrop{background:rgba(4,22,18,.6);backdrop-filter:none;-webkit-backdrop-filter:none;transition:none}
+/* The backdrop starts under the strip of the top edge, and its shadow dims the strip: the same to the eye, and the top edge stays free for the browser that reads it. */
+.consent::backdrop{top:12px;background:rgba(4,22,18,.6);box-shadow:0 -12px 0 rgba(4,22,18,.6);backdrop-filter:none;-webkit-backdrop-filter:none;transition:none}
 .consent-k{font:800 19px/1.25 var(--f-sans);letter-spacing:-.03em}
 .consent-k:focus{outline:none}
 .consent p{font:450 13.5px/1.6 var(--f-sans)}
@@ -1238,6 +1243,7 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <div class="stage" aria-hidden="true"><canvas id="stage"></canvas></div>
 <i class="edge" id="edge" aria-hidden="true"></i>
 <div class="boot" aria-hidden="true"><div class="boot-s"><i></i><i></i><i></i><i></i></div><p class="boot-t">YEONGYU<b>.ME</b></p></div>
+<i class="brim" id="brim" aria-hidden="true"></i>
 <div class="prog" id="prog" aria-hidden="true"></div>
 <header class="bar">
   <a class="mark" href="#main" data-go="0" aria-label="Yeongyu Yang"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="27" cy="37" r="21" fill="currentColor"/><circle cx="50" cy="15" r="10" fill="var(--acc)"/></svg><span>Yeongyu Yang</span></a>
@@ -2461,10 +2467,20 @@ const edgeEl = $('#edge');
 // a browser may dim its own bar over a page that says it is dark: the page says what its scene is
 const lightOf = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 255000 > 0.45; };
 let pageBg = '', metaT = 0;
+// The top edge has a rule of its own. Where the bar of the browser lies along the top as on a tablet or a desktop, Safari reads the top edge only until the
+// visitor first touches or scrolls the page, and keeps what it read for as long as that element is there. Before that touch the cookie notice is up.
+// So #brim lies along the top edge, over the bar and over the screen of the start, and free of the notice: that reading gives the colour of the page.
+// It cannot follow a scene of another colour there. When the scene turns to another colour than the page had at the first touch, the strip is taken
+// away: such a Safari then lets go of the old colour and lays its own bar over the page, and a Safari that reads again (a phone) finds the bar of the
+// page, in the new colour.
+let brimEl = $('#brim'), met = false, metBg = '';
+const MEET = ['pointerdown', 'touchstart', 'keydown', 'wheel'];
+const meet = (e) => { if (!e.isTrusted) return; met = true; metBg = pageBg || getComputedStyle(root).getPropertyValue('--bg').trim(); MEET.forEach((t) => removeEventListener(t, meet, true)); };
+MEET.forEach((t) => addEventListener(t, meet, { capture: true, passive: true }));
 function onTheme(bg, theme, end) {
   root.style.setProperty('--bg', bg);
   if (root.dataset.theme !== theme) root.dataset.theme = theme;
-  if (end && end !== pageBg) { pageBg = end; root.style.setProperty('--page', end); if (edgeEl) edgeEl.classList.toggle('f'); clearTimeout(metaT); metaT = setTimeout(() => { if (themeMeta) themeMeta.content = pageBg; if (schemeMeta) schemeMeta.content = lightOf(pageBg) ? 'light' : 'dark'; }, 160); }
+  if (end && end !== pageBg) { if (met && brimEl && end !== metBg) { brimEl.remove(); brimEl = null; } pageBg = end; root.style.setProperty('--page', end); if (edgeEl) edgeEl.classList.toggle('f'); clearTimeout(metaT); metaT = setTimeout(() => { if (themeMeta) themeMeta.content = pageBg; if (schemeMeta) schemeMeta.content = lightOf(pageBg) ? 'light' : 'dark'; }, 160); }
 }
 function flat() {
   root.classList.remove('stage-on'); root.classList.add('flat', 'ready');
@@ -2552,12 +2568,14 @@ async function tiltOn() {
 }
 // A press that the browser takes as a press (a tap; not the end of a swipe) asks. It stops with the first answer, yes or no.
 // In the cookie notice only a button that answers asks: the way to its settings, a switch and its veil do not, so that the
-// question of the browser does not come in the middle of the notice.
+// question of the browser does not come in the middle of the notice. Nor does a press beside the veil, on the strip of the top edge:
+// while the notice is open, nothing but an answer asks.
 function askAtPress(on) {
   if (pressAsk) { removeEventListener('touchend', pressAsk); removeEventListener('click', pressAsk); pressAsk = null; }
   if (!on) return;
   pressAsk = (e) => {
-    const el = e.target;
+    const el = e.target, note = $('#consent');
+    if (note && note.open && !(el && el.closest && el.closest('[data-answer]'))) return;
     // One press is two events here: the end of the touch, then the click. While a question is open, the second one does not ask again.
     if (asking || tiltWant || !world || (navigator.userActivation && !navigator.userActivation.isActive) || (el && el.closest && (el.closest('#tiltBtn,a[href]:not([data-go])') || (el.closest('#consent') && !el.closest('[data-answer]'))))) return;
     asking = true;

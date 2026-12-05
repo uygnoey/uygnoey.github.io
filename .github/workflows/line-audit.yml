@@ -12,6 +12,8 @@ name: Line audit
 # are read as touched screens too.
 # With it: the steps at the edge of the screen, the cookie notice, what the page says about the employers on a given day,
 # the text that no script writes, and the text that left the scene of the tech stack for its sheet: the sheet shows it, on a wide screen and on a phone.
+# And the edges of the screen as Safari reads them for the colour of its own bars: the top edge of a phone that is folded out, in every scene,
+# is held to what the bottom edge of a phone is held to.
 on:
   push:
     branches: [feat/3d-site, main]
@@ -103,3 +105,13 @@ jobs:
         if: ${{ !cancelled() && matrix.part == 'rest' }}
         working-directory: tests/line-audit
         run: node kept.mjs http://127.0.0.1:4173/ ${{ matrix.engine }}
+
+      # Safari paints the area under its own bars in the colour that WebKit reads at the edge of the page. On a phone the bar is along the bottom:
+      # the words of a scene lie there, with the colour of the page as their background colour, and WebKit reads the colour of the scene. On a
+      # phone that is folded out the bar is along the top: the page is read there the way WebKit reads it, in every scene and at both heights of
+      # that screen, and the top edge meets the same condition. Where the bar is along the top, Safari reads the edge only until the first
+      # touch: the page is read as it starts too, with the cookie notice up, and such a Safari never holds the colour of another scene.
+      - name: Read the edges of the screen as Safari reads them
+        if: ${{ !cancelled() && matrix.part == 'rest' }}
+        working-directory: tests/line-audit
+        run: node edges.mjs http://127.0.0.1:4173/ ${{ matrix.engine }}
