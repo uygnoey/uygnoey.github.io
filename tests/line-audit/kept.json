@@ -1,23 +1,11 @@
 {
- "what": "The text that parts of a scene showed before those parts moved into the sheet of the scene: the names of the tools of the tech stack, and the tags and the links of each open-source project. One entry for each block of text, and for each item that a dot parts inside a block, as its words (letters and digits in small letters, one space where anything else stood). kept.mjs looks for each entry, as whole words and as often as before, in what the scene and its sheet show. When the data of the page changes, the entries of that scene change with it.",
+ "what": "The text that the scene of the tech stack showed before it moved into the sheet of the scene: the names of its tools. One entry for each block of text, and for each item that a dot parts inside a block, as its words (letters and digits in small letters, one space where anything else stood). kept.mjs looks for each entry, as whole words and as often as before, in what the scene and its sheet show. When the data of the page changes, the entries change with it.",
  "left": [
   {
    "scene": "stack",
    "ko": "기둥 하나가 한 분야입니다. 마디 하나가 도구 하나입니다. 주황이 주력입니다.",
    "en": "One column is one field. One segment is one tool. Orange is the core.",
    "why": "These three lines explained the columns. The columns are gone, and the lines went with them."
-  },
-  {
-   "scene": "lab-*",
-   "ko": "← →",
-   "en": "← →",
-   "why": "The arrows and the dots went from one project to the next in one scene. Each project is a scene now."
-  },
-  {
-   "scene": "lab-*",
-   "ko": "+N",
-   "en": "+N",
-   "why": "The number of the names that a row of chips did not show. The sheet shows every name."
   }
  ],
  "words": {
@@ -84,62 +72,6 @@
     "claude",
     "perplexity",
     "elevenlabs"
-   ],
-   "lab-0": [
-    "python",
-    "appkit",
-    "pyobjc",
-    "py2app",
-    "github",
-    "사이트"
-   ],
-   "lab-1": [
-    "javascript",
-    "i18n",
-    "json schema",
-    "github"
-   ],
-   "lab-2": [
-    "python",
-    "sqlite",
-    "bun",
-    "github"
-   ],
-   "lab-3": [
-    "python",
-    "claude code",
-    "agent skills",
-    "github"
-   ],
-   "lab-4": [
-    "typescript",
-    "mcp",
-    "agent skill",
-    "github"
-   ],
-   "lab-5": [
-    "typescript",
-    "mcp",
-    "claude code",
-    "github"
-   ],
-   "lab-6": [
-    "python",
-    "postgresql",
-    "agent skill",
-    "github"
-   ],
-   "lab-7": [
-    "powershell",
-    "n2n",
-    "p2p vpn",
-    "github"
-   ],
-   "lab-8": [
-    "typescript",
-    "bun",
-    "codex cli",
-    "사이트"
    ]
   },
   "en": {
@@ -205,62 +137,6 @@
     "claude",
     "perplexity",
     "elevenlabs"
-   ],
-   "lab-0": [
-    "python",
-    "appkit",
-    "pyobjc",
-    "py2app",
-    "github",
-    "site"
-   ],
-   "lab-1": [
-    "javascript",
-    "i18n",
-    "json schema",
-    "github"
-   ],
-   "lab-2": [
-    "python",
-    "sqlite",
-    "bun",
-    "github"
-   ],
-   "lab-3": [
-    "python",
-    "claude code",
-    "agent skills",
-    "github"
-   ],
-   "lab-4": [
-    "typescript",
-    "mcp",
-    "agent skill",
-    "github"
-   ],
-   "lab-5": [
-    "typescript",
-    "mcp",
-    "claude code",
-    "github"
-   ],
-   "lab-6": [
-    "python",
-    "postgresql",
-    "agent skill",
-    "github"
-   ],
-   "lab-7": [
-    "powershell",
-    "n2n",
-    "p2p vpn",
-    "github"
-   ],
-   "lab-8": [
-    "typescript",
-    "bun",
-    "codex cli",
-    "site"
    ]
   }
  }

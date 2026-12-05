@@ -1,6 +1,5 @@
 // The text that left a scene is in the sheet that the scene opens.
-//   The scene of the tech stack shows the core of each field, and its sheet has every tool. The scene of an open-source project
-//   shows its summary, and its sheet has its tags and its links.
+//   The scene of the tech stack shows the core of each field, and its sheet has every tool.
 //   kept.json has, for each such scene and each language, the text that those parts showed before they moved: one entry for each
 //   block of text, and for each item that a dot parts inside a block, as its words (letters and digits in small letters).
 //   Every entry is said by the scene or by its sheet now as whole words: "go" is not found in "gorm", nor "svelte" in "sveltekit".

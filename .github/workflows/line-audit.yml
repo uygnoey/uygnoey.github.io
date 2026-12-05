@@ -6,11 +6,12 @@ name: Line audit
 # lie under the bar or past the bottom of the screen, when two lines stand on each other, and when a phone and a wide screen
 # do not say the same words. A phone on its side is read too: four low, wide screens.
 # Every stop of the stage is shown in turn on every screen: it fails when a shape or a name on a shape leaves the screen or stands on the words,
+# when a name lies under the backdrop of the words on a phone,
 # at rest and with the eye turned as far as a tilted device or the pointer turns it, when a turned shape does not turn or steps back too far,
 # and when the page does not tell the browser the colour of the scene. One screen is read with the bars of the browser out, and two tablets
 # are read as touched screens too.
 # With it: the steps at the edge of the screen, the cookie notice, what the page says about the employers on a given day,
-# the text that no script writes, and the text that left a scene for its sheet: the sheet shows it, on a wide screen and on a phone.
+# the text that no script writes, and the text that left the scene of the tech stack for its sheet: the sheet shows it, on a wide screen and on a phone.
 on:
   push:
     branches: [feat/3d-site, main]
@@ -96,9 +97,8 @@ jobs:
         working-directory: tests/line-audit
         run: node static-text.mjs
 
-      # The scene of the tech stack shows the core of each field, and the scene of an open-source project its summary. The text that
-      # went from those scenes into their sheets (the names of the tools, the tags, the links) is looked for in what the scene and its
-      # sheet show, as whole words and as often as it stood there, on a wide screen and on a phone.
+      # The scene of the tech stack shows the core of each field. The names of the tools that went from that scene into its sheet are
+      # looked for in what the scene and its sheet show, as whole words and as often as they stood there, on a wide screen and on a phone.
       - name: Find in the sheets the text that left the scenes
         if: ${{ !cancelled() && matrix.part == 'rest' }}
         working-directory: tests/line-audit

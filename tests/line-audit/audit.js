@@ -22,6 +22,8 @@
 // What is wrong on the stage (__shapes: every stop is put on stage in turn, and the stage tells where it drew its beads and its names):
 //   out       a shape, or a name on it, leaves the screen. A street is longer than the screen: its part between the left and the right edge is held against the top and the bottom
 //   tag       a name on a shape stands on a line of the words of its scene
+//   veil      a name on a shape lies under the backdrop of the words: on a phone that backdrop fades in over a strip above the words, and a name
+//             in the thick of that strip is dimmed. It is read with the eye at rest, where the backdrop comes down from above (a phone).
 //   tint      what the page tells the browser about its colour is not the colour of the scene: the theme colour, light or dark, the colour of its bar
 //   small     a shape, with the names on it, is less than 80% as wide as the largest place of its form that the scene leaves free on the side of the words
 //   The rules out, tag and rail hold too while the eye is turned about the shape, at the four ends of the turn: with the device tilted,
@@ -284,7 +286,8 @@
   // FAR: how many times as far as at rest a shape may stand at the most, to stay in its place at an end of that turn. The second number is for
   //      a street: it has no place of its own, it stands in the band that the words of its scene leave under them, and on a phone on its side
   //      that band is low when the scene names its projects.
-  const SMALL = 0.8, TURN = [0.19, 0.075], RISE = [0.08, 0.04], FAR = [1.5, 1.8];
+  // VEIL: how thick the backdrop of the words may be over the middle of a name on a shape, at the most (0: nothing of it, 1: nothing shows through)
+  const SMALL = 0.8, TURN = [0.19, 0.075], RISE = [0.08, 0.04], FAR = [1.5, 1.8], VEIL = 0.25;
   window.__shapes = async (fly, from, to) => {
     const st = window.__stage, root = document.documentElement;
     if (!st || !st.world || !st.world.bounds || root.classList.contains('flat')) return [{ name: 'stage', lines: 0, flags: ['the stage is off'] }];
@@ -306,9 +309,23 @@
       if (fly) { await S(300); b = W.bounds(); }
       if (b.stop !== st.stops[k].id) flags.push(`the stage shows ${b.stop}`);
       const street = b.form === 'street', body = street ? b.mid : b.beads;
-      const on = Q('.copy.on'), lines = on ? read(on).flatMap((x) => x.lines) : [], marks = window.__marks();
+      const on = Q('.copy.on'), marks = window.__marks();
+      let lines = on ? read(on).flatMap((x) => x.lines) : [];
+      // The backdrop of the words, where it comes down from above (a phone): the block of the words, and over it a strip where the backdrop fades in.
+      // thick(y): how much of what lies behind it the backdrop hides at a height of the screen.
+      const back = (() => {
+        if (!on) return null;
+        const cs = getComputedStyle(on, '::before');
+        if (cs.content === 'none' || cs.display === 'none' || !/^linear-gradient/.test(cs.backgroundImage)) return null;
+        const r = on.getBoundingClientRect(), up = -(parseFloat(cs.top) || 0), full = parseFloat(cs.opacity);
+        if (!(up >= 0)) return null;
+        // the strip fades in over the first length of the gradient that is not 0
+        const px = (cs.backgroundImage.match(/[\d.]+px/g) || []).map(parseFloat).filter((v) => v > 0), fade = px.length ? Math.min(px[0], up) : up;
+        return { l: r.left, r: r.right, top: r.top - up, fade, full: isFinite(full) ? full : 1 };
+      })();
+      const thick = (y) => (!back || y <= back.top ? 0 : back.full * (back.fade > 0 ? Math.min(1, (y - back.top) / back.fade) : 1));
       // where the shape and its names stand: on the screen, off the words of the scene and off the marks of the steps
-      const judge = (v, how) => {
+      const judge = (v, how, rest) => {
         const bd = street ? v.mid : v.beads;
         const held = (q, what, sides) => {
           const o = [];
@@ -325,6 +342,7 @@
           const q = { l: t.box[0], t: t.box[1], r: t.box[2], b: t.box[3] }, over = (z) => Math.min(q.r, z.r) - Math.max(q.l, z.l) > 1 && Math.min(q.b, z.b) - Math.max(q.t, z.t) > 1;
           const ln = lines.find(over);
           if (ln) flags.push(`tag: ${how}the name ${t.id} stands on the line "${ln.text.slice(0, 24)}"`);
+          if (rest && back && Math.min(q.r, back.r) - Math.max(q.l, back.l) > 1) { const th = thick((q.t + q.b) / 2); if (th > VEIL) flags.push(`veil: ${how}the name ${t.id} lies under the backdrop of the words, which hides ${Math.round(th * 100)}% of what is behind it at the middle of the name, more than ${VEIL * 100}%`); }
           if (marks.some(over)) flags.push(`rail: ${how}the name ${t.id} lies under the marks of the steps`);
         }
       };
@@ -332,11 +350,16 @@
       // An engine that cannot keep such a form at one shape is read as it comes.
       const whole = [1e9, 1e9, -1e9, -1e9], grow = (q) => { whole[0] = Math.min(whole[0], q[0]); whole[1] = Math.min(whole[1], q[1]); whole[2] = Math.max(whole[2], q[2]); whole[3] = Math.max(whole[3], q[3]); };
       const touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0, eased = !W.stats().turn;
+      // A scene that shows one of several things at a time, picked with a row of dots, is read with each of them: the shape has another name on it each time.
+      const dots = () => (on ? [...on.querySelectorAll('.dots button[data-lab][aria-pressed]')] : []), picks = fly ? 1 : Math.max(1, dots().length);
+      for (let pk = 0; pk < picks; pk++) {
+      const one = picks > 1 ? `with number ${pk + 1} of the ${picks} that the scene shows in turn, ` : '';
+      if (pk) { dots()[pk].click(); await S(40); await settle(); W.snap(); await frames(3); lines = read(on).flatMap((x) => x.lines); }
       for (const ph of !fly && W.alt && b.alt ? [0, 1] : [0]) {
-        const at = ph ? 'in its second shape, ' : '';
-        let v = b;
+        const at = one + (ph ? 'in its second shape, ' : '');
+        let v = pk ? W.bounds() : b;
         if (ph) { W.alt(ph); W.snap(); await frames(2); v = W.bounds(); }
-        judge(v, at);
+        judge(v, at, true);
         // nobody turns the eye: the shape is not held, so it stands as large as its pose says, at whatever moment it is read
         { const h = W.stats().hold; if (h && (h[0] > 1.002 || Math.abs(h[1]) + Math.abs(h[2]) > 0.002)) flags.push(`held: ${at}at rest the shape stands ${h[0].toFixed(3)} times as far as its pose says, and is moved by ${(Math.abs(h[1]) + Math.abs(h[2])).toFixed(4)} of the screen`); }
         const bd = street ? v.mid : v.beads;
@@ -364,6 +387,8 @@
         W.snap();
         if (eased) await S(900); else await frames(1);
       }
+      }
+      if (picks > 1) { dots()[0].click(); await S(40); await settle(); W.snap(); await frames(2); }
       if (W.alt && b.alt) { W.alt(0); if (!fly) { W.snap(); await frames(1); } }
       // the colour of the scene, as the page tells it to the browser
       const end = W.end, tc = Q('meta[name="theme-color"]'), sc = Q('meta[name="color-scheme"]'), bar = Q('.bar'), e3 = ofHex(end), light = (e3[0] * 299 + e3[1] * 587 + e3[2] * 114) / 255000 > 0.45;
@@ -409,9 +434,13 @@
       if (r.flags.length) { await S(600); await settle(); r.flags.push(`note: ${window.__audit(sheet, name).flags.length} of these are still there 600 ms later`); }
       out.push(r); sheet.close(); await S(30);
     };
+    // A scene that shows one thing of several at a time has a row of dots to pick it with (the open-source projects). It is read with each of them.
+    const picked = QA('.copy').filter((c) => c.querySelector('.dots button[data-lab][aria-pressed]')), dotsOf = (c) => [...c.querySelectorAll('.dots button[data-lab][aria-pressed]')];
+    const pick = async (c, k) => { dotsOf(c)[k].click(); await S(40); await settle(); };
     if (part === 'scenes') {
       const scene = (c, name) => { const r = window.__audit(c, name); r.flags.push(...window.__fits(c), ...window.__rail(c)); out.push(r); };
       for (const c of QA('.copy')) scene(c, c.dataset.id);
+      for (const c of picked) { const n = dotsOf(c).length; for (let k = 1; k < n; k++) { await pick(c, k); scene(c, c.dataset.id + ':' + k); } await pick(c, 0); }
     } else if (part === 'sheets') {
       // every sheet a scene opens, but the list of the projects (the part 'list' reads it)
       const seen = new Set();
@@ -420,6 +449,12 @@
         if (b.dataset.open === 'arc' || seen.has(k)) continue;
         seen.add(k);
         await open(`.copy [data-open="${b.dataset.open}"]${b.dataset.i != null ? `[data-i="${b.dataset.i}"]` : ''}`, 'sheet:' + k);
+      }
+      // and the sheet of each thing that such a scene shows in turn
+      for (const c of picked) {
+        const n = dotsOf(c).length;
+        for (let k = 1; k < n; k++) { await pick(c, k); const b = c.querySelector('[data-open]'); if (b) await open(`.copy[data-id="${c.dataset.id}"] [data-open="${b.dataset.open}"]`, `sheet:${b.dataset.open}:${k}`); }
+        await pick(c, 0);
       }
     } else if (part === 'list') {
       await open('.copy[data-id="archive"] [data-open="arc"]', 'sheet:arc');
