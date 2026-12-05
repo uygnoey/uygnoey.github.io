@@ -835,8 +835,11 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
   /* camera */
   // seen: how much of the height of the canvas is on the screen. The canvas is as high as the screen is with the bars of the browser away; with the bars out, only its top part is seen.
   let VW = 2, VH = 2, CW = 2, CH = 2, aspect = 1, seen = 1, force = true, dprK = 1, warm = 0;
+  // DRIFT: how far the eye sways by itself at rest, to each side
+  const DRIFT = 0.02;
   const poses = [], RING = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [Math.cos((k * TAU) / 8), Math.sin((k * TAU) / 8)]);
-  // everything a shape can reach: where it stands, where it turns to, where it opens to
+  // everything a shape can reach: where it stands, where it turns to, where it opens to. A bead adrift reaches up as far as it drifts (when that is much);
+  // how far it drifts is given with it, as the fifth value, for the one who must know how far it comes to the sides.
   function outline(F, s, eat) {
     if (F.extent) { F.extent(s, eat); return; }
     const P = F.pos, piv = F.pivot, turnY = F.spin && F.axis === 'y', turnZ = F.spin && F.axis === 'z';
@@ -844,7 +847,7 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
       const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], r = 0.5 * F.scl[i], m = F.mul ? F.mul[i] : 1;
       if (turnY && m) { const q = Math.hypot(x - piv[0], z - piv[2]); for (const c of RING) eat(piv[0] + q * c[0], y, piv[2] + q * c[1], r); }
       else if (turnZ && m) { const q = Math.hypot(x - piv[0], y - piv[1]); for (const c of RING) eat(piv[0] + q * c[0], piv[1] + q * c[1], z, r); }
-      else eat(x, y + (F.jit[i] > 0.2 ? F.jit[i] : 0), z, r);
+      else eat(x, y + (F.jit[i] > 0.2 ? F.jit[i] : 0), z, r, F.jit[i]);
       if (F.alt) eat(F.alt[i * 3], F.alt[i * 3 + 1], F.alt[i * 3 + 2], 0.5);
     }
   }
@@ -931,11 +934,16 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
   }
   // The beads of a shape that can stand at the edge of what is seen of it, from whatever side the eye looks: in a row of beads of one size,
   // only the two at its ends. What outline() gives is taken, each place once, and the rows are looked for along the three axes.
+  // A bead adrift stands in no row: each one is kept, with how far it drifts. Five values for a bead: its place, its size, its drift.
   function rim(F, s) {
     if (F.rim) return F.rim;
-    const once = new Set(), q = (v) => Math.round(v * 16) + 4096;
+    const once = new Set(), q = (v) => Math.round(v * 16) + 4096, adrift = [];
     let live = [];
-    outline(F, s, (x, y, z, r) => { const key = ((q(x) * 8192 + q(y)) * 8192 + q(z)) * 128 + Math.round(r * 40); if (!once.has(key)) { once.add(key); live.push([x, y, z, r]); } });
+    outline(F, s, (x, y, z, r, j) => {
+      if (j > 0.05) { adrift.push([x, y, z, r, j]); return; }
+      const key = ((q(x) * 8192 + q(y)) * 8192 + q(z)) * 128 + Math.round(r * 40);
+      if (!once.has(key)) { once.add(key); live.push([x, y, z, r, 0]); }
+    });
     for (const [a, b, c] of [[0, 1, 2], [2, 0, 1], [1, 0, 2]]) {
       const rows = new Map();
       for (const p of live) {
@@ -945,28 +953,35 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
       live = [];
       for (const row of rows.values()) { live.push(row[0]); if (row[1] !== row[0]) live.push(row[1]); }
     }
-    const out = new Float32Array(live.length * 4);
-    live.forEach((p, i) => out.set(p, i * 4));
+    live = live.concat(adrift);
+    const out = new Float32Array(live.length * 5);
+    live.forEach((p, i) => out.set(p, i * 5));
     return (F.rim = out);
   }
   // What the eye sees from a camera of all that a stop can show: its box on the canvas, as parts of the width and of the height.
   // It is sight() over the beads that can stand at an edge, so it can be asked on every frame. Of a street, what stands between the two sides counts.
   // p.lx, p.lz: how far the beads lean with the device for each unit of height, as the frame draws them. p.nx, p.nz: the same for the names, where it is not the same.
+  // A bead adrift counts with all the room it drifts in to the left and to the right, so that the box holds it at whatever moment it is drawn:
+  // as far as it is adrift along each of the two axes of the ground, and as far as it leans more or less than its place in the outline says,
+  // for it stands up to 0.8 of its drift higher or lower than its place (and the outline has it a whole drift higher when that is much).
   function seenBox(s, p) {
     const ce = Math.cos(p.el), se = Math.sin(p.el), sa = Math.sin(p.az), ca = Math.cos(p.az), k = 1 / (2 * tanF), ex = p.tx + p.d * ce * sa, ey = p.ty + p.d * se, ez = p.tz + p.d * ce * ca, q = [1e9, 1e9, -1e9, -1e9], street = !!s.form.extent;
     const lx = p.lx || 0, lz = p.lz || 0, nx = p.nx == null ? lx : p.nx, nz = p.nz == null ? lz : p.nz, up = (y) => (y > 0.5 ? y - 0.5 : 0);
-    const eat = (x, y, z, r) => {
+    // across the eye: what a unit of drift along the ground gives, and what a unit of height gives by the lean (to the right if more than 0)
+    const side = Math.abs(ca) + Math.abs(sa), ln = lx * ca - lz * sa, hiL = side + 1.8 * Math.max(0, ln), hiR = side + 1.8 * Math.max(0, -ln), lo = side + 0.8 * Math.abs(ln);
+    const eat = (x, y, z, r, j) => {
       const ax = x - ex, ay = y - ey, az = z - ez, dep = -(ax * ce * sa + ay * se + az * ce * ca);
       if (dep < 0.1) return;
       const X = p.cx + ((ax * ca - az * sa) * k) / (aspect * dep);
       if (street && (X < 0 || X > 1)) return;
-      const Y = p.cy - ((-ax * sa * se + ay * ce - az * ca * se) * k) / dep, ry = (r * k) / dep, rw = ry / aspect;
-      if (X - rw < q[0]) q[0] = X - rw; if (Y - ry < q[1]) q[1] = Y - ry; if (X + rw > q[2]) q[2] = X + rw; if (Y + ry > q[3]) q[3] = Y + ry;
+      const Y = p.cy - ((-ax * sa * se + ay * ce - az * ca * se) * k) / dep, ry = (r * k) / dep, rw = ry / aspect, jw = j ? (j * k) / (dep * aspect) : 0;
+      const x0 = X - rw - jw * (j > 0.2 ? hiL : lo), x1 = X + rw + jw * (j > 0.2 ? hiR : lo);
+      if (x0 < q[0]) q[0] = x0; if (Y - ry < q[1]) q[1] = Y - ry; if (x1 > q[2]) q[2] = x1; if (Y + ry > q[3]) q[3] = Y + ry;
     };
     for (const t of s.mates || [s]) {
       const G = t.form, off = t.loose ? '' : t.hide;
       if (G.extent) { const P = G.pos; for (let i = 0; i < N; i++) if (G.scl[i] > 0.05) { const h = up(P[i * 3 + 1]); eat(P[i * 3] + lx * h, P[i * 3 + 1], P[i * 3 + 2] + lz * h, 0.5 * G.scl[i]); } }
-      else { const R = rim(G, t); for (let i = 0; i < R.length; i += 4) { const h = up(R[i + 1]); eat(R[i] + lx * h, R[i + 1], R[i + 2] + lz * h, R[i + 3]); } }
+      else { const R = rim(G, t); for (let i = 0; i < R.length; i += 5) { const h = up(R[i + 1]); eat(R[i] + lx * h, R[i + 1], R[i + 2] + lz * h, R[i + 3], R[i + 4]); } }
       if (s.bare) continue;
       for (const id in G.anchors) {
         const a = G.anchors[id];
@@ -1012,6 +1027,15 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
     const top = 6 / VH, bot = seen - 6 / VH;
     if (y1 > bot && y0 > top) p.cy -= Math.min(y1 - bot, y0 - top);
     else if (y0 < top && y1 < bot) p.cy += Math.min(top - y0, bot - y1);
+    // Nor does a shape go past the left or the right edge of the screen at rest. There the eye sways a little by itself, and a bead adrift drifts:
+    // with all of that the shape stays 2px inside, moved back as far as the other side leaves room. Columns of beads stay under their columns of text.
+    if (!F.extent && !p.lined) {
+      let x0 = 1e9, x1 = -1e9;
+      for (const d of [0, -DRIFT, DRIFT]) { const q = seenBox(s, { tx: p.tx, ty: p.ty, tz: p.tz, az: p.az + d, el: clamp(p.el, 0.03, 1.4), d: p.d, cx: p.cx, cy: p.cy }); if (q[0] < x0) x0 = q[0]; if (q[2] > x1) x1 = q[2]; }
+      const lft = 2 / VW, rgt = 1 - 2 / VW;
+      if (x0 < lft && x1 < rgt) p.cx += Math.min(lft - x0, rgt - x1);
+      else if (x1 > rgt && x0 > lft) p.cx -= Math.min(x1 - rgt, x0 - lft);
+    }
     return p;
   }
   function resize() {
@@ -1037,8 +1061,8 @@ export async function createWorld({ canvas, tier = 'mid', mobile = false, data, 
   const cam = { tx: 0, ty: 0, tz: 0, ld: 5, az: 0, el: 0.2, cx: 0.5, cy: 0.5, r: 60 }, camV = { tx: 0, ty: 0, tz: 0, ld: 0, az: 0, el: 0, cx: 0, cy: 0, r: 0 };
   // hold: how far the eye steps back (k, a logarithm) and how far the picture is moved (x, y) to keep a turned shape in its place. turn: how far the eye is turned.
   // holdFrom, holdMix, holdAt: when another stop comes on stage, the hold goes over from the one of the stop before.
-  // LEAN: how far the body leans with the device for each unit of height, across and to the eye, at the end of the tilt. DRIFT: how far the eye sways by itself.
-  const hold = { k: 0, x: 0, y: 0 }, holdFrom = { k: 0, x: 0, y: 0 }, turn = [0, 0], LEAN = [0.2, 0.15], DRIFT = 0.02;
+  // LEAN: how far the body leans with the device for each unit of height, across and to the eye, at the end of the tilt.
+  const hold = { k: 0, x: 0, y: 0 }, holdFrom = { k: 0, x: 0, y: 0 }, turn = [0, 0], LEAN = [0.2, 0.15];
   // altAt: the one of its two shapes at which a form that goes between two is kept (0, 1); null: it goes between them
   let altAt = null, holdMix = 1, holdAt = -1;
   // LEANS: the lean that the beads have now. Each bead comes to the lean of the device on a spring of its own; the softest and the stiffest
