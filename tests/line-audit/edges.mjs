@@ -20,10 +20,13 @@ const PROBE = readFileSync(new URL('./edges.js', import.meta.url), 'utf8');
 const only = process.argv.slice(3);
 // A phone that is folded out is 964 wide and is touched. With the bars of the browser out it is 544 high, and the stage stays 631 high: as high as
 // the screen is with the bars away. A phone: Safari has its bar along the bottom there, and the status bar along the top.
+// The same phone folded has a cover screen that is low for its width, 373 by 513 with the bars of a browser out: a bar lies along the top there, or
+// along the bottom, so both edges are read. The words of a scene are set snug on that screen, and still lie along the bottom edge.
 const CASES = [
   { size: [964, 544], stage: 631, sides: ['top'], what: 'folded out, the bars out' },
   { size: [964, 631], stage: 0, sides: ['top'], what: 'folded out, the bars away' },
   { size: [390, 844], stage: 0, sides: ['top', 'bottom'], what: 'a phone' },
+  { size: [373, 513], stage: 0, sides: ['top', 'bottom'], what: 'a folded phone, the bars out' },
 ];
 // Chromium without a GPU draws WebGL in software only when it is told to. The plain start is tried first.
 const ENGINES = [

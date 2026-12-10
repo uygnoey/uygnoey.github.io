@@ -24,6 +24,9 @@
 //   tag       a name on a shape stands on a line of the words of its scene
 //   veil      a name on a shape lies under the backdrop of the words: on a phone that backdrop fades in over a strip above the words, and a name
 //             in the thick of that strip is dimmed. It is read with the eye at rest, where the backdrop comes down from above (a phone).
+//   behind    a shape stands behind the words of its scene: on a phone the shape stands over the words, and here it reaches under the top of their
+//             block, where their backdrop hides it and its beads lie under the lines. Read with the eye at rest. One screen is left as it is: the
+//             driver says so (a phone 320 wide and 568 high, where the words of some scenes leave the shape less than its least height).
 //   tint      what the page tells the browser about its colour is not the colour of the scene: the theme colour, light or dark, the colour of its bar
 //   small     a shape, with the names on it, is less than 80% as wide as the largest place of its form that the scene leaves free on the side of the words
 //   The rules out, tag and rail hold too while the eye is turned about the shape, at the four ends of the turn: with the device tilted,
@@ -287,8 +290,11 @@
   //      a street: it has no place of its own, it stands in the band that the words of its scene leave under them, and on a phone on its side
   //      that band is low when the scene names its projects.
   // VEIL: how thick the backdrop of the words may be over the middle of a name on a shape, at the most (0: nothing of it, 1: nothing shows through)
-  const SMALL = 0.8, TURN = [0.19, 0.075], RISE = [0.08, 0.04], FAR = [1.5, 1.8], VEIL = 0.25;
-  window.__shapes = async (fly, from, to) => {
+  // BEHIND: how far a shape may reach under the top of the block of the words on a phone, in px. The ground of a street ends up to 11px under it
+  //         where the street has its least height (367 by 608), a little more or less as the eye sways.
+  const SMALL = 0.8, TURN = [0.19, 0.075], RISE = [0.08, 0.04], FAR = [1.5, 1.8], VEIL = 0.25, BEHIND = 16;
+  // opt.behind false: the rule behind is not held on this screen
+  window.__shapes = async (fly, from, to, opt = {}) => {
     const st = window.__stage, root = document.documentElement;
     if (!st || !st.world || !st.world.bounds || root.classList.contains('flat')) return [{ name: 'stage', lines: 0, flags: ['the stage is off'] }];
     const W = st.world, out = [], frames = (n) => new Promise((r) => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : r()); f(); });
@@ -321,7 +327,7 @@
         if (!(up >= 0)) return null;
         // the strip fades in over the first length of the gradient that is not 0
         const px = (cs.backgroundImage.match(/[\d.]+px/g) || []).map(parseFloat).filter((v) => v > 0), fade = px.length ? Math.min(px[0], up) : up;
-        return { l: r.left, r: r.right, top: r.top - up, fade, full: isFinite(full) ? full : 1 };
+        return { l: r.left, r: r.right, y: r.top, top: r.top - up, fade, full: isFinite(full) ? full : 1 };
       })();
       const thick = (y) => (!back || y <= back.top ? 0 : back.full * (back.fade > 0 ? Math.min(1, (y - back.top) / back.fade) : 1));
       // where the shape and its names stand: on the screen, off the words of the scene and off the marks of the steps
@@ -336,6 +342,8 @@
           if (o.length) flags.push(`out: ${how}${what} is ${o.join(', ')} of the screen (${iw}x${ih})`);
         };
         if (bd[0] > bd[2]) flags.push(`out: ${how}no bead of the shape is on the screen`); else held(bd, 'the shape', !street);
+        // on a phone the shape stands over the words: it does not reach under the top of their block
+        if (rest && back && opt.behind !== false && bd[0] <= bd[2] && bd[3] - back.y > BEHIND) flags.push(`behind: ${how}the shape reaches ${Math.round(bd[3] - back.y)}px under the top of the words of its scene (${iw}x${ih}): it stands behind them, under their backdrop`);
         for (const t of v.tags) {
           if (!t.on) continue;
           held(t.box, `the name ${t.id}`, true);

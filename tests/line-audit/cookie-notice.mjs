@@ -25,8 +25,8 @@ const ENGINES = [
   ['webkit', webkit, [[]]],
   ['chromium', chromium, [[], ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']]],
 ].filter((e) => !only.length || only.includes(e[0]));
-// width, height, language, the page without the stage. The last two are a phone on its side: wide and low.
-const CASES = [[320, 568, 'ko', false], [320, 568, 'en', false], [367, 608, 'ko', false], [367, 608, 'en', false], [1440, 900, 'ko', false], [1440, 900, 'en', false], [367, 608, 'ko', true], [667, 375, 'ko', false], [568, 320, 'en', false]];
+// width, height, language, the page without the stage. 373 by 513 is the cover screen of a folded phone, low for its width. The last two are a phone on its side: wide and low.
+const CASES = [[320, 568, 'ko', false], [320, 568, 'en', false], [367, 608, 'ko', false], [367, 608, 'en', false], [1440, 900, 'ko', false], [1440, 900, 'en', false], [367, 608, 'ko', true], [373, 513, 'ko', false], [373, 513, 'en', false], [667, 375, 'ko', false], [568, 320, 'en', false]];
 const WIDE = 480; // from this width on, two buttons stand side by side, and two switches
 const WORDS = {
   ko: { title: '쿠키 설정', all: '모두 허용', manage: '설정 관리', pick: '선택 허용', need: '필수', ads: '광고' },

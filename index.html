@@ -495,6 +495,8 @@ body{text-wrap:pretty}
 .stage{position:fixed;z-index:0;left:0;top:0;width:100%;height:100vh;height:100lvh;pointer-events:none;opacity:0;transition:opacity .8s}
 .edge{position:absolute;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none}
 .edge.f{position:fixed}
+/* The page reads here how low a phone screen is for its width: 100px wide where --snug is 1px, nothing wide on every other screen. */
+.snug{position:absolute;left:0;top:0;width:calc(var(--snug,0px)*100);height:0;visibility:hidden;pointer-events:none}
 /* A strip along the top edge, over the bar, in the colour of the page and too thin to see. A browser that reads the top edge only once, before the first touch, reads it. */
 .brim{position:fixed;z-index:8;left:0;top:0;width:100%;height:12px;pointer-events:none;background-color:color-mix(in srgb,var(--page,var(--bg)) 2%,transparent)}
 .boot~.brim{z-index:101}
@@ -813,8 +815,17 @@ dialog[data-leaving]::backdrop{opacity:0}
 
 /* phones and narrow windows: the sculpture takes the top, the words the bottom */
 @media (max-width:760px) and (max-aspect-ratio:1499/1000),(max-aspect-ratio:3/4){
+  /* A phone screen that is low for its width: the cover screen of a phone that folds, or a small phone while the browser shows its bars.
+     The scene keeps its order, the shape over the words, and the words give the shape its room: their sizes and their gaps come down
+     with the height that is missing. --snug says how much is missing, from 0 to 1px, counted with the bars of the browser out (the small
+     height of the screen, so the sizes stay when the bars go away). It is 0 where that height is 606px or more, or more than 1.75 times
+     the width: there every size below is what it was. It is 1px where 93px are missing: 373 by 513, the cover screen of a folded phone
+     with the bars out. Nothing is hidden, and no word is another word. */
+  :root{--snug:clamp(0px,calc(min(606px - 100vh,175vw - 100vh)/93),1px)}
+  @supports (height:1svh){:root{--snug:clamp(0px,calc(min(606px - 100svh,175vw - 100svh)/93),1px)}}
   .bar{height:58px}
-  .kick{letter-spacing:.1em}
+  .kick{font-size:calc(11.5px - var(--snug));letter-spacing:.1em}
+  .kick.then{margin-top:calc(-8px + var(--snug)*4)}
   .bar{gap:10px}
   /* The steps of the page stand at the right edge, under the menu button. A step is pressed to go to its chapter: it takes 24px by 24px.
      The words of a scene keep 20px free at this edge. The marks are drawn inside that, so no line of text lies under them. */
@@ -834,51 +845,61 @@ dialog[data-leaving]::backdrop{opacity:0}
   .idx-btn span,.tilt-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .tilt-btn{padding:0 13px}
   .pager{display:none}
-  .step .copy,.step[data-lay] .copy{left:0;right:0;top:auto;bottom:0;height:auto;margin-block:0;translate:none;width:auto;gap:12px;padding:0 20px calc(22px + env(safe-area-inset-bottom));background-color:color-mix(in srgb,var(--page,var(--bg)) 2%,transparent)}
+  .step .copy,.step[data-lay] .copy{left:0;right:0;top:auto;bottom:0;height:auto;margin-block:0;translate:none;width:auto;gap:calc(12px - var(--snug)*5);padding:0 20px calc(22px - var(--snug)*10 + env(safe-area-inset-bottom));background-color:color-mix(in srgb,var(--page,var(--bg)) 2%,transparent)}
   .copy::before{inset:-9vh 0 0 0;background:linear-gradient(to bottom,transparent 0,var(--bg) 9vh,var(--bg) 100%);opacity:.95}
-  .h-xl{font-size:clamp(64px,23vw,120px)}
-  html.en .h-xl{font-size:clamp(46px,14.5vw,84px)}
-  .h-l{font-size:clamp(27px,7.6vw,40px)}
-  .h-m{font-size:clamp(21px,5.8vw,30px)}
-  .lede{font-size:14.5px;line-height:1.6}
+  .h-xl{font-size:calc(clamp(64px,23vw,120px) - var(--snug)*18)}
+  html.en .h-xl{font-size:calc(clamp(46px,14.5vw,84px) - var(--snug)*11)}
+  .h-l{font-size:calc(clamp(27px,7.6vw,40px) - var(--snug)*4)}
+  .h-l small{margin-top:calc(10px - var(--snug)*4)}
+  .h-m{font-size:calc(clamp(21px,5.8vw,30px) - var(--snug)*3)}
+  .role{font-size:calc(clamp(12px,1.05vw,15px) - var(--snug))}
+  .lede{font-size:calc(14.5px - var(--snug)*1.5);line-height:1.6}
+  .meta{gap:calc(6px - var(--snug)*2) calc(10px - var(--snug));font-size:calc(13px - var(--snug))}
+  .place{padding:calc(5px - var(--snug)) calc(11px - var(--snug)*2) calc(5px - var(--snug)) calc(10px - var(--snug)*2);font-size:calc(11.5px - var(--snug))}
+  .live{padding:calc(6px - var(--snug)) calc(10px - var(--snug)) calc(6px - var(--snug)) calc(9px - var(--snug));font-size:calc(11.5px - var(--snug))}
   .nums{gap:8px 22px}
-  .nums b{font-size:28px}
-  .nums span{font-size:9.5px;margin-top:6px}
-  .chips li{padding:6px 9px;font-size:11px}
-  .cue i{height:18px}
-  .dots{gap:2px}.dots button{height:40px}.dots .arr{width:40px;height:40px}
-  .more,.btn{height:40px;padding:0 15px;font-size:13px}
-  .day-n{font-size:clamp(30px,10.6vw,40px)}
+  .nums b{font-size:calc(28px - var(--snug)*4)}
+  .nums span{font-size:9.5px;margin-top:calc(6px - var(--snug)*2)}
+  .chips{gap:calc(6px - var(--snug))}
+  .chips li{padding:calc(6px - var(--snug)*2) calc(9px - var(--snug));font-size:calc(11px - var(--snug)*.5)}
+  .cue i{height:calc(18px - var(--snug)*6)}
+  .dots{gap:2px}.dots button{height:calc(40px - var(--snug)*6)}.dots .arr{width:calc(40px - var(--snug)*6);height:calc(40px - var(--snug)*6)}
+  .more,.btn{height:calc(40px - var(--snug)*6);padding:0 calc(15px - var(--snug)*2);font-size:calc(13px - var(--snug)*.5)}
+  .acts{gap:calc(8px - var(--snug)*2)}
+  .day{margin-top:calc(6px - var(--snug)*6);gap:calc(16px - var(--snug)*4)}
+  .day-n{font-size:calc(clamp(30px,10.6vw,40px) - var(--snug)*8)}
+  .day-c{padding-bottom:calc(4px - var(--snug)*2);font-size:calc(12.5px - var(--snug)*1.5)}
   .copy[data-id="flow"]{left:var(--gx);width:auto!important}
   .step[data-ch="exp"] .copy{display:flex}
   .step[data-ch="exp"] .copy::before{display:block}
   .step[data-lay="T"] .copy::before{inset:-9vh 0 0 0}
   .side{display:contents}
   .stages{grid-template-columns:1fr}
-  .stages li{grid-template-columns:34px 4.4em 1fr;align-items:baseline;gap:8px;padding:7px 0;border-top-width:1px}
+  .stages li{grid-template-columns:34px 4.4em 1fr;align-items:baseline;gap:8px;padding:calc(7px - var(--snug)*3) 0;border-top-width:1px}
   html.en .stages li{grid-template-columns:34px 6.2em 1fr}
-  .stages b{font-size:15px}.stages span{font-size:12.5px}
+  .stages b{font-size:calc(15px - var(--snug))}.stages span{font-size:calc(12.5px - var(--snug)*.5)}
   .step[data-ch="work"] .lede,.step[data-ch="lab"] .lede{--lines:2}
-  .tiles{gap:8px}.tiles li{padding:11px 12px 10px;border-radius:13px}.tiles b{font-size:clamp(19px,6.5vw,24px)}.tiles span{margin-top:6px;font-size:11.5px;line-height:1.35}
-  .swap{font-size:clamp(26px,8.6vw,40px);gap:9px}
-  .ptab{font-size:11.5px}.ptab td{padding-block:4px}
-  .note{font-size:11.5px;line-height:1.45}
-  .ways li{padding:8px 0;font-size:14.5px}
-  .fig .big{font-size:42px;column-gap:8px}.fig .big small{font-size:12.5px}.fig .line{font-size:19px}.fig span{font-size:12.5px}
+  .tiles{gap:calc(8px - var(--snug)*2)}.tiles li{padding:calc(11px - var(--snug)*4) calc(12px - var(--snug)) calc(10px - var(--snug)*4);border-radius:13px}.tiles b{font-size:calc(clamp(19px,6.5vw,24px) - var(--snug)*4)}.tiles span{margin-top:calc(6px - var(--snug)*3);font-size:calc(11.5px - var(--snug)*.5);line-height:1.35}
+  .swap{font-size:calc(clamp(26px,8.6vw,40px) - var(--snug)*5);gap:9px}
+  .ptab{font-size:calc(11.5px - var(--snug)*.5)}.ptab th{padding-bottom:calc(8px - var(--snug)*3)}.ptab td{padding-block:calc(4px - var(--snug)*1.5)}
+  .note{font-size:calc(11.5px - var(--snug)*.5);line-height:1.45}
+  .ways li{padding:calc(8px - var(--snug)*3) 0;font-size:calc(14.5px - var(--snug))}
+  .fig{gap:calc(8px - var(--snug)*4);padding-left:calc(16px - var(--snug)*4)}
+  .fig .big{font-size:calc(42px - var(--snug)*9);column-gap:8px}.fig .big small{font-size:calc(12.5px - var(--snug)*.5)}.fig .line{font-size:calc(19px - var(--snug)*2)}.fig span{font-size:calc(12.5px - var(--snug)*.5)}
   .filters{flex-wrap:nowrap;overflow-x:auto;max-width:none;width:calc(100% + 40px);margin:0 -20px;padding:0 20px;scrollbar-width:none}
   .filters::-webkit-scrollbar{display:none}
-  .filters button{flex:none}
-  .hint{min-height:3.1em;font-size:13px}
-  .stk{gap:9px 16px}
-  .stk h3{margin-bottom:4px;font-size:9.5px}.stk p{font-size:11px;line-height:1.38}
+  .filters button{flex:none;height:calc(32px - var(--snug)*4)}
+  .hint{min-height:3.1em;font-size:calc(13px - var(--snug)*.5)}
+  .stk{gap:calc(9px - var(--snug)*3) 16px}
+  .stk h3{margin-bottom:calc(4px - var(--snug));font-size:9.5px}.stk p{font-size:calc(11px - var(--snug)*.5);line-height:1.38}
   /* A name hangs at the foot of these two shapes, right over the words: the backdrop of the words starts under that name.
      A shape that reaches under the words has no names, and keeps the long fade. */
   .copy[data-id="stack"]:not(.bare)::before,.copy[data-id="lab"]:not(.bare)::before{inset:-6px 0 0 0;background:linear-gradient(to bottom,transparent 0,var(--bg) 6px,var(--bg) 100%)}
-  .foot{font-size:11px;letter-spacing:0}
+  .foot{font-size:calc(11px - var(--snug)*.5);letter-spacing:0}
   .sheet-in{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
   .index{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
   .sheet .filters{margin:16px -20px 8px}
-  .mail{font-size:clamp(26px,8.4vw,44px)}
+  .mail{font-size:calc(clamp(26px,8.4vw,44px) - var(--snug)*4)}
   .sheet{inset:auto 0 0 0;width:100%;height:90vh;height:90dvh;border-radius:22px 22px 0 0;transform:translateY(100%)}
   @starting-style{.sheet[open]{transform:translateY(100%)}}
   /* The bar of the sheet is its handle: pulled down, the sheet goes with the finger and closes. The mark above the title says so. */
@@ -989,7 +1010,7 @@ dialog[data-leaving]::backdrop{opacity:0}
 }
 
 /* without the stage: the same words as an ordinary page */
-html.flat{--bg:#f1ebdd}
+html.flat{--bg:#f1ebdd;--snug:0px}
 html.flat body{background:#f1ebdd}
 html.flat .step,html.flat .step[data-ch="exp"],html.flat .step.s2{min-height:0;padding:clamp(40px,7vh,84px) 0;border-top:1px solid var(--line)}
 html.flat .step:first-child{padding-top:120px;border-top:0}
@@ -1242,6 +1263,7 @@ html:not(.js) .bar,html:not(.js) .rail,html:not(.js) .pager,html:not(.js) .stage
 <!-- /seo:text -->
 <div class="stage" aria-hidden="true"><canvas id="stage"></canvas></div>
 <i class="edge" id="edge" aria-hidden="true"></i>
+<i class="snug" id="snug" aria-hidden="true"></i>
 <div class="boot" aria-hidden="true"><div class="boot-s"><i></i><i></i><i></i><i></i></div><p class="boot-t">YEONGYU<b>.ME</b></p></div>
 <i class="brim" id="brim" aria-hidden="true"></i>
 <div class="prog" id="prog" aria-hidden="true"></div>
@@ -2339,11 +2361,13 @@ async function drawLabels() {
   try { await within(Promise.all([document.fonts.load('800 64px "Pretendard Variable"', text), document.fonts.load('700 64px Unbounded', '0123456789.–')]), 2500); } catch (e) { /* draw with the fallback face */ }
   if (world) world.setLabels(m);
 }
+// How low a phone screen is for its width, from 0 to 1: --snug of the style sheet, as the browser worked it out. On every other screen it is 0.
+const snugOf = () => { const e = $('#snug'); return e ? clamp(e.getBoundingClientRect().width / 100, 0, 1) : 0; };
 // The shape of a stop takes the part of the screen its words leave free. The words are measured: a long text gets a smaller shape, never a shape behind it.
 let labH = { key: '', h: 0 }, fontGen = 0, fq = 0, fw = 0, fontsArmed = false;
 function frameStage() {
   if (!world) return;
-  const H = innerHeight, W = innerWidth, m = mobileQ.matches, low = !m && lowQ.matches, runs = [...new Set(SECTIONS.filter((s) => s.run).map((s) => s.ch))];
+  const H = innerHeight, W = innerWidth, m = mobileQ.matches, low = !m && lowQ.matches, snug = m ? snugOf() : 0, runs = [...new Set(SECTIONS.filter((s) => s.run).map((s) => s.ch))];
   // On a phone the scenes of a chapter that goes through one list take the height of their tallest text: a title stays where it was from one scene to the next, and so does the shape.
   copies.forEach((c) => { if (c.style.minHeight) c.style.minHeight = ''; });
   // The open-source scene shows its projects one at a time in one block. The block takes the height of its tallest project:
@@ -2352,7 +2376,7 @@ function frameStage() {
   {
     const c = copies[SECTIONS.findIndex((s) => s.id === 'lab')];
     if (c) {
-      const key = [innerWidth, low ? H : 0, lang, fontGen, GH ? 1 : 0].join('|');
+      const key = [innerWidth, low ? H : 0, snug, lang, fontGen, GH ? 1 : 0].join('|');
       if (labH.key !== key) {
         const probe = c.cloneNode(false), keep = labSel; let hi = 0;
         probe.style.minHeight = '0'; probe.style.visibility = 'hidden'; probe.style.pointerEvents = 'none'; c.after(probe);
@@ -2391,15 +2415,15 @@ function frameStage() {
     return best;
   };
   // the edge of the screen and the words keep a shape away a little more on a wide screen
-  const EDGE = Math.max(12, Math.round(W * 0.025)), GAP = Math.max(16, Math.round(W * 0.02)), UNDER = Math.min(26, Math.max(8, Math.round(H * 0.025)));
+  const EDGE = Math.max(12, Math.round(W * 0.025)), GAP = Math.max(16, Math.round(W * 0.02)), UNDER = Math.min(26, Math.max(8, Math.round(H * 0.025))), LEAST = 140 - 40 * snug;
   STOPS.forEach((st) => {
     const r = rects[st.sec], form = world.aspect(st.id);
     let box = null;
     if (form) {
       // The shape takes the largest place its words leave free on its side: over them on a phone, beside them or under them on a wide screen.
-      // On a phone a shape is 140px high at the least. Where the words leave less than that, the shape reaches under the words: there it has no names on it.
+      // On a phone a shape is 140px high at the least, and 100px where the screen is as low for its width as it counts. Where the words leave less than that, the shape reaches under the words: there it has no names on it.
       let x0 = EDGE, x1 = W - EDGE, y0 = 0, y1 = H - AIR, bare = false;
-      if (m) { const top = things.length ? Math.min(...things.map((o) => (o.t <= 0 ? o.b : H))) : 64; y1 = Math.max(top + 140, r.top - Math.min(H * 0.03, Math.max(6, (r.top - top) * 0.05))); bare = y1 > r.top + 0.5; }
+      if (m) { const top = things.length ? Math.min(...things.map((o) => (o.t <= 0 ? o.b : H))) : 64; y1 = Math.max(top + LEAST, r.top - Math.min(H * 0.03, Math.max(6, (r.top - top) * 0.05))); bare = y1 > r.top + 0.5; }
       else if (st.lay === 'L') x1 = r.left - GAP;
       else if (st.lay === 'T') y0 = r.bottom + UNDER;
       else x0 = r.right + GAP;
@@ -2407,7 +2431,7 @@ function frameStage() {
       if (q) box = { cx: q.cx / W, cy: q.cy / H, w: q.w / W, h: q.h / H, fit: true, bare };
     }
     // A shape with no form of its own (a street, columns of beads under the columns of their text) takes a band: over the words on a phone, under them on a wide screen.
-    else if (m) { const y0 = 64, y1 = Math.max(y0 + 140, r.top - H * 0.03); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, w: 0.9, h: ((y1 - y0) / H) * 0.94, bare: y1 > r.top + 0.5 }; }
+    else if (m) { const y0 = 64, y1 = Math.max(y0 + LEAST, r.top - H * 0.03); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, w: 0.9, h: ((y1 - y0) / H) * 0.94, bare: y1 > r.top + 0.5 }; }
     else if (st.lay === 'T') { const y0 = (st.run ? floor[st.ch] : r.bottom) + (low ? 8 : 26), y1 = low ? Math.max(y0 + 72, H - 8) : Math.max(y0 + 160, H - 56); box = { cx: 0.5, cy: (y0 + y1) / 2 / H, h: ((y1 - y0) / H) * 0.9, room: (y1 - y0) / H }; }
     world.frame(st.id, box);
     copies[st.sec].classList.toggle('bare', !!(box && box.bare));
@@ -2510,7 +2534,7 @@ async function stage() {
     setTimeout(() => { const b = $('.boot'); if (b) b.remove(); }, 1200);
     document.fonts.ready.then(() => { fit(); drawLabels(); alignCols(); eol(); });
     setupTilt();
-    window.__stage = { world, goTo, stops: STOPS, m: M, n: N, spans: SPANS };
+    window.__stage = { world, goTo, stops: STOPS, m: M, n: N, spans: SPANS, snug: snugOf };
   } catch (e) { console.warn('stage off:', e && e.message); stageOff(); }
 }
 
@@ -2770,9 +2794,9 @@ function setup() {
   const openConsent = setupConsent();
   addEventListener('scroll', onScroll, { passive: true });
   let rz = 0;
-  let rzW = innerWidth, rzLow = lowQ.matches;
-  // the lines are made again when the width changes, and when a screen becomes low or stops being low: its sizes follow the height then
-  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const wide = innerWidth !== rzW || lowQ.matches !== rzLow; rzW = innerWidth; rzLow = lowQ.matches; if (world) { if (world.relayout(mobileQ.matches)) { drawLabels(); applySel(); } else world.resize(); } if (wide) fit(); measure(); alignCols(); sync(); if (wide) eol(); }, 120); });
+  let rzW = innerWidth, rzLow = lowQ.matches, rzSnug = snugOf();
+  // the lines are made again when the width changes, when a screen becomes low or stops being low, and when a phone screen is more or less low for its width: its sizes follow the height then
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const sn = snugOf(), wide = innerWidth !== rzW || lowQ.matches !== rzLow || sn !== rzSnug; rzW = innerWidth; rzLow = lowQ.matches; rzSnug = sn; if (world) { if (world.relayout(mobileQ.matches)) { drawLabels(); applySel(); } else world.resize(); } if (wide) fit(); measure(); alignCols(); sync(); if (wide) eol(); }, 120); });
   // A phone tells of its bars on the visual viewport, and not always on the window. A zoom with two fingers is not a new size.
   if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (Math.abs(visualViewport.scale - 1) < 0.01) dispatchEvent(new Event('resize')); });
   addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; }, { passive: true });

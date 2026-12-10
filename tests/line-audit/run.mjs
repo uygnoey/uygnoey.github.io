@@ -1,5 +1,6 @@
 // Runs the line audit (audit.js) in WebKit and in Chromium: eleven screens (four of them a phone on its side), two languages, and the flat page;
 // a wide screen that is touched, with the bars of the browser out and with them away; two tablets, touched;
+// the cover screen of two phones that fold, which is low for its width: there the page sets its words snug, and on every other screen it does not;
 // and, at three widths, the page as it will be on the day the next employer is joined.
 // On every screen with the stage it puts each stop on stage in turn: no shape and no name on a shape leaves the screen or stands on the words,
 // and the page tells the browser the colour of the scene.
@@ -22,6 +23,16 @@ const SIDE = [[667, 375], [740, 360], [844, 390], [932, 430]]; // a phone on its
 const BARS = [[[964, 544], 631], [[964, 631], 0]];
 // A tablet is wide, and it is touched: there the device turns the eye, further than a pointer does. Its shapes are read once more so.
 const TABLET = [[820, 1180], [1024, 768]];
+// A phone that folds, folded: its cover screen is wide, and low for its width. The words of a scene would leave the shape no room over them:
+// there the page sets its words snug (--snug of the style sheet, more than 0), and the shape stands over them as on any phone.
+//   373 by 513: an iPhone Duo (cover screen 1398 by 2034, three device pixels to one), the page in a browser with its bars out, as measured on
+//               screenshots of that phone. The same phone with the bars away is higher; the sizes of the words follow the height that is left with
+//               the bars out, so they stay. A browser here has no bars: the page is told how snug it is (373 by 640, snug 1).
+//   416 by 480 and 416 by 553: a Galaxy Z Fold8 (cover screen 1248 by 1972, three to one), in a browser with two bars out and with one.
+// The first is read in full; of the others, the scenes and the stage: their sheets are set at widths that other screens have.
+const FOLD = [[[373, 513], {}], [[373, 640], { snug: 1, parts: ['scenes'] }], [[416, 480], { parts: ['scenes'] }], [[416, 553], { parts: ['scenes'] }]];
+// On this screen the words of some scenes leave the shape less than its least height, and the shape reaches under them. It is left as it is.
+const BEHIND_OK = ['320x568'];
 const FLAT = [[367, 608], [1440, 900]]; // the page without the stage, as shown with reduced motion
 const ARGS = process.argv.slice(3), AT = ARGS.indexOf('--lang');
 const LANGS = AT < 0 ? ['ko', 'en'] : [ARGS[AT + 1]];
@@ -66,8 +77,12 @@ async function load(ctx, lang, at, opt) {
   await page.waitForTimeout(1200); // the numbers of GitHub come in, the labels of the stage are drawn
   // the bars of the browser are out: the screen is lower than the stage, which stays as high as the screen is with the bars away
   if (opt.stage) { await page.addStyleTag({ content: `.stage{height:${opt.stage}px !important}` }); await page.evaluate(() => dispatchEvent(new Event('resize'))); await page.waitForTimeout(700); }
+  // the bars of the browser are away on a screen that is low with them out: the page stays as snug as it is with the bars out
+  if (opt.snug) { await page.addStyleTag({ content: `:root{--snug:${opt.snug}px !important}` }); await page.evaluate(() => dispatchEvent(new Event('resize'))); await page.waitForTimeout(900); }
   const state = await page.evaluate(() => ({
     flat: document.documentElement.classList.contains('flat'), stage: !!window.__stage, lang: document.documentElement.lang, iw: innerWidth, ih: innerHeight,
+    // how snug the page sets its words, from 0 to 1, as the style sheet worked it out (to a hundredth; off is no width at all); -1: the page has no measure of it
+    snug: document.querySelector('#snug') ? Math.round(document.querySelector('#snug').getBoundingClientRect().width) / 100 : -1, snugOff: !!document.querySelector('#snug') && document.querySelector('#snug').getBoundingClientRect().width === 0,
     stageH: document.querySelector('.stage') ? document.querySelector('.stage').offsetHeight : 0,
     fonts: [...new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, '')))],
   }));
@@ -95,12 +110,13 @@ for (const [name, type, tries] of ENGINES.filter((e) => !only.length || only.inc
     ...[...SIZES, ...SIDE].flatMap((s) => LANGS.map((l) => [s, l, false, '', { shapes: true }])),
     ...BARS.flatMap(([s, stage]) => LANGS.map((l) => [s, l, false, '', { shapes: true, touch: true, stage, parts: ['scenes'] }])),
     ...TABLET.flatMap((s) => LANGS.map((l) => [s, l, false, '', { shapes: true, touch: true, parts: ['scenes'], words: false }])),
+    ...FOLD.flatMap(([s, o]) => LANGS.map((l) => [s, l, false, '', { shapes: true, fold: true, ...o }])),
     ...FLAT.flatMap((s) => LANGS.map((l) => [s, l, true, '', {}])),
     ...LATER_SIZES.flatMap((s) => LANGS.map((l) => [s, l, false, LATER, { parts: LATER_PARTS }])),
   ];
   const texts = {}; // language → size → scene → the words that show
   for (const [size, lang, flat, at, opt] of jobs) {
-    const id = `${name} ${size[0]}x${size[1]}${opt.stage ? ` (the stage ${opt.stage} high)` : opt.touch ? ' touched' : ''} ${lang}${flat ? ' flat' : ''}${at ? ' on ' + at : ''}`;
+    const id = `${name} ${size[0]}x${size[1]}${opt.stage ? ` (the stage ${opt.stage} high)` : opt.snug ? ` (as snug as with the bars out: ${opt.snug})` : opt.touch ? ' touched' : ''} ${lang}${flat ? ' flat' : ''}${at ? ' on ' + at : ''}`;
     let t = null;
     try {
       t = await open(browser, size, lang, flat, at, opt);
@@ -112,6 +128,9 @@ for (const [name, type, tries] of ENGINES.filter((e) => !only.length || only.inc
       for (const f of FONTS) if (!s.fonts.some((x) => x.includes(f))) wrong.push(`the font ${f} did not come`);
       if (wrong.length) { say(`${id}: NOT THE PAGE THAT WAS MEANT — ${wrong.join('; ')}`); fatal++; continue; }
       let n = 0, read = 0, stops = 0; const lines = [], none = [];
+      // the words are set snug on the cover screen of a folded phone, and on no other screen: every other screen is as it was
+      if (s.snug < 0) { n++; lines.push('  snug: the page does not say how snug it sets its words'); }
+      else if (opt.fold ? !(s.snug > 0) || (opt.snug && s.snug !== opt.snug) : !s.snugOff) { n++; lines.push(opt.fold ? `  snug: the words are not set snug on this low screen (${s.snug}${opt.snug ? ', not ' + opt.snug : ''})` : `  snug: the words are set snug (${s.snug}) on a screen that is not low for its width`); }
       const take = (rs, stage) => {
         for (const r of rs) {
           if (stage) stops += r.lines || 0; else read += r.lines || 0;
@@ -122,7 +141,7 @@ for (const [name, type, tries] of ENGINES.filter((e) => !only.length || only.inc
         }
       };
       for (const part of opt.parts || PARTS) take(await t.page.evaluate((p) => window.__collect(p), part));
-      if (opt.shapes) take(await t.page.evaluate(() => window.__shapes()), true);
+      if (opt.shapes) take(await t.page.evaluate((o) => window.__shapes(false, undefined, undefined, o), { behind: !BEHIND_OK.includes(size.join('x')) }), true);
       if (!flat && !at && opt.words !== false) (texts[lang] ||= {})[size.join('x')] = await t.page.evaluate(() => window.__texts());
       for (const e of t.errs) { n++; lines.push('  page error: ' + e); }
       // a part that gave no line was not read: every rule passes on it, so the run is not a pass

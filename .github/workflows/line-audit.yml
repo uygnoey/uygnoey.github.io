@@ -5,6 +5,9 @@ name: Line audit
 # It fails too when a block cuts its words, when a text takes more lines than its place has room for, when the words of a scene
 # lie under the bar or past the bottom of the screen, when two lines stand on each other, and when a phone and a wide screen
 # do not say the same words. A phone on its side is read too: four low, wide screens.
+# So is the cover screen of a phone that folds, which is low for its width: there the page sets its words snug, so that the shape of a scene stands
+# over the words as on any phone, and not behind them. It fails when a shape stands behind the words on a phone, when the words are not set snug
+# on such a screen, and when they are set snug on any other screen: every other screen stays as it was.
 # Every stop of the stage is shown in turn on every screen: it fails when a shape or a name on a shape leaves the screen or stands on the words,
 # when a name lies under the backdrop of the words on a phone,
 # at rest and with the eye turned as far as a tilted device or the pointer turns it, when a turned shape does not turn or steps back too far,

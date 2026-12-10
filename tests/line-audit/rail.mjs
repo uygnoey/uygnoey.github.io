@@ -27,6 +27,8 @@ const ENGINES = [
 // width, height, language, the kind of screen, pressed with a finger
 const CASES = [
   [320, 568, 'ko', 'upright', true], [367, 608, 'ko', 'upright', true], [367, 608, 'en', 'upright', true], [390, 844, 'ko', 'upright', true], [820, 1180, 'ko', 'upright', true],
+  // the cover screen of a folded phone, which is low for its width: the words of a scene are set snug there, and stand beside all of the steps
+  [373, 513, 'ko', 'upright', true], [373, 513, 'en', 'upright', true],
   [667, 375, 'ko', 'side', true], [740, 360, 'ko', 'side', true], [844, 390, 'en', 'side', true], [932, 430, 'ko', 'side', true],
   [964, 544, 'ko', 'wide', true], [1440, 900, 'ko', 'wide', false], [1440, 900, 'en', 'wide', false],
 ];
