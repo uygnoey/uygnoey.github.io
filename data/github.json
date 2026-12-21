@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-21T03:44:21Z",
+  "updated": "2026-12-21T13:37:30Z",
   "repos": {
     "BrilliantTiger/token-pet": {
-      "version": "v1.2.2",
-      "releases": 35,
-      "commits": 421
+      "version": "v1.4.1",
+      "releases": 38,
+      "commits": 476
     }
   }
 }
